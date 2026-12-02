@@ -1,3 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">EduTier</string>
+    <string name="greeting_evening">Chào buổi tối, Minh</string>
+    <string name="search_materials_hint">Tìm học liệu, từ khóa…</string>
+    <string name="continue_learning">TIẾP TỤC HỌC</string>
+    <string name="training_fields">Lĩnh vực đào tạo</string>
+    <string name="weekly_stats">Thống kê tuần này</string>
+
+    <string name="field_label">Lĩnh vực</string>
+    <string name="total_progress">Tiến độ tổng</string>
+    <string name="choose_roadmap">Chọn lộ trình</string>
+
+    <string name="materials_title">Học liệu</string>
+    <string name="search_by_name_hint">Tìm theo tên hoặc từ khóa…</string>
+    <string name="ai_assistant_title">Trợ lý AI (Gemini)</string>
+    <string name="personal_notes_title">Ghi chú cá nhân</string>
+
+    <string name="admin_role">Quản trị viên</string>
+    <string name="admin_dashboard">Bảng điều khiển</string>
+    <string name="add_material">Thêm học liệu</string>
+    <string name="save_material">Lưu học liệu</string>
+    <string name="cancel">Hủy</string>
+
+    <string name="reading_schedule_title">Lịch đọc</string>
+    <string name="upcoming_schedule">Lịch sắp tới</string>
+    <string name="book_reading_schedule">Hẹn lịch đọc</string>
+
+    <string name="login_tagline">Tra cứu và ôn tập học liệu thông minh</string>
+    <string name="role_student">Sinh viên</string>
+    <string name="role_admin">Quản trị viên</string>
+    <string name="login_button">Đăng nhập</string>
+    <string name="back">Quay lại</string>
+    <string name="register_title">Đăng ký tài khoản</string>
+    <string name="register_subtitle">Tạo tài khoản EduTier để lưu tiến độ học tập</string>
+    <string name="register_terms">Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật</string>
+    <string name="register_button">Tạo tài khoản</string>
+
+    <string name="drawer_title">Kho Học Liệu</string>
+    <string name="nav_overview">Tổng quan</string>
+    <string name="nav_saved">Đã lưu</string>
+    <string name="nav_logout">Đăng xuất</string>
 </resources>
