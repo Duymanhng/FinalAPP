@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_card_rounded"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/iconloaihoclieu"
+        android:layout_width="60dp"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_rounded_12"
+        android:backgroundTint="@color/primary_soft"
+        android:contentDescription="@null"
+        android:padding="18dp"
+        android:src="@drawable/ic_description"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/primary" />
+
+    <TextView
+        android:id="@+id/tieudehoclieu"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="10dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="Lập trình hướng đối tượng với Java"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/nutyeuthich"
+        app:layout_constraintStart_toEndOf="@id/iconloaihoclieu"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Lập trình hướng đối tượng với Java" />
+
+    <TextView
+        android:id="@+id/nhanloai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_rounded_12"
+        android:backgroundTint="@color/primary_soft"
+        android:paddingStart="8dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="3dp"
+        android:text="PDF"
+        android:textColor="@color/primary"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@id/iconloaihoclieu"
+        app:layout_constraintTop_toBottomOf="@id/tieudehoclieu" />
+
+    <TextView
+        android:id="@+id/ngaytao"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="12/11/2026"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBaseline_toBaselineOf="@id/nhanloai"
+        app:layout_constraintStart_toEndOf="@id/nhanloai" />
+
+    <ImageView
+        android:id="@+id/iconngoisao"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="7dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_star"
+        app:layout_constraintStart_toEndOf="@id/iconloaihoclieu"
+        app:layout_constraintTop_toBottomOf="@id/nhanloai"
+        app:tint="@color/star_gold" />
+
+    <TextView
+        android:id="@+id/diemdanhgia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:text="4.8"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/iconngoisao"
+        app:layout_constraintStart_toEndOf="@id/iconngoisao"
+        app:layout_constraintTop_toTopOf="@id/iconngoisao" />
+
+    <ImageButton
+        android:id="@+id/nutyeuthich"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Yêu thích"
+        android:padding="6dp"
+        android:src="@drawable/ic_heart_filled"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/rose" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

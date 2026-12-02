@@ -31,7 +31,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MyApplication">
+        android:theme="@style/Theme.Giao_dien">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -42,6 +42,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".DangNhapActivity" android:exported="false" />
+        <activity android:name=".DangKyActivity" android:exported="false" />
+        <activity android:name=".MucDoActivity" android:exported="false" />
+        <activity android:name=".DanhSachHocLieuActivity" android:exported="false" />
+        <activity android:name=".ChiTietHocLieuActivity" android:exported="false" />
+        <activity android:name=".ThemSuaHocLieuActivity" android:exported="false" />
+        <activity android:name=".LichDocActivity" android:exported="false" />
+        <activity android:name=".QuanTriVienActivity" android:exported="false" />
     </application>
 
 </manifest>
