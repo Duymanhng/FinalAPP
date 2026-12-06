@@ -50,6 +50,7 @@
         <activity android:name=".ThemSuaHocLieuActivity" android:exported="false" />
         <activity android:name=".LichDocActivity" android:exported="false" />
         <activity android:name=".QuanTriVienActivity" android:exported="false" />
+        <activity android:name=".QrScannerActivity" />
     </application>
 
 </manifest>
