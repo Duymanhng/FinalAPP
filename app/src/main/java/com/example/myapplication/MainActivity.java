@@ -15,6 +15,10 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-
+        String vaitro = getIntent().getStringExtra("VAI_TRO");
+        String email = getIntent().getStringExtra("EMAIL");
+        String hoTen = getIntent().getStringExtra("HO_TEN");
+        setContentView(R.layout.dang_ky);
     }
 }
+
