@@ -84,16 +84,23 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.thanhtiendo).setOnClickListener(v -> moDanhSachHocLieu("CNTT", null));
-        findViewById(R.id.thecntt).setOnClickListener(v -> moDanhSachHocLieu("CNTT", null));
-        findViewById(R.id.thetoan).setOnClickListener(v -> moDanhSachHocLieu("Toán ứng dụng", null));
-        findViewById(R.id.thengoaingu).setOnClickListener(v -> moDanhSachHocLieu("Ngoại ngữ", null));
-        findViewById(R.id.thekinhte).setOnClickListener(v -> moDanhSachHocLieu("Kinh tế", null));
+        findViewById(R.id.thecntt).setOnClickListener(v -> moChonMucDo("CNTT"));
+        findViewById(R.id.thetoan).setOnClickListener(v -> moChonMucDo("Toán ứng dụng"));
+        findViewById(R.id.thengoaingu).setOnClickListener(v -> moChonMucDo("Ngoại ngữ"));
+        findViewById(R.id.thekinhte).setOnClickListener(v -> moChonMucDo("Kinh tế"));
 
         findViewById(R.id.muchoclieu).setOnClickListener(v -> moDanhSachHocLieu(null, null));
         findViewById(R.id.mucdaluu).setOnClickListener(v -> moDanhSachHocLieu(null, null));
         findViewById(R.id.muclichdoc).setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, LichDocActivity.class))
         );
+    }
+
+    private void moChonMucDo(String linhVuc) {
+        Intent intent = new Intent(MainActivity.this, MucDoActivity.class);
+        intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("LINH_VUC", linhVuc);
+        startActivity(intent);
     }
 
     private void moDanhSachHocLieu(String linhVuc, String tuKhoa) {

@@ -35,9 +35,13 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             tvEmail.setText(email.trim());
         }
 
-        findViewById(R.id.btnChinhSua).setOnClickListener(v ->
-                Toast.makeText(this, "Chức năng chỉnh sửa hồ sơ đang được cập nhật", Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.btnChinhSua).setOnClickListener(v -> {
+            Intent intent = new Intent(TrangCaNhanActivity.this, ChinhSuaTrangCaNhanActivity.class);
+            intent.putExtra("VAI_TRO", getIntent().getStringExtra("VAI_TRO"));
+            intent.putExtra("HO_TEN", hoTen);
+            intent.putExtra("EMAIL", email);
+            startActivity(intent);
+        });
 
         findViewById(R.id.rowTaiLieuDaLuu).setOnClickListener(v -> {
             Intent intent = new Intent(TrangCaNhanActivity.this, DanhSachHocLieuActivity.class);

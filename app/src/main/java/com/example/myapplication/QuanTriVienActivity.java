@@ -28,13 +28,17 @@ public class QuanTriVienActivity extends AppCompatActivity {
                 startActivity(new Intent(QuanTriVienActivity.this, ThemSuaHocLieuActivity.class))
         );
 
-        findViewById(R.id.nutquanlysinhvien).setOnClickListener(v ->
-                Toast.makeText(this, "Quản lý sinh viên đang được cập nhật", Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.nutquanlysinhvien).setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, QuanLySinhVienActivity.class);
+            intent.putExtra("VAI_TRO", "QUAN_TRI");
+            startActivity(intent);
+        });
 
-        findViewById(R.id.nutguithongbao).setOnClickListener(v ->
-                Toast.makeText(this, "Gửi thông báo đang được cập nhật", Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.nutguithongbao).setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, GuiThongBaoActivity.class);
+            intent.putExtra("VAI_TRO", "QUAN_TRI");
+            startActivity(intent);
+        });
     }
 
     private void moDanhSachHocLieuQuanTri() {
