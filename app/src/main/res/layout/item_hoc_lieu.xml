@@ -5,18 +5,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
     android:background="@drawable/bg_card_rounded"
+    android:descendantFocusability="blocksDescendants"
     android:padding="14dp">
 
     <ImageView
         android:id="@+id/iconloaihoclieu"
-        android:layout_width="60dp"
-        android:layout_height="68dp"
+        android:layout_width="56dp"
+        android:layout_height="64dp"
         android:background="@drawable/bg_rounded_12"
         android:backgroundTint="@color/primary_soft"
         android:contentDescription="@null"
-        android:padding="18dp"
+        android:padding="16dp"
         android:src="@drawable/ic_description"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -27,15 +27,15 @@
         android:id="@+id/tieudehoclieu"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:maxLines="2"
         android:text="Lập trình hướng đối tượng với Java"
         android:textColor="@color/text_primary"
         android:textSize="15sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@id/nutyeuthich"
+        app:layout_constraintEnd_toStartOf="@id/khunghanhdongphai"
         app:layout_constraintStart_toEndOf="@id/iconloaihoclieu"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="Lập trình hướng đối tượng với Java" />
@@ -44,7 +44,7 @@
         android:id="@+id/nhanloai"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_rounded_12"
         android:backgroundTint="@color/primary_soft"
@@ -70,14 +70,30 @@
         app:layout_constraintBaseline_toBaselineOf="@id/nhanloai"
         app:layout_constraintStart_toEndOf="@id/nhanloai" />
 
+    <TextView
+        android:id="@+id/thoiluong"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="· 24 trang"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBaseline_toBaselineOf="@id/nhanloai"
+        app:layout_constraintEnd_toStartOf="@id/khunghanhdongphai"
+        app:layout_constraintStart_toEndOf="@id/ngaytao" />
+
     <ImageView
         android:id="@+id/iconngoisao"
         android:layout_width="14dp"
         android:layout_height="14dp"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="7dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_star"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/iconloaihoclieu"
         app:layout_constraintTop_toBottomOf="@id/nhanloai"
         app:tint="@color/star_gold" />
@@ -95,17 +111,67 @@
         app:layout_constraintStart_toEndOf="@id/iconngoisao"
         app:layout_constraintTop_toTopOf="@id/iconngoisao" />
 
-    <ImageButton
-        android:id="@+id/nutyeuthich"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Yêu thích"
-        android:padding="6dp"
-        android:src="@drawable/ic_heart_filled"
+    <LinearLayout
+        android:id="@+id/khunghanhdongphai"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/rose" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/nutyeuthich"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Yêu thích"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_heart_filled"
+            app:tint="@color/rose" />
+
+        <LinearLayout
+            android:id="@+id/khunghanhdongadmin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageButton
+                android:id="@+id/nutsuahoclieu"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_rounded_12"
+                android:backgroundTint="@color/primary_soft"
+                android:contentDescription="Chỉnh sửa học liệu"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/primary" />
+
+            <ImageButton
+                android:id="@+id/nutxoahoclieu"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_rounded_12"
+                android:backgroundTint="@color/rose_soft"
+                android:contentDescription="Xóa học liệu"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/rose" />
+        </LinearLayout>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

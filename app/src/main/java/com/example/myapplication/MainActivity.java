@@ -18,5 +18,7 @@ public class MainActivity extends AppCompatActivity {
         String vaitro = getIntent().getStringExtra("VAI_TRO");
         String email = getIntent().getStringExtra("EMAIL");
         String hoTen = getIntent().getStringExtra("HO_TEN");
+        setContentView(R.layout.dang_ky);
     }
 }
+
