@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -10,6 +10,7 @@
     android:clipToPadding="false"
     android:scrollbars="none"
     android:overScrollMode="never"
+    android:fitsSystemWindows="true"
     tools:context=".DangKyActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -131,7 +132,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Há» vÃ  tÃªn"
+                android:text="Họ và tên"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -142,7 +143,7 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
-                android:hint="VD: Nguyá»…n VÄƒn Minh"
+                android:hint="VD: Nguyễn Văn Minh"
                 android:inputType="textPersonName|textCapWords"
                 android:maxLines="1"
                 android:paddingStart="16dp"
@@ -181,7 +182,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Máº­t kháº©u"
+                android:text="Mật khẩu"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -192,7 +193,7 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
-                android:hint="Tá»‘i thiá»ƒu 6 kÃ½ tá»±"
+                android:hint="Tối thiểu 6 ký tự"
                 android:inputType="textPassword"
                 android:maxLines="1"
                 android:paddingStart="16dp"
@@ -206,7 +207,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="XÃ¡c nháº­n máº­t kháº©u"
+                android:text="Xác nhận mật khẩu"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -217,7 +218,7 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_input_field"
-                android:hint="Nháº­p láº¡i máº­t kháº©u"
+                android:hint="Nhập lại mật khẩu"
                 android:inputType="textPassword"
                 android:maxLines="1"
                 android:paddingStart="16dp"
@@ -270,7 +271,7 @@
                 android:id="@+id/chudacotaikhoan"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ÄÃ£ cÃ³ tÃ i khoáº£n?"
+                android:text="Đã có tài khoản?"
                 android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 

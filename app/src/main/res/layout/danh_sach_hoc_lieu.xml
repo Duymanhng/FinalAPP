@@ -205,21 +205,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/nutloctheloai" />
 
-    <androidx.recyclerview.widget.RecyclerView
+    <ListView
         android:id="@+id/danhsachhoclieu"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
         android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="12dp"
+        android:listSelector="@android:color/transparent"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingBottom="88dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/chuthichsoluong"
-        tools:itemCount="5"
         tools:listitem="@layout/item_hoc_lieu" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
