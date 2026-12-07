@@ -1,0 +1,135 @@
+package com.example.myapplication.util;
+
+import android.content.Context;
+import android.content.Intent;
+
+import com.example.myapplication.ChiTietHocLieuActivity;
+import com.example.myapplication.ChinhSuaTrangCaNhanActivity;
+import com.example.myapplication.DangNhapActivity;
+import com.example.myapplication.DanhSachHocLieuActivity;
+import com.example.myapplication.LichDocActivity;
+import com.example.myapplication.MainActivity;
+import com.example.myapplication.MucDoActivity;
+import com.example.myapplication.ThemSuaHocLieuActivity;
+import com.example.myapplication.TrangCaNhanActivity;
+import com.example.myapplication.model.HocLieu;
+
+public final class DieuHuongManHinh {
+
+    public static final String EXTRA_VAI_TRO = "VAI_TRO";
+    public static final String EXTRA_EMAIL = "EMAIL";
+    public static final String EXTRA_HO_TEN = "HO_TEN";
+
+    public static final String EXTRA_LINH_VUC = "LINH_VUC";
+    public static final String EXTRA_MUC_DO = "MUC_DO";
+    public static final String EXTRA_HOC_LIEU = "HOC_LIEU";
+    public static final String EXTRA_MA_HOC_LIEU = "MA_HOC_LIEU";
+    public static final String EXTRA_CHE_DO_DANH_SACH = "CHE_DO_DANH_SACH";
+    public static final String EXTRA_TU_KHOA = "TU_KHOA";
+
+    public static final String CHE_DO_TAT_CA = "TAT_CA";
+    public static final String CHE_DO_DA_LUU = "DA_LUU";
+    public static final String CHE_DO_TIM_KIEM = "TIM_KIEM";
+
+    public static void moTrangChu(Context context, String vaiTro, String email, String hoTen) {
+        if (context == null) return;
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        intent.putExtra(EXTRA_EMAIL, email);
+        intent.putExtra(EXTRA_HO_TEN, hoTen);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        context.startActivity(intent);
+    }
+
+    // Tầng 1 -> Tầng 2: Mở màn hình chọn Mức độ theo Lĩnh vực
+    public static void moChonMucDo(Context context, String linhVuc, String vaiTro) {
+        if (context == null) return;
+        Intent intent = new Intent(context, MucDoActivity.class);
+        intent.putExtra(EXTRA_LINH_VUC, linhVuc);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        context.startActivity(intent);
+    }
+
+    // Tầng 2 -> Tầng 3: Mở Danh sách học liệu theo Lĩnh vực + Mức độ
+    public static void moDanhSachHocLieu(Context context, String linhVuc, String mucDo, String vaiTro) {
+        if (context == null) return;
+        Intent intent = new Intent(context, DanhSachHocLieuActivity.class);
+        intent.putExtra(EXTRA_LINH_VUC, linhVuc);
+        intent.putExtra(EXTRA_MUC_DO, mucDo);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        context.startActivity(intent);
+    }
+
+    // Mở Danh sách học liệu theo chế độ (Tài liệu đọc / Đã lưu)
+    public static void moDanhSachTheoCheDo(Context context, String cheDo, String vaiTro) {
+        if (context == null) return;
+        Intent intent = new Intent(context, DanhSachHocLieuActivity.class);
+        intent.putExtra(EXTRA_CHE_DO_DANH_SACH, cheDo);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        context.startActivity(intent);
+    }
+
+    // Mở Danh sách học liệu kèm từ khóa tìm kiếm từ Trang chủ
+    public static void moTimKiemHocLieu(Context context, String tuKhoa, String vaiTro) {
+        if (context == null) return;
+        Intent intent = new Intent(context, DanhSachHocLieuActivity.class);
+        intent.putExtra(EXTRA_CHE_DO_DANH_SACH, CHE_DO_TIM_KIEM);
+        intent.putExtra(EXTRA_TU_KHOA, tuKhoa);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        context.startActivity(intent);
+    }
+
+    // Tầng 3 -> Tầng 4: Mở Chi tiết học liệu (truyền đối tượng HocLieu "Serializable")
+    public static void moChiTietHocLieu(Context context, HocLieu hocLieu) {
+        if (context == null || hocLieu == null) return;
+        Intent intent = new Intent(context, ChiTietHocLieuActivity.class);
+        intent.putExtra(EXTRA_HOC_LIEU, hocLieu);
+        context.startActivity(intent);
+    }
+
+    // Mở Chi tiết học liệu bằng mã (dùng cho Quét QR hoặc thẻ Tiếp tục học)
+    public static void moChiTietTheoMa(Context context, String maHocLieu) {
+        if (context == null || maHocLieu == null || maHocLieu.trim().isEmpty()) return;
+        Intent intent = new Intent(context, ChiTietHocLieuActivity.class);
+        intent.putExtra(EXTRA_MA_HOC_LIEU, maHocLieu.trim());
+        context.startActivity(intent);
+    }
+
+    public static void moLichDoc(Context context) {
+        if (context == null) return;
+        context.startActivity(new Intent(context, LichDocActivity.class));
+    }
+
+    public static void moTrangCaNhan(Context context, String vaiTro, String email, String hoTen) {
+        if (context == null) return;
+        Intent intent = new Intent(context, TrangCaNhanActivity.class);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        intent.putExtra(EXTRA_EMAIL, email);
+        intent.putExtra(EXTRA_HO_TEN, hoTen);
+        context.startActivity(intent);
+    }
+
+    public static void moChinhSuaTrangCaNhan(Context context, String hoTen, String email) {
+        if (context == null) return;
+        Intent intent = new Intent(context, ChinhSuaTrangCaNhanActivity.class);
+        intent.putExtra(EXTRA_HO_TEN, hoTen);
+        intent.putExtra(EXTRA_EMAIL, email);
+        context.startActivity(intent);
+    }
+
+    public static void moThemSuaHocLieu(Context context, HocLieu hocLieu) {
+        if (context == null) return;
+        Intent intent = new Intent(context, ThemSuaHocLieuActivity.class);
+        if (hocLieu != null) {
+            intent.putExtra(EXTRA_HOC_LIEU, hocLieu);
+        }
+        context.startActivity(intent);
+    }
+
+    public static void dangXuat(Context context) {
+        if (context == null) return;
+        Intent intent = new Intent(context, DangNhapActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        context.startActivity(intent);
+    }
+}

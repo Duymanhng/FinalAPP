@@ -3,6 +3,8 @@ package com.example.myapplication.model;
 import java.io.Serializable;
 
 public class HocLieu implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private String id;
     private String tieuDe;
     private String linhVuc;

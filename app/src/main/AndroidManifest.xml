@@ -42,6 +42,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 6/12/2026 - Đoan - Bổ sung giao diện -->
         <activity android:name=".DangNhapActivity" android:exported="false" />
         <activity android:name=".DangKyActivity" android:exported="false" />
         <activity android:name=".MucDoActivity" android:exported="false" />
@@ -50,7 +52,14 @@
         <activity android:name=".ThemSuaHocLieuActivity" android:exported="false" />
         <activity android:name=".LichDocActivity" android:exported="false" />
         <activity android:name=".QuanTriVienActivity" android:exported="false" />
+
+        <!-- 6/12/2026 - Quang - Chức năng QR -->
         <activity android:name=".QrScannerActivity" />
+
+        <!-- 7/12/2026 - Quang - Điều hướng Intent -->
+        <activity android:name=".TrangCaNhanActivity" android:exported="false" />
+        <activity android:name=".ChinhSuaTrangCaNhanActivity" android:exported="false" />
+
     </application>
 
 </manifest>
