@@ -2,6 +2,7 @@ package com.example.myapplication;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -84,6 +85,13 @@ public class DangKyActivity extends Activity {
                 Toast.makeText(this, "Vui lòng đồng ý với điều khoản sử dụng", Toast.LENGTH_SHORT).show();
                 return;
             }
+
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            prefs.edit()
+                    .putString("VAI_TRO", vaitro)
+                    .putString("HO_TEN", hoTen)
+                    .putString("EMAIL", email)
+                    .apply();
 
             Intent intent = new Intent(DangKyActivity.this, MainActivity.class);
             intent.putExtra("VAI_TRO", vaitro);

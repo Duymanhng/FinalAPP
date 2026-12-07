@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+
             <data android:scheme="https" />
         </intent>
         <intent>
@@ -16,6 +21,7 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.SENDTO" />
+
             <data android:scheme="mailto" />
         </intent>
         <intent>
@@ -42,24 +48,52 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- 6/12/2026 - Đoan - Bổ sung giao diện -->
-        <activity android:name=".DangNhapActivity" android:exported="false" />
-        <activity android:name=".DangKyActivity" android:exported="false" />
-        <activity android:name=".MucDoActivity" android:exported="false" />
-        <activity android:name=".DanhSachHocLieuActivity" android:exported="false" />
-        <activity android:name=".ChiTietHocLieuActivity" android:exported="false" />
-        <activity android:name=".ThemSuaHocLieuActivity" android:exported="false" />
-        <activity android:name=".LichDocActivity" android:exported="false" />
-        <activity android:name=".QuanTriVienActivity" android:exported="false" />
-
-        <!-- 6/12/2026 - Quang - Chức năng QR -->
-        <activity android:name=".QrScannerActivity" />
-
-        <!-- 7/12/2026 - Quang - Điều hướng Intent -->
-        <activity android:name=".TrangCaNhanActivity" android:exported="false" />
-        <activity android:name=".ChinhSuaTrangCaNhanActivity" android:exported="false" />
-
+        <activity
+            android:name=".DangNhapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DangKyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MucDoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DanhSachHocLieuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ChiTietHocLieuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ThemSuaHocLieuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LichDocActivity"
+            android:exported="false" />
+        <activity
+            android:name=".TrangCaNhanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ChinhSuaTrangCaNhanActivity"
+            android:exported="false" />
+        <activity
+            android:name=".QuanTriVienActivity"
+            android:exported="false" />
+        <activity
+            android:name=".QuanLySinhVienActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ThemSuaSinhVienActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GuiThongBaoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".QrScannerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity2"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

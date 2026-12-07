@@ -8,7 +8,8 @@
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
     android:fitsSystemWindows="true"
-    tools:context=".TrangCaNhanActivity">
+    tools:context=".TrangCaNhanActivity"
+    tools:ignore="TooManyViews">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerCaNhan"
@@ -27,7 +28,7 @@
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:clickable="true"
-            android:contentDescription="Quay lại"
+            android:contentDescription="@string/back"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackgroundBorderless"
             app:cardBackgroundColor="#E6EAF2"
@@ -54,7 +55,8 @@
                     android:text="‹"
                     android:textColor="@color/text_primary"
                     android:textSize="24sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:ignore="HardcodedText" />
             </androidx.cardview.widget.CardView>
         </androidx.cardview.widget.CardView>
 
@@ -62,7 +64,7 @@
             android:id="@+id/tvTieuDeCaNhan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Trang cá nhân"
+            android:text="@string/profile_title"
             android:textColor="@color/text_primary"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -90,7 +92,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
-                android:text="Chỉnh sửa"
+                android:text="@string/profile_edit"
                 android:textColor="@color/primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -131,7 +133,7 @@
                     android:layout_width="76dp"
                     android:layout_height="76dp"
                     android:clickable="true"
-                    android:contentDescription="Đổi ảnh đại diện"
+                    android:contentDescription="@string/profile_change_avatar"
                     android:focusable="true">
 
                     <androidx.cardview.widget.CardView
@@ -154,10 +156,10 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:gravity="center"
-                                android:text="M"
                                 android:textColor="@color/primary"
                                 android:textSize="28sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold"
+                                tools:text="M" />
 
                             <ImageView
                                 android:id="@+id/imgAvatarCaNhan"
@@ -192,19 +194,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Nguyễn Nhật Minh"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Nguyễn Nhật Minh" />
 
                 <TextView
                     android:id="@+id/tvEmailCaNhan"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="minh.nguyen@edutier.edu.vn"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    tools:text="minh.nguyen@edutier.edu.vn" />
 
                 <View
                     android:layout_width="match_parent"
@@ -230,16 +232,16 @@
                             android:id="@+id/tvChuoiHoc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="12 ngày"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="12 ngày" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Chuỗi học"
+                            android:text="@string/profile_streak"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -261,16 +263,16 @@
                             android:id="@+id/tvGioTuanNay"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="5g 20p"
                             android:textColor="@color/primary"
                             android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="5g 20p" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Tuần này"
+                            android:text="@string/profile_this_week"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -292,16 +294,16 @@
                             android:id="@+id/tvTongHocLieuDaDoc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="128"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="128" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Học liệu"
+                            android:text="@string/materials_title"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -322,7 +324,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.08"
-                    android:text="MỤC TIÊU TUẦN NÀY"
+                    android:text="@string/profile_weekly_goal_title"
                     android:textColor="@color/primary_muted"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -333,25 +335,25 @@
                     android:id="@+id/tvPhanTramMucTieu"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="80%"
                     android:textColor="@color/text_white"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     app:layout_constraintBaseline_toBaselineOf="@id/tvNhanMucTieu"
-                    app:layout_constraintEnd_toEndOf="parent" />
+                    app:layout_constraintEnd_toEndOf="parent"
+                    tools:text="80%" />
 
                 <TextView
                     android:id="@+id/tvChiTietMucTieu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Đã học 5 giờ 20 phút / 6 giờ 40 phút"
                     android:textColor="@color/text_white"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvNhanMucTieu" />
+                    app:layout_constraintTop_toBottomOf="@id/tvNhanMucTieu"
+                    tools:text="Đã học 5 giờ 20 phút / 6 giờ 40 phút" />
 
                 <ProgressBar
                     android:id="@+id/progressMucTieu"
@@ -373,7 +375,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
-                android:text="Thông tin học viên"
+                android:text="@string/profile_student_info"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -395,7 +397,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Mã sinh viên"
+                        android:text="@string/profile_student_id"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -403,10 +405,10 @@
                         android:id="@+id/tvMaSinhVien"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="24110189"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="24110189" />
                 </LinearLayout>
 
                 <View
@@ -425,7 +427,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Chuyên ngành"
+                        android:text="@string/profile_major"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -433,10 +435,10 @@
                         android:id="@+id/tvChuyenNganh"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Công nghệ thông tin"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="Công nghệ thông tin" />
                 </LinearLayout>
 
                 <View
@@ -455,7 +457,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Khóa học"
+                        android:text="@string/profile_course"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -463,10 +465,10 @@
                         android:id="@+id/tvKhoaHoc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="K24 · Chính quy"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="K24 · Chính quy" />
                 </LinearLayout>
 
                 <View
@@ -485,7 +487,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Số điện thoại"
+                        android:text="@string/profile_phone"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
@@ -493,10 +495,10 @@
                         android:id="@+id/tvSoDienThoai"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0912 345 678"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="0912 345 678" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -505,7 +507,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:layout_marginBottom="8dp"
-                android:text="Tiện ích &amp; Cài đặt"
+                android:text="@string/profile_utilities_settings"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -547,7 +549,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Thông báo &amp; Nhắc học"
+                            android:text="@string/profile_notifications"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -555,7 +557,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Nhắc lịch đọc lúc 20:00 mỗi ngày"
+                            android:text="@string/profile_reminder_subtitle"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -565,7 +567,8 @@
                         android:layout_height="wrap_content"
                         android:text="›"
                         android:textColor="@color/text_secondary"
-                        android:textSize="20sp" />
+                        android:textSize="20sp"
+                        tools:ignore="HardcodedText" />
                 </LinearLayout>
 
                 <View
@@ -604,7 +607,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Học liệu đã lưu"
+                            android:text="@string/profile_saved_materials"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -612,7 +615,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="14 tài liệu đã đánh dấu"
+                            android:text="@string/profile_saved_materials_subtitle"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -622,12 +625,14 @@
                         android:layout_height="wrap_content"
                         android:text="›"
                         android:textColor="@color/text_secondary"
-                        android:textSize="20sp" />
+                        android:textSize="20sp"
+                        tools:ignore="HardcodedText" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="1dp"/>
+                    android:layout_height="1dp"
+                    android:background="@color/bg_screen" />
 
                 <LinearLayout
                     android:id="@+id/rowLichDocCaNhan"
@@ -660,7 +665,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Lịch đọc cá nhân"
+                            android:text="@string/profile_personal_schedule"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -668,7 +673,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Quản lý kế hoạch học tập"
+                            android:text="@string/profile_schedule_subtitle"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -678,7 +683,8 @@
                         android:layout_height="wrap_content"
                         android:text="›"
                         android:textColor="@color/text_secondary"
-                        android:textSize="20sp" />
+                        android:textSize="20sp"
+                        tools:ignore="HardcodedText" />
                 </LinearLayout>
             </LinearLayout>
 

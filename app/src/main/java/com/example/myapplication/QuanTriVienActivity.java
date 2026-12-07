@@ -1,7 +1,76 @@
 package com.example.myapplication;
 
-import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.ImageButton;
+import android.widget.Toast;
 
-public class QuanTriVienActivity extends Activity {
+import androidx.appcompat.app.AppCompatActivity;
+
+public class QuanTriVienActivity extends AppCompatActivity {
+
+    private String vaiTro = "QUAN_TRI";
+    private String email = "";
+    private String hoTen = "";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.quan_tri_vien);
+
+        String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
+        if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
+            vaiTro = extraVaiTro.trim();
+        }
+        String extraEmail = getIntent().getStringExtra("EMAIL");
+        if (extraEmail != null) {
+            email = extraEmail.trim();
+        }
+        String extraHoTen = getIntent().getStringExtra("HO_TEN");
+        if (extraHoTen != null) {
+            hoTen = extraHoTen.trim();
+        }
+
+        ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
+        btnDangXuat.setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.nutquanlyhoclieu).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
+        findViewById(R.id.nutxemtatca).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
+
+        findViewById(R.id.nutthemhoclieu).setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, ThemSuaHocLieuActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.nutquanlysinhvien).setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, QuanLySinhVienActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
+            startActivity(intent);
+        });
+
+        findViewById(R.id.nutguithongbao).setOnClickListener(v -> {
+            Intent intent = new Intent(QuanTriVienActivity.this, GuiThongBaoActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
+            startActivity(intent);
+        });
+    }
+
+    private void moDanhSachHocLieuQuanTri() {
+        Intent intent = new Intent(QuanTriVienActivity.this, DanhSachHocLieuActivity.class);
+        intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
+        startActivity(intent);
+    }
 }
-

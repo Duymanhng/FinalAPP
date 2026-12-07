@@ -13,6 +13,8 @@ import com.example.myapplication.util.DieuHuongManHinh;
 public class MucDoActivity extends AppCompatActivity {
 
     private String vaiTro = "SINH_VIEN";
+    private String email = "";
+    private String hoTen = "";
     private String linhVuc = "CNTT";
 
     @Override
@@ -25,6 +27,14 @@ public class MucDoActivity extends AppCompatActivity {
             String extraVaiTro = intent.getStringExtra(DieuHuongManHinh.EXTRA_VAI_TRO);
             if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
                 vaiTro = extraVaiTro.trim();
+            }
+            String extraEmail = intent.getStringExtra(DieuHuongManHinh.EXTRA_EMAIL);
+            if (extraEmail != null) {
+                email = extraEmail.trim();
+            }
+            String extraHoTen = intent.getStringExtra(DieuHuongManHinh.EXTRA_HO_TEN);
+            if (extraHoTen != null) {
+                hoTen = extraHoTen.trim();
             }
             String extraLinhVuc = intent.getStringExtra(DieuHuongManHinh.EXTRA_LINH_VUC);
             if (extraLinhVuc != null && !extraLinhVuc.trim().isEmpty()) {
@@ -59,6 +69,6 @@ public class MucDoActivity extends AppCompatActivity {
     }
 
     private void moDanhSachTheoMucDo(String mucDo) {
-        DieuHuongManHinh.moDanhSachHocLieu(this, vaiTro, linhVuc, mucDo);
+        DieuHuongManHinh.moDanhSachHocLieu(this, linhVuc, mucDo, vaiTro);
     }
 }

@@ -2,6 +2,7 @@ package com.example.myapplication;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -48,9 +49,17 @@ public class DangNhapActivity extends Activity {
                 return;
             }
 
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            String hoTen = prefs.getString("HO_TEN", "");
+            prefs.edit()
+                    .putString("VAI_TRO", vaitro)
+                    .putString("EMAIL", email)
+                    .apply();
+
             Intent intent = new Intent(DangNhapActivity.this, MainActivity.class);
             intent.putExtra("VAI_TRO", vaitro);
             intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });

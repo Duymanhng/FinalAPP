@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -18,7 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
-
 import androidx.core.widget.ImageViewCompat;
 
 import com.example.myapplication.util.DieuHuongManHinh;
@@ -39,10 +39,30 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
+        if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
+            vaiTro = extraVaiTro.trim();
+        } else {
+            vaiTro = nonNull(prefs.getString("VAI_TRO", "SINH_VIEN"), "SINH_VIEN");
+        }
+        email = nonNull(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
+        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
+
+        if ("QUAN_TRI".equalsIgnoreCase(vaiTro)) {
+            Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
+            adminIntent.putExtra("VAI_TRO", vaiTro);
+            adminIntent.putExtra("EMAIL", email);
+            adminIntent.putExtra("HO_TEN", hoTen);
+            startActivity(adminIntent);
+            finish();
+            return;
+        }
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Hàm
         nhanDuLieuDangNhap();
         anhXaView();
         hienThiThongTinNguoiDung();
@@ -50,11 +70,26 @@ public class MainActivity extends AppCompatActivity {
         thietLapThanhDieuHuongDuoi();
         capNhatTrangThaiTab(0);
     }
+
     @Override
     protected void onResume() {
         super.onResume();
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String savedHoTen = prefs.getString("HO_TEN", "");
+        String savedEmail = prefs.getString("EMAIL", "");
+        if (!savedHoTen.trim().isEmpty()) {
+            hoTen = savedHoTen.trim();
+        }
+        if (!savedEmail.trim().isEmpty()) {
+            email = savedEmail.trim();
+        }
+        hienThiThongTinNguoiDung();
         // Khi quay lại MainActivity từ các màn hình khác, đánh dấu lại tab Trang chủ
         capNhatTrangThaiTab(0);
+    }
+
+    private static String nonNull(String value, String fallback) {
+        return value == null ? fallback : value.trim();
     }
     private void nhanDuLieuDangNhap() {
         Intent intent = getIntent();
@@ -251,6 +286,3 @@ public class MainActivity extends AppCompatActivity {
             }
     );
 }
-
-
-

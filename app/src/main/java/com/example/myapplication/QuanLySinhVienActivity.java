@@ -7,17 +7,18 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,9 +83,10 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
 
         khoiTaoDuLieuMau();
 
-        ListView lvSinhVien = findViewById(R.id.danhsachsinhvien);
+        RecyclerView rvSinhVien = findViewById(R.id.danhsachsinhvien);
+        rvSinhVien.setLayoutManager(new LinearLayoutManager(this));
         adapter = new SinhVienAdapter();
-        lvSinhVien.setAdapter(adapter);
+        rvSinhVien.setAdapter(adapter);
 
         edtTimKiem.addTextChangedListener(new TextWatcher() {
             @Override
@@ -173,51 +175,55 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
     }
 
-    private class SinhVienAdapter extends BaseAdapter {
-        @Override
-        public int getCount() {
-            return danhSachHienThi.size();
-        }
+    private class SinhVienAdapter extends RecyclerView.Adapter<SinhVienAdapter.SinhVienViewHolder> {
 
-        @Override
-        public Object getItem(int position) {
-            return danhSachHienThi.get(position);
-        }
+        class SinhVienViewHolder extends RecyclerView.ViewHolder {
+            final TextView tvChuCai;
+            final TextView tvHoTen;
+            final TextView tvTrangThai;
+            final TextView tvThongTin;
+            final ProgressBar progress;
+            final TextView tvPhanTram;
+            final View btnSua;
+            final View btnXoa;
 
-        @Override
-        public long getItemId(int position) {
-            return position;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View view = convertView;
-            if (view == null) {
-                view = LayoutInflater.from(QuanLySinhVienActivity.this)
-                        .inflate(R.layout.item_sinh_vien, parent, false);
+            SinhVienViewHolder(@NonNull View itemView) {
+                super(itemView);
+                tvChuCai = itemView.findViewById(R.id.tvChuCaiSv);
+                tvHoTen = itemView.findViewById(R.id.tvHoTenSv);
+                tvTrangThai = itemView.findViewById(R.id.tvTrangThaiSv);
+                tvThongTin = itemView.findViewById(R.id.tvThongTinSv);
+                progress = itemView.findViewById(R.id.progressTienDoSv);
+                tvPhanTram = itemView.findViewById(R.id.tvPhanTramSv);
+                btnSua = itemView.findViewById(R.id.nutsuasv);
+                btnXoa = itemView.findViewById(R.id.nutxoasv);
             }
+        }
 
+        @NonNull
+        @Override
+        public SinhVienViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(QuanLySinhVienActivity.this)
+                    .inflate(R.layout.item_sinh_vien, parent, false);
+            return new SinhVienViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull SinhVienViewHolder holder, int position) {
             SinhVienItem sv = danhSachHienThi.get(position);
-            TextView tvChuCai = view.findViewById(R.id.tvChuCaiSv);
-            TextView tvHoTen = view.findViewById(R.id.tvHoTenSv);
-            TextView tvTrangThai = view.findViewById(R.id.tvTrangThaiSv);
-            TextView tvThongTin = view.findViewById(R.id.tvThongTinSv);
-            ProgressBar progress = view.findViewById(R.id.progressTienDoSv);
-            TextView tvPhanTram = view.findViewById(R.id.tvPhanTramSv);
+            holder.tvChuCai.setText(sv.hoTen.substring(0, 1).toUpperCase(Locale.ROOT));
+            holder.tvHoTen.setText(sv.hoTen);
+            holder.tvThongTin.setText("MSSV: " + sv.mssv + " · " + sv.nganh + " · " + sv.khoaHoc);
+            holder.progress.setProgress(sv.tienDo);
+            holder.tvPhanTram.setText(sv.tienDo + "%");
 
-            tvChuCai.setText(sv.hoTen.substring(0, 1).toUpperCase(Locale.ROOT));
-            tvHoTen.setText(sv.hoTen);
-            tvThongTin.setText("MSSV: " + sv.mssv + " · " + sv.nganh + " · " + sv.khoaHoc);
-            progress.setProgress(sv.tienDo);
-            tvPhanTram.setText(sv.tienDo + "%");
-
-            tvTrangThai.setText(sv.hoatDong ? "Hoạt động" : "Đã khóa");
-            tvTrangThai.setTextColor(ContextCompat.getColor(
+            holder.tvTrangThai.setText(sv.hoatDong ? "Hoạt động" : "Đã khóa");
+            holder.tvTrangThai.setTextColor(ContextCompat.getColor(
                     QuanLySinhVienActivity.this,
                     sv.hoatDong ? R.color.teal : R.color.rose
             ));
 
-            view.findViewById(R.id.nutsuasv).setOnClickListener(v -> {
+            holder.btnSua.setOnClickListener(v -> {
                 Intent intent = new Intent(QuanLySinhVienActivity.this, ThemSuaSinhVienActivity.class);
                 intent.putExtra("HO_TEN", sv.hoTen);
                 intent.putExtra("MSSV", sv.mssv);
@@ -229,7 +235,7 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
                 startActivity(intent);
             });
 
-            view.findViewById(R.id.nutxoasv).setOnClickListener(v ->
+            holder.btnXoa.setOnClickListener(v ->
                     new AlertDialog.Builder(QuanLySinhVienActivity.this)
                             .setTitle("Xóa sinh viên")
                             .setMessage("Bạn có chắc muốn xóa sinh viên \"" + sv.hoTen + "\"?")
@@ -241,8 +247,11 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
                             .setNegativeButton("Hủy", null)
                             .show()
             );
+        }
 
-            return view;
+        @Override
+        public int getItemCount() {
+            return danhSachHienThi.size();
         }
     }
 }
