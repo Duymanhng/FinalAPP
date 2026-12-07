@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.speech.tts.TextToSpeech;
+import android.text.InputType;
 import android.view.View;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -18,6 +19,7 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -30,7 +32,7 @@ import java.util.Locale;
 
 public class ChiTietHocLieuActivity extends AppCompatActivity {
 
-    private static final long POMODORO_DURATION_MS = 25 * 60 * 1000L;
+    private static final long POMODORO_DEFAULT_DURATION_MS = 5 * 60 * 1000L;
 
     private HocLieu hocLieu;
     private ImageButton btnQuayLai;
@@ -38,13 +40,18 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private TextView tvTieuDe;
     private TextView tvNhanLoaiFile;
     private TextView tvThoiGianPomodoro;
+    private TextView tvNhanPomodoro;
     private TextView tvNoiDungTomTatAi;
+    private MaterialButton btnTomTatAi;
+    private MaterialButton btnTracNghiemAi;
     private WebView webViewNoiDung;
     private View khungCho;
     private EditText edtGhiChu;
 
+    private GeminiHelper geminiHelper;
     private CountDownTimer pomodoroTimer;
-    private long thoiGianConLaiMs = POMODORO_DURATION_MS;
+    private long thoiLuongPhienPomodoroMs = POMODORO_DEFAULT_DURATION_MS;
+    private long thoiGianConLaiMs = POMODORO_DEFAULT_DURATION_MS;
     private boolean dangChayPomodoro = false;
     private TextToSpeech textToSpeech;
     private boolean ttsSanSang = false;
@@ -53,6 +60,8 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chi_tiet_hoc_lieu);
+
+        geminiHelper = new GeminiHelper();
 
         HocLieu extra = docHocLieuTuIntent();
         hocLieu = extra != null ? extra : new HocLieu(
@@ -93,7 +102,6 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             return result;
         }
 
-        // Trường hợp mở từ QR hoặc thẻ Tiếp tục học theo MA_HOC_LIEU
         String maHocLieu = intent.getStringExtra(DieuHuongManHinh.EXTRA_MA_HOC_LIEU);
         if (maHocLieu != null && !maHocLieu.trim().isEmpty()) {
             return timHocLieuTheoMaTam(maHocLieu.trim());
@@ -118,7 +126,10 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         tvTieuDe = findViewById(R.id.tieudehoclieu);
         tvNhanLoaiFile = findViewById(R.id.nhanloaifile);
         tvThoiGianPomodoro = findViewById(R.id.thoigianpomodoro);
+        tvNhanPomodoro = findViewById(R.id.nhanpomodoro);
         tvNoiDungTomTatAi = findViewById(R.id.noidungtomtatai);
+        btnTomTatAi = findViewById(R.id.nuttomtatai);
+        btnTracNghiemAi = findViewById(R.id.nuttracnghiemai);
         webViewNoiDung = findViewById(R.id.trinhduyetnoidung);
         khungCho = findViewById(R.id.khungcho);
         edtGhiChu = findViewById(R.id.onhapghichu);
@@ -181,7 +192,12 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             ).show();
         });
 
-        findViewById(R.id.nutpomodoro).setOnClickListener(v -> togglePomodoro());
+        View nutPomodoro = findViewById(R.id.nutpomodoro);
+        nutPomodoro.setOnClickListener(v -> togglePomodoro());
+        nutPomodoro.setOnLongClickListener(v -> {
+            hienThiHopThoaiChonPomodoro();
+            return true;
+        });
 
         findViewById(R.id.nutdocto).setOnClickListener(v -> docToNoiDung());
 
@@ -197,18 +213,119 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                 Toast.makeText(this, "Mã QR học liệu: " + nonNull(hocLieu.getId(), "0"), Toast.LENGTH_SHORT).show()
         );
 
-        MaterialButton btnTomTatAi = findViewById(R.id.nuttomtatai);
-        btnTomTatAi.setOnClickListener(v ->
-                tvNoiDungTomTatAi.setText("Tóm tắt: " + nonNull(hocLieu.getTieuDe(), "") + " — "
-                        + nonNull(hocLieu.getMoTa(), "Tài liệu trọng tâm giúp ôn tập nhanh."))
-        );
+        btnTomTatAi.setOnClickListener(v -> goiTomTatGemini());
 
-        MaterialButton btnTracNghiemAi = findViewById(R.id.nuttracnghiemai);
-        btnTracNghiemAi.setOnClickListener(v ->
-                tvNoiDungTomTatAi.setText("Gợi ý 5 câu trắc nghiệm ôn tập cho chủ đề \""
-                        + nonNull(hocLieu.getTieuDe(), "Học liệu")
-                        + "\": 1) Khái niệm cốt lõi  2) Ưu/nhược điểm  3) Ví dụ áp dụng  4) Lỗi thường gặp  5) Tối ưu hóa.")
-        );
+        btnTracNghiemAi.setOnClickListener(v -> goiTaoTracNghiemGemini());
+    }
+
+    private void goiTomTatGemini() {
+        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+        String noiDung = layNoiDungGuiAi();
+
+        datTrangThaiDangXuLyAi(true, "Đang tóm tắt nội dung học liệu bằng Gemini...");
+        geminiHelper.tomTatHocLieu(tieuDe, noiDung, new GeminiHelper.AiCallback() {
+            @Override
+            public void onSuccess(String resultText) {
+                if (isFinishing() || isDestroyed()) return;
+                datTrangThaiDangXuLyAi(false, null);
+                tvNoiDungTomTatAi.setText(dinhDangVanBanAi(resultText));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (isFinishing() || isDestroyed()) return;
+                datTrangThaiDangXuLyAi(false, null);
+                String thongBao = dinhDangVanBanAi(errorMessage);
+                tvNoiDungTomTatAi.setText(thongBao);
+                Toast.makeText(ChiTietHocLieuActivity.this, thongBao, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void goiTaoTracNghiemGemini() {
+        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+        String noiDung = layNoiDungGuiAi();
+
+        datTrangThaiDangXuLyAi(true, "Đang tạo 5 câu trắc nghiệm bằng Gemini...");
+        geminiHelper.tao5CauTracNghiem(tieuDe, noiDung, new GeminiHelper.AiCallback() {
+            @Override
+            public void onSuccess(String resultText) {
+                if (isFinishing() || isDestroyed()) return;
+                datTrangThaiDangXuLyAi(false, null);
+                hienThiHopThoaiTracNghiem(dinhDangVanBanAi(resultText));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (isFinishing() || isDestroyed()) return;
+                datTrangThaiDangXuLyAi(false, null);
+                String thongBao = dinhDangVanBanAi(errorMessage);
+                Toast.makeText(ChiTietHocLieuActivity.this, thongBao, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void hienThiHopThoaiTracNghiem(String noiDungCauHoi) {
+        new AlertDialog.Builder(this)
+                .setTitle("5 câu trắc nghiệm từ Gemini")
+                .setMessage(noiDungCauHoi)
+                .setPositiveButton("Đưa vào khung AI", (dialog, which) -> tvNoiDungTomTatAi.setText(noiDungCauHoi))
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
+
+    private String dinhDangVanBanAi(String raw) {
+        if (raw == null) {
+            return "";
+        }
+
+        // Xóa emoji chỉ tay 👉 và backtick `
+        String formatted = raw.replace("👉", "").replace("`", "");
+
+        // Chuyển cặp **...** thành "..."
+        formatted = formatted.replaceAll("\\*\\*(.+?)\\*\\*", "\"$1\"");
+
+        // Bỏ ngoặc kép cho tiêu đề mục, nhãn câu hỏi và giữ nguyên nhãn "Đáp án đúng:"
+        formatted = formatted.replaceAll("(?m)^\"((?:Ý chính|Tóm tắt|Câu\\s*\\d+)[^\"\\n]*)\"(:?)", "$1$2");
+        formatted = formatted.replaceAll("(?m)^([ \\t]*(?:[-*][ \\t]+)?)\"([^\"\\n:]+:)\"", "$1$2");
+        formatted = formatted.replaceAll("(?im)\"?(Đáp án đúng\\s*:)\"?", "$1");
+        formatted = formatted.replaceAll("(?im)(Đáp án đúng:\\s*)\"([^\"]+)\"", "$1$2");
+
+        // Dọn dấu " lẻ kẹt cuối từ in hoa (VD: ĐÚNG" -> ĐÚNG)
+        formatted = formatted.replaceAll("(?<=\\p{Lu})\"(?=\\s|[.,!?;:]|$)", "");
+
+        // Xóa dấu * đơn lẻ và đổi bullet * đầu dòng thành dấu -
+        formatted = formatted.replaceAll("(?m)(?<!\\*)\\*(?!\\*)", "");
+        formatted = formatted.replaceAll("(?m)^([ \\t]*)\\*[ \\t]+", "$1- ");
+
+        // Xóa dòng phân cách --- và chuẩn hóa khoảng cách dòng
+        formatted = formatted.replaceAll("(?m)^[ \\t]*-{3,}[ \\t]*$", "");
+        formatted = formatted.replace("---", "\n\n");
+        formatted = formatted.replaceAll("\\r\\n?", "\n");
+        formatted = formatted.replaceAll("\\n{3,}", "\n\n");
+        return formatted.trim();
+    }
+
+    private String layNoiDungGuiAi() {
+        String moTa = hocLieu.getMoTa();
+        if (moTa != null && !moTa.trim().isEmpty()) {
+            return moTa.trim();
+        }
+        String ghiChu = edtGhiChu != null && edtGhiChu.getText() != null
+                ? edtGhiChu.getText().toString().trim()
+                : "";
+        if (!ghiChu.isEmpty()) {
+            return ghiChu;
+        }
+        return nonNull(hocLieu.getDuongDan(), "Tài liệu học tập EduTier.");
+    }
+
+    private void datTrangThaiDangXuLyAi(boolean dangChay, String thongBaoTam) {
+        btnTomTatAi.setEnabled(!dangChay);
+        btnTracNghiemAi.setEnabled(!dangChay);
+        if (dangChay && thongBaoTam != null) {
+            tvNoiDungTomTatAi.setText(thongBaoTam);
+        }
     }
 
     private void capNhatTrangThaiYeuThich() {
@@ -225,6 +342,69 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                     ColorStateList.valueOf(ContextCompat.getColor(this, R.color.text_secondary))
             );
         }
+    }
+
+    private void hienThiHopThoaiChonPomodoro() {
+        final String[] luaChon = {
+                "5 phút",
+                "10 phút",
+                "15 phút",
+                "25 phút",
+                "Tự nhập số phút..."
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle("Chọn thời gian Pomodoro")
+                .setItems(luaChon, (dialog, which) -> {
+                    int[] phutMau = {5, 10, 15, 25};
+                    if (which < phutMau.length) {
+                        datThoiLuongPomodoroPhut(phutMau[which]);
+                    } else {
+                        hienThiHopThoaiNhapSoPhut();
+                    }
+                })
+                .show();
+    }
+
+    private void hienThiHopThoaiNhapSoPhut() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint("Nhập số phút (1 - 180)");
+        input.setText(String.valueOf(Math.max(1, (int) (thoiLuongPhienPomodoroMs / 60_000L))));
+
+        new AlertDialog.Builder(this)
+                .setTitle("Tự chọn thời gian Pomodoro")
+                .setView(input)
+                .setPositiveButton("Áp dụng", (dialog, which) -> {
+                    String raw = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (raw.isEmpty()) {
+                        Toast.makeText(this, "Vui lòng nhập số phút", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    try {
+                        int phut = Integer.parseInt(raw);
+                        if (phut < 1 || phut > 180) {
+                            Toast.makeText(this, "Chỉ hỗ trợ từ 1 đến 180 phút", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        datThoiLuongPomodoroPhut(phut);
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(this, "Số phút không hợp lệ", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void datThoiLuongPomodoroPhut(int soPhut) {
+        if (pomodoroTimer != null) {
+            pomodoroTimer.cancel();
+        }
+        dangChayPomodoro = false;
+        thoiLuongPhienPomodoroMs = soPhut * 60 * 1000L;
+        thoiGianConLaiMs = thoiLuongPhienPomodoroMs;
+        capNhatHienThiPomodoro();
+        Toast.makeText(this, "Đã đặt Pomodoro " + soPhut + " phút", Toast.LENGTH_SHORT).show();
     }
 
     private void togglePomodoro() {
@@ -246,20 +426,26 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                 @Override
                 public void onFinish() {
                     dangChayPomodoro = false;
-                    thoiGianConLaiMs = POMODORO_DURATION_MS;
+                    thoiGianConLaiMs = thoiLuongPhienPomodoroMs;
                     capNhatHienThiPomodoro();
                     Toast.makeText(ChiTietHocLieuActivity.this, "Hoàn thành phiên Pomodoro!", Toast.LENGTH_SHORT).show();
                 }
             }.start();
-            Toast.makeText(this, "Bắt đầu phiên Pomodoro 25 phút", Toast.LENGTH_SHORT).show();
+            long phutHienTai = Math.max(1, (thoiGianConLaiMs + 59_999L) / 60_000L);
+            Toast.makeText(this, "Bắt đầu phiên Pomodoro " + phutHienTai + " phút", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void capNhatHienThiPomodoro() {
-        long tongGiay = thoiGianConLaiMs / 1000L;
+        long tongGiay = Math.max(0L, thoiGianConLaiMs / 1000L);
         long phut = tongGiay / 60L;
         long giay = tongGiay % 60L;
         tvThoiGianPomodoro.setText(String.format(Locale.US, "%02d:%02d", phut, giay));
+
+        if (tvNhanPomodoro != null) {
+            long soPhutPhien = Math.max(1L, thoiLuongPhienPomodoroMs / 60_000L);
+            tvNhanPomodoro.setText("Pomodoro " + soPhutPhien + " phút");
+        }
     }
 
     private void khoiTaoTextToSpeech() {
