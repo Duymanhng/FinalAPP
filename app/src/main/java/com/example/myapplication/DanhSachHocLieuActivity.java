@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.adapter.HocLieuAdapter;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.util.DieuHuongManHinh;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
@@ -46,20 +47,50 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private String theLoaiDangChon = "Tất cả";
     private boolean sapXepTheoDanhGia = true;
 
+    private TextView tvTieuDePhu;
+    private TextView tvTieuDeManHinh;
+    private String linhVuc = "";
+    private String mucDo = "";
+    private String cheDoDanhSach = "";
+    private String tuKhoaBanDau = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.danh_sach_hoc_lieu);
 
-        String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
-        if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
-            vaiTro = extraVaiTro.trim();
+        Intent intent = getIntent();
+        if (intent != null) {
+            String extraVaiTro = intent.getStringExtra(DieuHuongManHinh.EXTRA_VAI_TRO);
+            if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
+                vaiTro = extraVaiTro.trim();
+            }
+            email = nonNull(intent.getStringExtra(DieuHuongManHinh.EXTRA_EMAIL));
+            hoTen = nonNull(intent.getStringExtra(DieuHuongManHinh.EXTRA_HO_TEN));
+            laQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+
+            String extraLinhVuc = intent.getStringExtra(DieuHuongManHinh.EXTRA_LINH_VUC);
+            if (extraLinhVuc != null) {
+                linhVuc = extraLinhVuc.trim();
+                linhVucLoc = linhVuc;
+            }
+
+            String extraMucDo = intent.getStringExtra(DieuHuongManHinh.EXTRA_MUC_DO);
+            if (extraMucDo != null) {
+                mucDo = extraMucDo.trim();
+                mucDoLoc = mucDo;
+            }
+
+            String extraCheDo = intent.getStringExtra(DieuHuongManHinh.EXTRA_CHE_DO_DANH_SACH);
+            if (extraCheDo != null) {
+                cheDoDanhSach = extraCheDo.trim();
+            }
+
+            String extraTuKhoa = intent.getStringExtra(DieuHuongManHinh.EXTRA_TU_KHOA);
+            if (extraTuKhoa != null) {
+                tuKhoaBanDau = extraTuKhoa.trim();
+            }
         }
-        email = nonNull(getIntent().getStringExtra("EMAIL"));
-        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"));
-        laQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
-        linhVucLoc = getIntent().getStringExtra("LINH_VUC");
-        mucDoLoc = getIntent().getStringExtra("MUC_DO");
 
         anhXaView();
         khoiTaoDuLieuMau();
@@ -82,7 +113,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     private void anhXaView() {
         ImageButton btnQuayLai = findViewById(R.id.nutquaylai);
-        btnQuayLai.setOnClickListener(v -> finish());
+        if (btnQuayLai != null) {
+            btnQuayLai.setOnClickListener(v -> finish());
+        }
 
         ImageButton btnTuyChon = findViewById(R.id.nuttuychon);
         if (btnTuyChon != null) {
@@ -116,35 +149,52 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         edtTimKiem = findViewById(R.id.onhaptimkiem);
         fabThemHocLieu = findViewById(R.id.nutthemhoclieu);
 
-        fabThemHocLieu.setVisibility(laQuanTri ? View.VISIBLE : View.GONE);
+        if (fabThemHocLieu != null) {
+            fabThemHocLieu.setVisibility(laQuanTri ? View.VISIBLE : View.GONE);
+        }
+        if (edtTimKiem != null && !tuKhoaBanDau.isEmpty()) {
+            edtTimKiem.setText(tuKhoaBanDau);
+        }
+        capNhatTieuDeManHinh();
     }
-
+    private void capNhatTieuDeManHinh() {
+        if (DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)) {
+            if (tvTieuDePhu != null) tvTieuDePhu.setText("Danh sách yêu thích");
+            if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Học liệu đã lưu");
+        }
+        else if (DieuHuongManHinh.CHE_DO_TAT_CA.equals(cheDoDanhSach)) {
+            if (tvTieuDePhu != null) tvTieuDePhu.setText("Tất cả lĩnh vực");
+            if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tài liệu đọc");
+        }
+        else if (DieuHuongManHinh.CHE_DO_TIM_KIEM.equals(cheDoDanhSach)) {
+            if (tvTieuDePhu != null) tvTieuDePhu.setText("Kết quả tìm kiếm");
+            if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tìm học liệu");
+        }
+        else if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
+            String phu = linhVuc + (!linhVuc.isEmpty() && !mucDo.isEmpty() ? " · " : "") + mucDo;
+            if (tvTieuDePhu != null) tvTieuDePhu.setText(phu);
+        }
+    }
     private void thietLapDanhSach() {
         adapter = new HocLieuAdapter(this, danhSachHienThi, laQuanTri, new HocLieuAdapter.OnHocLieuActionListener() {
             @Override
             public void onItemClick(HocLieu hocLieu, int position) {
                 Intent intent = new Intent(DanhSachHocLieuActivity.this, ChiTietHocLieuActivity.class);
-                intent.putExtra("VAI_TRO", vaiTro);
-                intent.putExtra("EMAIL", email);
-                intent.putExtra("HO_TEN", hoTen);
-                intent.putExtra("HOC_LIEU", hocLieu);
+                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
+                intent.putExtra(DieuHuongManHinh.EXTRA_EMAIL, email);
+                intent.putExtra(DieuHuongManHinh.EXTRA_HO_TEN, hoTen);
+                intent.putExtra(DieuHuongManHinh.EXTRA_HOC_LIEU, hocLieu);
                 startActivity(intent);
             }
-
             @Override
             public void onToggleYeuThich(HocLieu hocLieu, int position) {
                 hocLieu.setYeuThich(!hocLieu.isYeuThich());
                 adapter.notifyDataSetChanged();
             }
-
             @Override
             public void onSuaClick(HocLieu hocLieu, int position) {
-                Intent intent = new Intent(DanhSachHocLieuActivity.this, ThemSuaHocLieuActivity.class);
-                intent.putExtra("VAI_TRO", vaiTro);
-                intent.putExtra("HOC_LIEU", hocLieu);
-                startActivity(intent);
+                DieuHuongManHinh.moThemSuaHocLieu(DanhSachHocLieuActivity.this, hocLieu);
             }
-
             @Override
             public void onXoaClick(HocLieu hocLieu, int position) {
                 new AlertDialog.Builder(DanhSachHocLieuActivity.this)
@@ -162,7 +212,6 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
         lvHocLieu.setAdapter(adapter);
     }
-
     private void thietLapSuKien() {
         edtTimKiem.addTextChangedListener(new TextWatcher() {
             @Override
@@ -198,33 +247,37 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             apDungBoLoc();
         });
 
-        fabThemHocLieu.setOnClickListener(v -> {
-            Intent intent = new Intent(DanhSachHocLieuActivity.this, ThemSuaHocLieuActivity.class);
-            intent.putExtra("VAI_TRO", vaiTro);
-            startActivity(intent);
-        });
+        if (fabThemHocLieu != null) {
+            fabThemHocLieu.setOnClickListener(v ->
+                    DieuHuongManHinh.moThemSuaHocLieu(DanhSachHocLieuActivity.this, null)
+            );
+        }
     }
-
     private void apDungBoLoc() {
         String tuKhoa = edtTimKiem.getText().toString().trim().toLowerCase(Locale.ROOT);
         List<HocLieu> ketQua = new ArrayList<>();
 
         for (HocLieu hl : danhSachGoc) {
-            boolean khopLinhVuc = linhVucLoc == null || linhVucLoc.trim().isEmpty()
-                    || hl.getLinhVuc().equalsIgnoreCase(linhVucLoc.trim());
+            boolean khopLinhVuc = linhVuc.isEmpty()
+                    || (hl.getLinhVuc() != null && hl.getLinhVuc().equalsIgnoreCase(linhVuc));
+            boolean khopMucDo = mucDo.isEmpty()
+                    || (hl.getMucDo() != null && hl.getMucDo().equalsIgnoreCase(mucDo));
+            boolean khopDaLuu = !DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)
+                    || hl.isYeuThich();
             boolean khopLoai = "Tất cả".equals(theLoaiDangChon)
-                    || hl.getTheLoai().equalsIgnoreCase(theLoaiDangChon);
+                    || (hl.getTheLoai() != null && hl.getTheLoai().equalsIgnoreCase(theLoaiDangChon));
             boolean khopTuKhoa = tuKhoa.isEmpty()
-                    || hl.getTieuDe().toLowerCase(Locale.ROOT).contains(tuKhoa);
+                    || (hl.getTieuDe() != null && hl.getTieuDe().toLowerCase(Locale.ROOT).contains(tuKhoa));
 
-            if (khopLinhVuc && khopLoai && khopTuKhoa) {
+            if (khopLinhVuc && khopMucDo && khopDaLuu && khopLoai && khopTuKhoa) {
                 ketQua.add(hl);
             }
         }
 
         if (sapXepTheoDanhGia) {
             Collections.sort(ketQua, (a, b) -> Double.compare(b.getDiemDanhGia(), a.getDiemDanhGia()));
-        } else {
+        }
+        else {
             Collections.sort(ketQua, (a, b) -> a.getTieuDe().compareToIgnoreCase(b.getTieuDe()));
         }
 

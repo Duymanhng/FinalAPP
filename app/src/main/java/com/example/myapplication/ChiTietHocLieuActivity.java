@@ -3,6 +3,7 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.speech.tts.TextToSpeech;
@@ -22,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.util.DieuHuongManHinh;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Locale;
@@ -52,8 +54,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chi_tiet_hoc_lieu);
 
-        @SuppressWarnings("deprecation")
-        HocLieu extra = (HocLieu) getIntent().getSerializableExtra("HOC_LIEU");
+        HocLieu extra = docHocLieuTuIntent();
         hocLieu = extra != null ? extra : new HocLieu(
                 "0",
                 "Lập trình hướng đối tượng với Java",
@@ -73,6 +74,42 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         thietLapWebView();
         thietLapSuKien();
         khoiTaoTextToSpeech();
+    }
+
+    @SuppressWarnings("deprecation")
+    private HocLieu docHocLieuTuIntent() {
+        Intent intent = getIntent();
+        if (intent == null) return null;
+
+        HocLieu result;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            result = intent.getSerializableExtra(DieuHuongManHinh.EXTRA_HOC_LIEU, HocLieu.class);
+        } else {
+            Object obj = intent.getSerializableExtra(DieuHuongManHinh.EXTRA_HOC_LIEU);
+            result = (obj instanceof HocLieu) ? (HocLieu) obj : null;
+        }
+
+        if (result != null) {
+            return result;
+        }
+
+        // Trường hợp mở từ QR hoặc thẻ Tiếp tục học theo MA_HOC_LIEU
+        String maHocLieu = intent.getStringExtra(DieuHuongManHinh.EXTRA_MA_HOC_LIEU);
+        if (maHocLieu != null && !maHocLieu.trim().isEmpty()) {
+            return timHocLieuTheoMaTam(maHocLieu.trim());
+        }
+        return null;
+    }
+
+    private HocLieu timHocLieuTheoMaTam(String ma) {
+        if ("1".equals(ma)) {
+            return new HocLieu("1", "Lập trình hướng đối tượng với Java", "CNTT", "Trung bình",
+                    "PDF", "12/11/2026", "42 trang", 4.9, true,
+                    "https://example.com/java-oop.pdf",
+                    "Lớp là khuôn mẫu mô tả thuộc tính và hành vi; đối tượng là thể hiện cụ thể của lớp.");
+        }
+        return new HocLieu(ma, "Học liệu mã " + ma, "CNTT", "Cơ bản",
+                "PDF", "--/--/----", "", 4.5, false, "", "Nội dung học liệu theo mã QR: " + ma);
     }
 
     private void anhXaView() {
@@ -153,7 +190,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         findViewById(R.id.nutemail).setOnClickListener(v -> guiEmailChiaSe());
 
         findViewById(R.id.nutlichon).setOnClickListener(v ->
-                startActivity(new Intent(ChiTietHocLieuActivity.this, LichDocActivity.class))
+                DieuHuongManHinh.moLichDoc(ChiTietHocLieuActivity.this)
         );
 
         findViewById(R.id.nutmaqr).setOnClickListener(v ->

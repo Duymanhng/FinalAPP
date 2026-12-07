@@ -39,4 +39,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+    // thư viên ZXing - chức năng quét QR
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }
