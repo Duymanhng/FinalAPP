@@ -40,4 +40,24 @@
     <string name="nav_overview">Tổng quan</string>
     <string name="nav_saved">Đã lưu</string>
     <string name="nav_logout">Đăng xuất</string>
+
+    <!-- Trang Ca Nhan -->
+    <string name="profile_title">Trang cá nhân</string>
+    <string name="profile_edit">Chỉnh sửa</string>
+    <string name="profile_change_avatar">Đổi ảnh đại diện</string>
+    <string name="profile_streak">Chuỗi học</string>
+    <string name="profile_this_week">Tuần này</string>
+    <string name="profile_weekly_goal_title">MỤC TIÊU TUẦN NÀY</string>
+    <string name="profile_student_info">Thông tin học viên</string>
+    <string name="profile_student_id">Mã sinh viên</string>
+    <string name="profile_major">Chuyên ngành</string>
+    <string name="profile_course">Khóa học</string>
+    <string name="profile_phone">Số điện thoại</string>
+    <string name="profile_utilities_settings">Tiện ích &amp; Cài đặt</string>
+    <string name="profile_notifications">Thông báo &amp; Nhắc học</string>
+    <string name="profile_reminder_subtitle">Nhắc lịch đọc lúc 20:00 mỗi ngày</string>
+    <string name="profile_saved_materials">Học liệu đã lưu</string>
+    <string name="profile_saved_materials_subtitle">14 tài liệu đã đánh dấu</string>
+    <string name="profile_personal_schedule">Lịch đọc cá nhân</string>
+    <string name="profile_schedule_subtitle">Quản lý kế hoạch học tập</string>
 </resources>

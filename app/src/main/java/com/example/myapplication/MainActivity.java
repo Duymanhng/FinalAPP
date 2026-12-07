@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -22,12 +23,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
             vaiTro = extraVaiTro.trim();
+        } else {
+            vaiTro = nonNull(prefs.getString("VAI_TRO", "SINH_VIEN"), "SINH_VIEN");
         }
-        email = nonNull(getIntent().getStringExtra("EMAIL"), "");
-        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), "");
+        email = nonNull(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
+        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
 
         if ("QUAN_TRI".equalsIgnoreCase(vaiTro)) {
             Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
@@ -44,6 +48,21 @@ public class MainActivity extends AppCompatActivity {
 
         hienThiThongTinNguoiDung();
         thietLapDieuHuong();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String savedHoTen = prefs.getString("HO_TEN", "");
+        String savedEmail = prefs.getString("EMAIL", "");
+        if (!savedHoTen.trim().isEmpty()) {
+            hoTen = savedHoTen.trim();
+        }
+        if (!savedEmail.trim().isEmpty()) {
+            email = savedEmail.trim();
+        }
+        hienThiThongTinNguoiDung();
     }
 
     private void hienThiThongTinNguoiDung() {
@@ -91,14 +110,20 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.muchoclieu).setOnClickListener(v -> moDanhSachHocLieu(null, null));
         findViewById(R.id.mucdaluu).setOnClickListener(v -> moDanhSachHocLieu(null, null));
-        findViewById(R.id.muclichdoc).setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, LichDocActivity.class))
-        );
+        findViewById(R.id.muclichdoc).setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LichDocActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
+            startActivity(intent);
+        });
     }
 
     private void moChonMucDo(String linhVuc) {
         Intent intent = new Intent(MainActivity.this, MucDoActivity.class);
         intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
         intent.putExtra("LINH_VUC", linhVuc);
         startActivity(intent);
     }
@@ -106,6 +131,8 @@ public class MainActivity extends AppCompatActivity {
     private void moDanhSachHocLieu(String linhVuc, String tuKhoa) {
         Intent intent = new Intent(MainActivity.this, DanhSachHocLieuActivity.class);
         intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
         if (linhVuc != null && !linhVuc.isEmpty()) {
             intent.putExtra("LINH_VUC", linhVuc);
         }

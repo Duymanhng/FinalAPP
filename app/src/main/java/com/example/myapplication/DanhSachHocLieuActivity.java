@@ -38,6 +38,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private FloatingActionButton fabThemHocLieu;
 
     private String vaiTro = "SINH_VIEN";
+    private String email = "";
+    private String hoTen = "";
     private boolean laQuanTri = false;
     private String linhVucLoc = null;
     private String mucDoLoc = null;
@@ -53,6 +55,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
             vaiTro = extraVaiTro.trim();
         }
+        email = nonNull(getIntent().getStringExtra("EMAIL"));
+        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"));
         laQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
         linhVucLoc = getIntent().getStringExtra("LINH_VUC");
         mucDoLoc = getIntent().getStringExtra("MUC_DO");
@@ -68,9 +72,42 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         apDungBoLoc();
     }
 
+    private void moTrangCaNhan() {
+        Intent intent = new Intent(DanhSachHocLieuActivity.this, TrangCaNhanActivity.class);
+        intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
+        startActivity(intent);
+    }
+
     private void anhXaView() {
         ImageButton btnQuayLai = findViewById(R.id.nutquaylai);
         btnQuayLai.setOnClickListener(v -> finish());
+
+        ImageButton btnTuyChon = findViewById(R.id.nuttuychon);
+        if (btnTuyChon != null) {
+            btnTuyChon.setOnClickListener(v -> {
+                PopupMenu menu = new PopupMenu(this, v);
+                menu.getMenu().add("Trang cá nhân");
+                menu.getMenu().add("Lịch đọc");
+                menu.setOnMenuItemClickListener(item -> {
+                    String title = item.getTitle() != null ? item.getTitle().toString() : "";
+                    if ("Trang cá nhân".equals(title)) {
+                        moTrangCaNhan();
+                        return true;
+                    } else if ("Lịch đọc".equals(title)) {
+                        Intent intent = new Intent(DanhSachHocLieuActivity.this, LichDocActivity.class);
+                        intent.putExtra("VAI_TRO", vaiTro);
+                        intent.putExtra("EMAIL", email);
+                        intent.putExtra("HO_TEN", hoTen);
+                        startActivity(intent);
+                        return true;
+                    }
+                    return false;
+                });
+                menu.show();
+            });
+        }
 
         lvHocLieu = findViewById(R.id.danhsachhoclieu);
         tvChuThichSoLuong = findViewById(R.id.chuthichsoluong);
@@ -88,6 +125,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             public void onItemClick(HocLieu hocLieu, int position) {
                 Intent intent = new Intent(DanhSachHocLieuActivity.this, ChiTietHocLieuActivity.class);
                 intent.putExtra("VAI_TRO", vaiTro);
+                intent.putExtra("EMAIL", email);
+                intent.putExtra("HO_TEN", hoTen);
                 intent.putExtra("HOC_LIEU", hocLieu);
                 startActivity(intent);
             }
@@ -145,7 +184,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                 menu.getMenu().add(loai);
             }
             menu.setOnMenuItemClickListener(item -> {
-                theLoaiDangChon = item.getTitle().toString();
+                theLoaiDangChon = item.getTitle() != null ? item.getTitle().toString() : "Tất cả";
                 tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
                 apDungBoLoc();
                 return true;
@@ -214,5 +253,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         danhSachGoc.add(new HocLieu("6", "Giải tích 2 – Tích phân bội và ứng dụng", "Toán ứng dụng", "Trung bình", "PDF", "29/10/2026", "28 trang", 4.5, false, "https://example.com/gt2.pdf", "Tài liệu bài tập có lời giải."));
         danhSachGoc.add(new HocLieu("7", "Kỹ năng đọc hiểu IELTS Academic Reading", "Ngoại ngữ", "Trung bình", "Video", "25/10/2026", "32 phút", 4.8, true, "https://example.com/ielts-video", "Chiến lược làm bài nhanh và chính xác."));
         danhSachGoc.add(new HocLieu("8", "Slide Kinh tế vi mô – Cung cầu thị trường", "Kinh tế", "Cơ bản", "Slide", "20/10/2026", "30 slide", 4.4, false, "https://example.com/ktvm-slide", "Tổng hợp đồ thị cân bằng cung cầu."));
+    }
+
+    private static String nonNull(String value) {
+        return value == null ? "" : value.trim();
     }
 }

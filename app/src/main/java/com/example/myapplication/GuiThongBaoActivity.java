@@ -6,15 +6,16 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private TextView tabDaGui;
     private View khungSoan;
     private View khungNutDuoi;
-    private ListView lvDaGui;
+    private RecyclerView rvDaGui;
 
     private EditText edtTieuDe;
     private EditText edtNoiDung;
@@ -70,7 +71,8 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         tabDaGui = findViewById(R.id.tabDaGui);
         khungSoan = findViewById(R.id.khungSoanThongBao);
         khungNutDuoi = findViewById(R.id.khungnutduoi);
-        lvDaGui = findViewById(R.id.danhsachThongBaoDaGui);
+        rvDaGui = findViewById(R.id.danhsachThongBaoDaGui);
+        rvDaGui.setLayoutManager(new LinearLayoutManager(this));
 
         edtTieuDe = findViewById(R.id.edtTieuDeThongBao);
         edtNoiDung = findViewById(R.id.edtNoiDungThongBao);
@@ -82,7 +84,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
 
         khoiTaoDuLieuMau();
         adapter = new ThongBaoAdapter();
-        lvDaGui.setAdapter(adapter);
+        rvDaGui.setAdapter(adapter);
 
         tabSoan.setOnClickListener(v -> chuyenTab(true));
         tabDaGui.setOnClickListener(v -> chuyenTab(false));
@@ -176,7 +178,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private void chuyenTab(boolean soanThongBao) {
         khungSoan.setVisibility(soanThongBao ? View.VISIBLE : View.GONE);
         khungNutDuoi.setVisibility(soanThongBao ? View.VISIBLE : View.GONE);
-        lvDaGui.setVisibility(soanThongBao ? View.GONE : View.VISIBLE);
+        rvDaGui.setVisibility(soanThongBao ? View.GONE : View.VISIBLE);
 
         tabSoan.setBackgroundResource(soanThongBao ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
         tabSoan.setTextColor(ContextCompat.getColor(this, soanThongBao ? R.color.primary : R.color.text_secondary));
@@ -205,37 +207,49 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         ));
     }
 
-    private class ThongBaoAdapter extends BaseAdapter {
-        @Override
-        public int getCount() {
-            return danhSachDaGui.size();
-        }
+    private class ThongBaoAdapter extends RecyclerView.Adapter<ThongBaoAdapter.ThongBaoViewHolder> {
 
-        @Override
-        public Object getItem(int position) {
-            return danhSachDaGui.get(position);
-        }
+        class ThongBaoViewHolder extends RecyclerView.ViewHolder {
+            final TextView tvLoai;
+            final TextView tvThoiGian;
+            final TextView tvTieuDe;
+            final TextView tvNoiDung;
+            final TextView tvHocLieuKem;
+            final TextView tvDoiTuongNhan;
 
-        @Override
-        public long getItemId(int position) {
-            return position;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View view = convertView;
-            if (view == null) {
-                view = LayoutInflater.from(GuiThongBaoActivity.this)
-                        .inflate(R.layout.item_thong_bao_da_gui, parent, false);
+            ThongBaoViewHolder(@NonNull View itemView) {
+                super(itemView);
+                tvLoai = itemView.findViewById(R.id.tvLoaiThongBao);
+                tvThoiGian = itemView.findViewById(R.id.tvThoiGianGui);
+                tvTieuDe = itemView.findViewById(R.id.tvTieuDeThongBao);
+                tvNoiDung = itemView.findViewById(R.id.tvNoiDungThongBao);
+                tvHocLieuKem = itemView.findViewById(R.id.tvHocLieuKemTheo);
+                tvDoiTuongNhan = itemView.findViewById(R.id.tvDoiTuongNhan);
             }
+        }
+
+        @NonNull
+        @Override
+        public ThongBaoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(GuiThongBaoActivity.this)
+                    .inflate(R.layout.item_thong_bao_da_gui, parent, false);
+            return new ThongBaoViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ThongBaoViewHolder holder, int position) {
             ThongBaoItem item = danhSachDaGui.get(position);
-            ((TextView) view.findViewById(R.id.tvLoaiThongBao)).setText(item.loai);
-            ((TextView) view.findViewById(R.id.tvThoiGianGui)).setText(item.thoiGian);
-            ((TextView) view.findViewById(R.id.tvTieuDeThongBao)).setText(item.tieuDe);
-            ((TextView) view.findViewById(R.id.tvNoiDungThongBao)).setText(item.noiDung);
-            ((TextView) view.findViewById(R.id.tvHocLieuKemTheo)).setText(item.hocLieuKem);
-            ((TextView) view.findViewById(R.id.tvDoiTuongNhan)).setText("Gửi đến: " + item.doiTuong);
-            return view;
+            holder.tvLoai.setText(item.loai);
+            holder.tvThoiGian.setText(item.thoiGian);
+            holder.tvTieuDe.setText(item.tieuDe);
+            holder.tvNoiDung.setText(item.noiDung);
+            holder.tvHocLieuKem.setText(item.hocLieuKem);
+            holder.tvDoiTuongNhan.setText("Gửi đến: " + item.doiTuong);
+        }
+
+        @Override
+        public int getItemCount() {
+            return danhSachDaGui.size();
         }
     }
 }
