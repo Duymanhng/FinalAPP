@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MucDoActivity extends AppCompatActivity {
 
     private String vaiTro = "SINH_VIEN";
+    private String email = "";
+    private String hoTen = "";
     private String linhVuc = "CNTT";
 
     @Override
@@ -20,6 +22,14 @@ public class MucDoActivity extends AppCompatActivity {
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
             vaiTro = extraVaiTro.trim();
+        }
+        String extraEmail = getIntent().getStringExtra("EMAIL");
+        if (extraEmail != null) {
+            email = extraEmail.trim();
+        }
+        String extraHoTen = getIntent().getStringExtra("HO_TEN");
+        if (extraHoTen != null) {
+            hoTen = extraHoTen.trim();
         }
         String extraLinhVuc = getIntent().getStringExtra("LINH_VUC");
         if (extraLinhVuc != null && !extraLinhVuc.trim().isEmpty()) {
@@ -40,6 +50,8 @@ public class MucDoActivity extends AppCompatActivity {
     private void moDanhSachHocLieu(String mucDo) {
         Intent intent = new Intent(MucDoActivity.this, DanhSachHocLieuActivity.class);
         intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
         intent.putExtra("LINH_VUC", linhVuc);
         intent.putExtra("MUC_DO", mucDo);
         startActivity(intent);
