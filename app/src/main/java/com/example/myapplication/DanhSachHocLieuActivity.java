@@ -1,6 +1,8 @@
 package com.example.myapplication;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -22,10 +24,15 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class DanhSachHocLieuActivity extends AppCompatActivity {
+
+    public static final String PREFS_TIEN_DO = "edutier_tien_do_hoc_lieu";
+    public static final String KEY_DS_HOAN_THANH = "ds_hoc_lieu_hoan_thanh";
 
     private ListView lvHocLieu;
     private HocLieuAdapter adapter;
@@ -53,6 +60,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private String mucDo = "";
     private String cheDoDanhSach = "";
     private String tuKhoaBanDau = "";
+    private String dinhDangKey = "";
+    private String dinhDangTen = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,16 +99,35 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             if (extraTuKhoa != null) {
                 tuKhoaBanDau = extraTuKhoa.trim();
             }
+            String extraDinhDangKey = intent.getStringExtra("DINH_DANG_KEY");
+            if (extraDinhDangKey != null) {
+                dinhDangKey = extraDinhDangKey.trim();
+            }
+            String extraDinhDangTen = intent.getStringExtra("DINH_DANG_TEN");
+            if (extraDinhDangTen != null) {
+                dinhDangTen = extraDinhDangTen.trim();
+            }
         }
 
         anhXaView();
         khoiTaoDuLieuMau();
         thietLapDanhSach();
         thietLapSuKien();
+
         String tuKhoa = getIntent().getStringExtra("TU_KHOA");
-        if (tuKhoa != null && !tuKhoa.trim().isEmpty()) {
+        if (tuKhoa != null && !tuKhoa.trim().isEmpty() && edtTimKiem != null) {
             edtTimKiem.setText(tuKhoa.trim());
         }
+        if (!dinhDangKey.isEmpty() && !"ALL".equalsIgnoreCase(dinhDangKey)) {
+            theLoaiDangChon = chuyenKeySangTheLoai(dinhDangKey);
+            if (tvLocTheLoai != null) {
+                tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
+            }
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText(!dinhDangTen.isEmpty() ? dinhDangTen : theLoaiDangChon);
+            }
+        }
+
         apDungBoLoc();
     }
 
@@ -157,24 +185,23 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         }
         capNhatTieuDeManHinh();
     }
+
     private void capNhatTieuDeManHinh() {
         if (DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)) {
             if (tvTieuDePhu != null) tvTieuDePhu.setText("Danh sách yêu thích");
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Học liệu đã lưu");
-        }
-        else if (DieuHuongManHinh.CHE_DO_TAT_CA.equals(cheDoDanhSach)) {
+        } else if (DieuHuongManHinh.CHE_DO_TAT_CA.equals(cheDoDanhSach)) {
             if (tvTieuDePhu != null) tvTieuDePhu.setText("Tất cả lĩnh vực");
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tài liệu đọc");
-        }
-        else if (DieuHuongManHinh.CHE_DO_TIM_KIEM.equals(cheDoDanhSach)) {
+        } else if (DieuHuongManHinh.CHE_DO_TIM_KIEM.equals(cheDoDanhSach)) {
             if (tvTieuDePhu != null) tvTieuDePhu.setText("Kết quả tìm kiếm");
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tìm học liệu");
-        }
-        else if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
+        } else if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
             String phu = linhVuc + (!linhVuc.isEmpty() && !mucDo.isEmpty() ? " · " : "") + mucDo;
             if (tvTieuDePhu != null) tvTieuDePhu.setText(phu);
         }
     }
+
     private void thietLapDanhSach() {
         adapter = new HocLieuAdapter(this, danhSachHienThi, laQuanTri, new HocLieuAdapter.OnHocLieuActionListener() {
             @Override
@@ -186,15 +213,18 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                 intent.putExtra(DieuHuongManHinh.EXTRA_HOC_LIEU, hocLieu);
                 startActivity(intent);
             }
+
             @Override
             public void onToggleYeuThich(HocLieu hocLieu, int position) {
                 hocLieu.setYeuThich(!hocLieu.isYeuThich());
                 adapter.notifyDataSetChanged();
             }
+
             @Override
             public void onSuaClick(HocLieu hocLieu, int position) {
                 DieuHuongManHinh.moThemSuaHocLieu(DanhSachHocLieuActivity.this, hocLieu);
             }
+
             @Override
             public void onXoaClick(HocLieu hocLieu, int position) {
                 new AlertDialog.Builder(DanhSachHocLieuActivity.this)
@@ -203,6 +233,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                         .setPositiveButton("Xóa", (d, w) -> {
                             danhSachGoc.remove(hocLieu);
                             apDungBoLoc();
+                            capNhatVaLuuTienDoTheoMucDo(hocLieu.getLinhVuc(), hocLieu.getMucDo());
                             Toast.makeText(DanhSachHocLieuActivity.this, "Đã xóa học liệu", Toast.LENGTH_SHORT).show();
                         })
                         .setNegativeButton("Hủy", null)
@@ -212,40 +243,55 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
         lvHocLieu.setAdapter(adapter);
     }
+
     private void thietLapSuKien() {
-        edtTimKiem.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+        if (edtTimKiem != null) {
+            edtTimKiem.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                apDungBoLoc();
-            }
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    apDungBoLoc();
+                }
 
-            @Override
-            public void afterTextChanged(Editable s) { }
-        });
-
-        findViewById(R.id.nutloctheloai).setOnClickListener(v -> {
-            PopupMenu menu = new PopupMenu(this, v);
-            String[] loaiOptions = {"Tất cả", "PDF", "Video", "Slide", "Đề thi", "Mã nguồn"};
-            for (String loai : loaiOptions) {
-                menu.getMenu().add(loai);
-            }
-            menu.setOnMenuItemClickListener(item -> {
-                theLoaiDangChon = item.getTitle() != null ? item.getTitle().toString() : "Tất cả";
-                tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
-                apDungBoLoc();
-                return true;
+                @Override
+                public void afterTextChanged(Editable s) {
+                }
             });
-            menu.show();
-        });
+        }
 
-        findViewById(R.id.nutsapxep).setOnClickListener(v -> {
-            sapXepTheoDanhGia = !sapXepTheoDanhGia;
-            tvSapXep.setText(sapXepTheoDanhGia ? "Sắp xếp: Đánh giá" : "Sắp xếp: Tên A-Z");
-            apDungBoLoc();
-        });
+        View nutLoc = findViewById(R.id.nutloctheloai);
+        if (nutLoc != null) {
+            nutLoc.setOnClickListener(v -> {
+                PopupMenu menu = new PopupMenu(this, v);
+                String[] loaiOptions = {"Tất cả", "PDF", "Video", "Slide", "Đề thi", "Mã nguồn"};
+                for (String loai : loaiOptions) {
+                    menu.getMenu().add(loai);
+                }
+                menu.setOnMenuItemClickListener(item -> {
+                    theLoaiDangChon = item.getTitle() != null ? item.getTitle().toString() : "Tất cả";
+                    if (tvLocTheLoai != null) {
+                        tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
+                    }
+                    apDungBoLoc();
+                    return true;
+                });
+                menu.show();
+            });
+        }
+
+        View nutSapXep = findViewById(R.id.nutsapxep);
+        if (nutSapXep != null) {
+            nutSapXep.setOnClickListener(v -> {
+                sapXepTheoDanhGia = !sapXepTheoDanhGia;
+                if (tvSapXep != null) {
+                    tvSapXep.setText(sapXepTheoDanhGia ? "Sắp xếp: Đánh giá" : "Sắp xếp: Tên A-Z");
+                }
+                apDungBoLoc();
+            });
+        }
 
         if (fabThemHocLieu != null) {
             fabThemHocLieu.setOnClickListener(v ->
@@ -253,8 +299,11 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             );
         }
     }
+
     private void apDungBoLoc() {
-        String tuKhoa = edtTimKiem.getText().toString().trim().toLowerCase(Locale.ROOT);
+        String tuKhoa = edtTimKiem != null
+                ? edtTimKiem.getText().toString().trim().toLowerCase(Locale.ROOT)
+                : "";
         List<HocLieu> ketQua = new ArrayList<>();
 
         for (HocLieu hl : danhSachGoc) {
@@ -276,8 +325,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
         if (sapXepTheoDanhGia) {
             Collections.sort(ketQua, (a, b) -> Double.compare(b.getDiemDanhGia(), a.getDiemDanhGia()));
-        }
-        else {
+        } else {
             Collections.sort(ketQua, (a, b) -> a.getTieuDe().compareToIgnoreCase(b.getTieuDe()));
         }
 
@@ -293,7 +341,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         if (laQuanTri) {
             moTa.append(" · Chế độ Quản trị viên");
         }
-        tvChuThichSoLuong.setText(moTa.toString());
+        if (tvChuThichSoLuong != null) {
+            tvChuThichSoLuong.setText(moTa.toString());
+        }
     }
 
     private void khoiTaoDuLieuMau() {
@@ -306,6 +356,108 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         danhSachGoc.add(new HocLieu("6", "Giải tích 2 – Tích phân bội và ứng dụng", "Toán ứng dụng", "Trung bình", "PDF", "29/10/2026", "28 trang", 4.5, false, "https://example.com/gt2.pdf", "Tài liệu bài tập có lời giải."));
         danhSachGoc.add(new HocLieu("7", "Kỹ năng đọc hiểu IELTS Academic Reading", "Ngoại ngữ", "Trung bình", "Video", "25/10/2026", "32 phút", 4.8, true, "https://example.com/ielts-video", "Chiến lược làm bài nhanh và chính xác."));
         danhSachGoc.add(new HocLieu("8", "Slide Kinh tế vi mô – Cung cầu thị trường", "Kinh tế", "Cơ bản", "Slide", "20/10/2026", "30 slide", 4.4, false, "https://example.com/ktvm-slide", "Tổng hợp đồ thị cân bằng cung cầu."));
+    }
+
+    private void capNhatVaLuuTienDoTheoMucDo(String targetLinhVuc, String targetMucDo) {
+        if (targetLinhVuc == null || targetLinhVuc.trim().isEmpty()
+                || targetMucDo == null || targetMucDo.trim().isEmpty()) {
+            return;
+        }
+
+        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO, MODE_PRIVATE);
+        Set<String> dsMaHoanThanh = new HashSet<>(
+                prefs.getStringSet(KEY_DS_HOAN_THANH, new HashSet<>())
+        );
+
+        int tongSoBai = 0;
+        int soBaiDaHoanThanh = 0;
+
+        for (HocLieu hl : danhSachGoc) {
+            boolean khopLv = hl.getLinhVuc() != null
+                    && hl.getLinhVuc().equalsIgnoreCase(targetLinhVuc.trim());
+            boolean khopMd = hl.getMucDo() != null
+                    && hl.getMucDo().equalsIgnoreCase(targetMucDo.trim());
+            if (khopLv && khopMd) {
+                tongSoBai++;
+                if (hl.getId() != null && dsMaHoanThanh.contains(hl.getId().trim())) {
+                    soBaiDaHoanThanh++;
+                }
+            }
+        }
+
+        if (tongSoBai > 0) {
+            MucDoActivity.luuTienDoHocLieu(
+                    this,
+                    targetLinhVuc.trim(),
+                    targetMucDo.trim(),
+                    soBaiDaHoanThanh,
+                    tongSoBai
+            );
+        }
+    }
+
+    public static void chuyenTrangThaiHoanThanhHocLieu(
+            Context context,
+            HocLieu hocLieu,
+            int tongSoBaiCuaMucDo,
+            int soBaiDaHoanThanhHienTai
+    ) {
+        if (context == null || hocLieu == null
+                || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            return;
+        }
+
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_TIEN_DO, Context.MODE_PRIVATE);
+        Set<String> dsMaHoanThanh = new HashSet<>(
+                prefs.getStringSet(KEY_DS_HOAN_THANH, new HashSet<>())
+        );
+
+        String ma = hocLieu.getId().trim();
+        boolean daHoanThanh = dsMaHoanThanh.contains(ma);
+        int soBaiMoi;
+
+        if (daHoanThanh) {
+            dsMaHoanThanh.remove(ma);
+            soBaiMoi = Math.max(0, soBaiDaHoanThanhHienTai - 1);
+            Toast.makeText(context, "Đã bỏ đánh dấu hoàn thành", Toast.LENGTH_SHORT).show();
+        } else {
+            dsMaHoanThanh.add(ma);
+            soBaiMoi = soBaiDaHoanThanhHienTai + 1;
+            Toast.makeText(context, "Đã đánh dấu hoàn thành học liệu", Toast.LENGTH_SHORT).show();
+        }
+
+        prefs.edit().putStringSet(KEY_DS_HOAN_THANH, dsMaHoanThanh).apply();
+
+        if (hocLieu.getLinhVuc() != null && !hocLieu.getLinhVuc().trim().isEmpty()
+                && hocLieu.getMucDo() != null && !hocLieu.getMucDo().trim().isEmpty()
+                && tongSoBaiCuaMucDo > 0) {
+            MucDoActivity.luuTienDoHocLieu(
+                    context,
+                    hocLieu.getLinhVuc().trim(),
+                    hocLieu.getMucDo().trim(),
+                    soBaiMoi,
+                    tongSoBaiCuaMucDo
+            );
+        }
+    }
+    private String chuyenKeySangTheLoai(String key) {
+        if (key == null || key.trim().isEmpty() || "ALL".equalsIgnoreCase(key.trim())) {
+            return "Tất cả";
+        }
+        switch (key.trim().toUpperCase(Locale.ROOT)) {
+            case "PDF":
+                return "PDF";
+            case "SLIDE":
+                return "Slide";
+            case "EXAM":
+                return "Đề thi";
+            case "VIDEO":
+                return "Video";
+            case "SOURCE_CODE":
+                return "Mã nguồn";
+            default:
+                return "Tất cả";
+        }
     }
 
     private static String nonNull(String value) {

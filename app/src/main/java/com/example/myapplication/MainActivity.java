@@ -25,6 +25,13 @@ import com.example.myapplication.util.DieuHuongManHinh;
 
 import java.util.Locale;
 
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+
 public class MainActivity extends AppCompatActivity {
 
     private String vaiTro = "SINH_VIEN";
@@ -32,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
     private String hoTen = "";
     private ScrollView scrollHome;
     private EditText edtTimKiem;
+    private Spinner spnBoLoc;
+    private Spinner spnDinhDang;
     private CardView pillTongQuan, pillHocLieu, pillLichDoc, pillDaLuu;
     private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
@@ -63,12 +72,19 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbarMain);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+        }
+
         nhanDuLieuDangNhap();
         anhXaView();
         hienThiThongTinNguoiDung();
         thietLapSuKienTrangChu();
         thietLapThanhDieuHuongDuoi();
         capNhatTrangThaiTab(0);
+        thietLapSpinnerBoLoc();
+        thietLapSpinnerDinhDang();
     }
 
     @Override
@@ -86,6 +102,12 @@ public class MainActivity extends AppCompatActivity {
         hienThiThongTinNguoiDung();
         // Khi quay lại MainActivity từ các màn hình khác, đánh dấu lại tab Trang chủ
         capNhatTrangThaiTab(0);
+        if (spnBoLoc != null && spnBoLoc.getSelectedItemPosition() != 0) {
+            spnBoLoc.setSelection(0, false);
+        }
+        if (spnDinhDang != null && spnDinhDang.getSelectedItemPosition() != 0) {
+            spnDinhDang.setSelection(0, false);
+        }
     }
 
     private static String nonNull(String value, String fallback) {
@@ -285,4 +307,115 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
     );
+    private void thietLapSpinnerBoLoc() {
+        spnBoLoc = findViewById(R.id.spnBoLoc);
+        if (spnBoLoc == null) return;
+
+        String[] dsBoLoc = new String[]{"Tất cả lĩnh vực", "CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                dsBoLoc
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spnBoLoc.setAdapter(adapter);
+
+        spnBoLoc.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) return;
+
+                String linhVuc = dsBoLoc[position];
+                // Đưa spinner về vị trí 0 trước khi chuyển màn để lần sau chọn lại vẫn kích hoạt
+                spnBoLoc.setSelection(0, false);
+                DieuHuongManHinh.moChonMucDo(MainActivity.this, linhVuc, vaiTro);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.menu_bao_cao_tien_do) {
+            Toast.makeText(this, "Báo cáo tiến độ", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.menu_dong_ho_pomodoro) {
+            Toast.makeText(this, "Đồng hồ Pomodoro", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.menu_huong_dan_su_dung) {
+            Toast.makeText(this, "Hướng dẫn sử dụng", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+    private void thietLapSpinnerDinhDang() {
+        spnDinhDang = findViewById(R.id.spnDinhDang);
+        if (spnDinhDang == null) return;
+
+        String[] dsDinhDang = new String[]{
+                "Tất cả định dạng",
+                "Giáo trình PDF",
+                "Slide bài giảng",
+                "Đề thi mẫu",
+                "Video",
+                "Source code"
+        };
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                dsDinhDang
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spnDinhDang.setAdapter(adapter);
+
+        spnDinhDang.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) return;
+
+                String dinhDangChon = dsDinhDang[position];
+                String keyDinhDang = mapKeyDinhDang(dinhDangChon);
+                spnDinhDang.setSelection(0, false);
+
+                Intent intent = new Intent(MainActivity.this, DanhSachHocLieuActivity.class);
+                intent.putExtra("DINH_DANG_KEY", keyDinhDang);
+                intent.putExtra("DINH_DANG_TEN", dinhDangChon);
+                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    public static String mapKeyDinhDang(String label) {
+        if (label == null) return "ALL";
+        switch (label.trim()) {
+            case "Giáo trình PDF":
+                return "PDF";
+            case "Slide bài giảng":
+                return "SLIDE";
+            case "Đề thi mẫu":
+                return "EXAM";
+            case "Video":
+                return "VIDEO";
+            case "Source code":
+                return "SOURCE_CODE";
+            default:
+                return "ALL";
+        }
+    }
 }

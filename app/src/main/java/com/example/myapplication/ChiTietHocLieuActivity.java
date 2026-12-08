@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Build;
@@ -28,15 +29,19 @@ import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.util.DieuHuongManHinh;
 import com.google.android.material.button.MaterialButton;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class ChiTietHocLieuActivity extends AppCompatActivity {
 
     private static final long POMODORO_DEFAULT_DURATION_MS = 5 * 60 * 1000L;
+    private static final String PREFS_TIEN_DO_APP = "edutier_tien_do_hoc_lieu";
 
     private HocLieu hocLieu;
     private ImageButton btnQuayLai;
     private ImageButton btnYeuThich;
+    private MaterialButton btnHoanThanh;
     private TextView tvTieuDe;
     private TextView tvNhanLoaiFile;
     private TextView tvThoiGianPomodoro;
@@ -123,6 +128,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private void anhXaView() {
         btnQuayLai = findViewById(R.id.nutquaylai);
         btnYeuThich = findViewById(R.id.nutyeuthich);
+        btnHoanThanh = findViewById(R.id.nuthoanthanh);
         tvTieuDe = findViewById(R.id.tieudehoclieu);
         tvNhanLoaiFile = findViewById(R.id.nhanloaifile);
         tvThoiGianPomodoro = findViewById(R.id.thoigianpomodoro);
@@ -144,7 +150,26 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         tvNhanLoaiFile.setText(theLoai + " · WebView");
         tvNoiDungTomTatAi.setText(moTa);
         capNhatTrangThaiYeuThich();
+        capNhatNhanNutHoanThanh();
         capNhatHienThiPomodoro();
+    }
+
+    private boolean laHocLieuDaHoanThanh() {
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            return false;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+        Set<String> dsMaHoanThanh = prefs.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, null);
+        return dsMaHoanThanh != null && dsMaHoanThanh.contains(hocLieu.getId().trim());
+    }
+
+    private void capNhatNhanNutHoanThanh() {
+        if (btnHoanThanh == null) return;
+        if (laHocLieuDaHoanThanh()) {
+            btnHoanThanh.setText("Đã hoàn thành (Bỏ đánh dấu)");
+        } else {
+            btnHoanThanh.setText("Đánh dấu hoàn thành");
+        }
     }
 
     private void thietLapWebView() {
@@ -192,6 +217,10 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             ).show();
         });
 
+        if (btnHoanThanh != null) {
+            btnHoanThanh.setOnClickListener(v -> chuyenTrangThaiHoanThanhCuaHocLieuHienTai());
+        }
+
         View nutPomodoro = findViewById(R.id.nutpomodoro);
         nutPomodoro.setOnClickListener(v -> togglePomodoro());
         nutPomodoro.setOnLongClickListener(v -> {
@@ -216,6 +245,65 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         btnTomTatAi.setOnClickListener(v -> goiTomTatGemini());
 
         btnTracNghiemAi.setOnClickListener(v -> goiTaoTracNghiemGemini());
+    }
+
+    public void chuyenTrangThaiHoanThanhCuaHocLieuHienTai() {
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            Toast.makeText(this, "Không xác định được mã học liệu", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String linhVuc = nonNull(hocLieu.getLinhVuc(), "CNTT").trim();
+        String mucDo = nonNull(hocLieu.getMucDo(), "Trung bình").trim();
+
+        int[] macDinh = layMacDinhMucDo(linhVuc, mucDo);
+        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+        String prefix = (linhVuc + "_" + mucDo).toLowerCase(Locale.ROOT).replace(" ", "_");
+
+        int tongSoBai = prefs.getInt(prefix + "_tong", macDinh[1]);
+        int soBaiDaHoanThanh = Math.min(
+                prefs.getInt(prefix + "_hoan_thanh", macDinh[0]),
+                tongSoBai
+        );
+
+        Set<String> dsMaHoanThanh = new HashSet<>(
+                prefs.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>())
+        );
+        boolean daHoanThanh = dsMaHoanThanh.contains(hocLieu.getId().trim());
+
+        DanhSachHocLieuActivity.chuyenTrangThaiHoanThanhHocLieu(
+                this,
+                hocLieu,
+                tongSoBai,
+                soBaiDaHoanThanh
+        );
+
+        capNhatNhanNutHoanThanh();
+
+        if (!daHoanThanh && soBaiDaHoanThanh >= tongSoBai && tongSoBai > 0) {
+            Toast.makeText(this, "Mức độ này đã hoàn thành tối đa (" + tongSoBai + "/" + tongSoBai + ")", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private int[] layMacDinhMucDo(String linhVuc, String mucDo) {
+        if ("Toán ứng dụng".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{14, 15};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{5, 15};
+            return new int[]{0, 10};
+        }
+        if ("Ngoại ngữ".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{18, 18};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{14, 18};
+            return new int[]{3, 12};
+        }
+        if ("Kinh tế".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{15, 15};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{9, 16};
+            return new int[]{0, 12};
+        }
+        if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{18, 18};
+        if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{14, 20};
+        return new int[]{0, 10};
     }
 
     private void goiTomTatGemini() {
@@ -279,26 +367,15 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             return "";
         }
 
-        // Xóa emoji chỉ tay 👉 và backtick `
         String formatted = raw.replace("👉", "").replace("`", "");
-
-        // Chuyển cặp **...** thành "..."
         formatted = formatted.replaceAll("\\*\\*(.+?)\\*\\*", "\"$1\"");
-
-        // Bỏ ngoặc kép cho tiêu đề mục, nhãn câu hỏi và giữ nguyên nhãn "Đáp án đúng:"
         formatted = formatted.replaceAll("(?m)^\"((?:Ý chính|Tóm tắt|Câu\\s*\\d+)[^\"\\n]*)\"(:?)", "$1$2");
         formatted = formatted.replaceAll("(?m)^([ \\t]*(?:[-*][ \\t]+)?)\"([^\"\\n:]+:)\"", "$1$2");
         formatted = formatted.replaceAll("(?im)\"?(Đáp án đúng\\s*:)\"?", "$1");
         formatted = formatted.replaceAll("(?im)(Đáp án đúng:\\s*)\"([^\"]+)\"", "$1$2");
-
-        // Dọn dấu " lẻ kẹt cuối từ in hoa (VD: ĐÚNG" -> ĐÚNG)
         formatted = formatted.replaceAll("(?<=\\p{Lu})\"(?=\\s|[.,!?;:]|$)", "");
-
-        // Xóa dấu * đơn lẻ và đổi bullet * đầu dòng thành dấu -
         formatted = formatted.replaceAll("(?m)(?<!\\*)\\*(?!\\*)", "");
         formatted = formatted.replaceAll("(?m)^([ \\t]*)\\*[ \\t]+", "$1- ");
-
-        // Xóa dòng phân cách --- và chuẩn hóa khoảng cách dòng
         formatted = formatted.replaceAll("(?m)^[ \\t]*-{3,}[ \\t]*$", "");
         formatted = formatted.replace("---", "\n\n");
         formatted = formatted.replaceAll("\\r\\n?", "\n");
