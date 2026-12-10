@@ -120,11 +120,12 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         }
         if (!dinhDangKey.isEmpty() && !"ALL".equalsIgnoreCase(dinhDangKey)) {
             theLoaiDangChon = chuyenKeySangTheLoai(dinhDangKey);
+            String nhanHienThi = !dinhDangTen.isEmpty() ? dinhDangTen : theLoaiDangChon;
             if (tvLocTheLoai != null) {
-                tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
+                tvLocTheLoai.setText("Thể loại: " + nhanHienThi);
             }
             if (tvTieuDePhu != null) {
-                tvTieuDePhu.setText(!dinhDangTen.isEmpty() ? dinhDangTen : theLoaiDangChon);
+                tvTieuDePhu.setText(nhanHienThi);
             }
         }
 
@@ -266,14 +267,22 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         if (nutLoc != null) {
             nutLoc.setOnClickListener(v -> {
                 PopupMenu menu = new PopupMenu(this, v);
-                String[] loaiOptions = {"Tất cả", "PDF", "Video", "Slide", "Đề thi", "Mã nguồn"};
+                String[] loaiOptions = {
+                        "Tất cả",
+                        "Giáo trình PDF",
+                        "Slide bài giảng",
+                        "Đề thi mẫu",
+                        "Video",
+                        "Source code"
+                };
                 for (String loai : loaiOptions) {
                     menu.getMenu().add(loai);
                 }
                 menu.setOnMenuItemClickListener(item -> {
-                    theLoaiDangChon = item.getTitle() != null ? item.getTitle().toString() : "Tất cả";
+                    String nhanChon = item.getTitle() != null ? item.getTitle().toString() : "Tất cả";
+                    theLoaiDangChon = chuyenNhanSangTheLoaiHocLieu(nhanChon);
                     if (tvLocTheLoai != null) {
-                        tvLocTheLoai.setText("Thể loại: " + theLoaiDangChon);
+                        tvLocTheLoai.setText("Thể loại: " + nhanChon);
                     }
                     apDungBoLoc();
                     return true;
@@ -326,7 +335,11 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         if (sapXepTheoDanhGia) {
             Collections.sort(ketQua, (a, b) -> Double.compare(b.getDiemDanhGia(), a.getDiemDanhGia()));
         } else {
-            Collections.sort(ketQua, (a, b) -> a.getTieuDe().compareToIgnoreCase(b.getTieuDe()));
+            Collections.sort(ketQua, (a, b) -> {
+                String tenA = a.getTieuDe() != null ? a.getTieuDe() : "";
+                String tenB = b.getTieuDe() != null ? b.getTieuDe() : "";
+                return tenA.compareToIgnoreCase(tenB);
+            });
         }
 
         adapter.capNhatDanhSach(ketQua);
@@ -440,6 +453,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             );
         }
     }
+
     private String chuyenKeySangTheLoai(String key) {
         if (key == null || key.trim().isEmpty() || "ALL".equalsIgnoreCase(key.trim())) {
             return "Tất cả";
@@ -457,6 +471,26 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                 return "Mã nguồn";
             default:
                 return "Tất cả";
+        }
+    }
+
+    private String chuyenNhanSangTheLoaiHocLieu(String nhan) {
+        if (nhan == null || nhan.trim().isEmpty() || "Tất cả".equalsIgnoreCase(nhan.trim())) {
+            return "Tất cả";
+        }
+        switch (nhan.trim()) {
+            case "Giáo trình PDF":
+                return "PDF";
+            case "Slide bài giảng":
+                return "Slide";
+            case "Đề thi mẫu":
+                return "Đề thi";
+            case "Video":
+                return "Video";
+            case "Source code":
+                return "Mã nguồn";
+            default:
+                return nhan.trim();
         }
     }
 

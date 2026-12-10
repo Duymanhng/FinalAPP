@@ -4,12 +4,17 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,14 +30,14 @@ import com.example.myapplication.util.DieuHuongManHinh;
 
 import java.util.Locale;
 
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
-
 public class MainActivity extends AppCompatActivity {
+
+    public static final String KEY_DINH_DANG_ALL = "ALL";
+    public static final String KEY_DINH_DANG_PDF = "PDF";
+    public static final String KEY_DINH_DANG_SLIDE = "SLIDE";
+    public static final String KEY_DINH_DANG_EXAM = "EXAM";
+    public static final String KEY_DINH_DANG_VIDEO = "VIDEO";
+    public static final String KEY_DINH_DANG_SOURCE_CODE = "SOURCE_CODE";
 
     private String vaiTro = "SINH_VIEN";
     private String email = "";
@@ -113,6 +118,7 @@ public class MainActivity extends AppCompatActivity {
     private static String nonNull(String value, String fallback) {
         return value == null ? fallback : value.trim();
     }
+
     private void nhanDuLieuDangNhap() {
         Intent intent = getIntent();
         if (intent == null) return;
@@ -132,6 +138,7 @@ public class MainActivity extends AppCompatActivity {
             hoTen = extraHoTen.trim();
         }
     }
+
     private void anhXaView() {
         scrollHome = findViewById(R.id.scrollHome);
         edtTimKiem = findViewById(R.id.edttimkiem);
@@ -151,8 +158,8 @@ public class MainActivity extends AppCompatActivity {
         chuLichDoc = findViewById(R.id.chulichdoc);
         chuDaLuu = findViewById(R.id.chudaluu);
     }
-    private void hienThiThongTinNguoiDung() {
 
+    private void hienThiThongTinNguoiDung() {
         TextView tvLoiChao = findViewById(R.id.tvloichao);
         TextView tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
 
@@ -164,33 +171,31 @@ public class MainActivity extends AppCompatActivity {
             tvAvatarChuCai.setText(tenHienThi.substring(0, 1).toUpperCase(Locale.ROOT));
         }
     }
+
     private void thietLapSuKienTrangChu() {
         View btnAvatar = findViewById(R.id.btnAvatar);
         ImageButton btnThongBao = findViewById(R.id.btnthongbao);
         ImageButton btnQr = findViewById(R.id.btnqr);
         View cardTiepTucHoc = findViewById(R.id.thanhtiendo);
 
-        //4 thẻ Lĩnh vực đào tạo (Tầng 1 -> Tầng 2: MucDoActivity)
+        // 4 thẻ Lĩnh vực đào tạo (Tầng 1 -> Tầng 2: MucDoActivity)
         ganSuKienLinhVuc(R.id.thecntt, "CNTT");
         ganSuKienLinhVuc(R.id.thetoan, "Toán ứng dụng");
         ganSuKienLinhVuc(R.id.thengoaingu, "Ngoại ngữ");
         ganSuKienLinhVuc(R.id.thekinhte, "Kinh tế");
 
-        // 1. Nút Avatar -> Trang cá nhân
         if (btnAvatar != null) {
             btnAvatar.setOnClickListener(v ->
                     DieuHuongManHinh.moTrangCaNhan(MainActivity.this, vaiTro, email, hoTen)
             );
         }
 
-        // 2.Nút Thông báo
         if (btnThongBao != null) {
             btnThongBao.setOnClickListener(v ->
                     Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show()
             );
         }
 
-        // 3. Ô tìm kiếm -> Search
         if (edtTimKiem != null) {
             edtTimKiem.setOnEditorActionListener((v, actionId, event) -> {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -204,7 +209,6 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // 4. Nút Quét QR
         if (btnQr != null) {
             btnQr.setOnClickListener(v -> {
                 Intent intent = new Intent(MainActivity.this, QrScannerActivity.class);
@@ -212,7 +216,6 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // 5. Thẻ Tiếp tục học -> Nhảy tới Chi tiết học liệu đang học dở (mã "1")
         if (cardTiepTucHoc != null) {
             cardTiepTucHoc.setOnClickListener(v ->
                     DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, "1")
@@ -228,12 +231,12 @@ public class MainActivity extends AppCompatActivity {
             );
         }
     }
+
     private void thietLapThanhDieuHuongDuoi() {
         View mucTongQuan = findViewById(R.id.muctongquan);
         View mucHocLieu = findViewById(R.id.muchoclieu);
         View mucLichDoc = findViewById(R.id.muclichdoc);
         View mucDaLuu = findViewById(R.id.mucdaluu);
-
 
         if (mucTongQuan != null) {
             mucTongQuan.setOnClickListener(v -> {
@@ -273,6 +276,7 @@ public class MainActivity extends AppCompatActivity {
         capNhatMotTab(pillLichDoc, iconLichDoc, chuLichDoc, viTriTab == 2);
         capNhatMotTab(pillDaLuu, iconDaLuu, chuDaLuu, viTriTab == 3);
     }
+
     private void capNhatMotTab(CardView pill, ImageView icon, TextView text, boolean dangChon) {
         int activeColor = ContextCompat.getColor(this, R.color.primary);
         int activeSoftColor = ContextCompat.getColor(this, R.color.primary_soft);
@@ -307,18 +311,23 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
     );
+
+    private ArrayAdapter<String> taoSpinnerAdapter(String[] items) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                items
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        return adapter;
+    }
+
     private void thietLapSpinnerBoLoc() {
         spnBoLoc = findViewById(R.id.spnBoLoc);
         if (spnBoLoc == null) return;
 
         String[] dsBoLoc = new String[]{"Tất cả lĩnh vực", "CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                dsBoLoc
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spnBoLoc.setAdapter(adapter);
+        spnBoLoc.setAdapter(taoSpinnerAdapter(dsBoLoc));
 
         spnBoLoc.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -326,9 +335,45 @@ public class MainActivity extends AppCompatActivity {
                 if (position == 0) return;
 
                 String linhVuc = dsBoLoc[position];
-                // Đưa spinner về vị trí 0 trước khi chuyển màn để lần sau chọn lại vẫn kích hoạt
                 spnBoLoc.setSelection(0, false);
                 DieuHuongManHinh.moChonMucDo(MainActivity.this, linhVuc, vaiTro);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void thietLapSpinnerDinhDang() {
+        spnDinhDang = findViewById(R.id.spnDinhDang);
+        if (spnDinhDang == null) return;
+
+        String[] dsDinhDang = new String[]{
+                "Tất cả định dạng",
+                "Giáo trình PDF",
+                "Slide bài giảng",
+                "Đề thi mẫu",
+                "Video",
+                "Source code"
+        };
+
+        spnDinhDang.setAdapter(taoSpinnerAdapter(dsDinhDang));
+
+        spnDinhDang.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position == 0) return;
+
+                String dinhDangChon = dsDinhDang[position];
+                String keyDinhDang = mapKeyDinhDang(dinhDangChon);
+                spnDinhDang.setSelection(0, false);
+
+                Intent intent = new Intent(MainActivity.this, DanhSachHocLieuActivity.class);
+                intent.putExtra("DINH_DANG_KEY", keyDinhDang);
+                intent.putExtra("DINH_DANG_TEN", dinhDangChon);
+                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
+                startActivity(intent);
             }
 
             @Override
@@ -358,64 +403,22 @@ public class MainActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
-    private void thietLapSpinnerDinhDang() {
-        spnDinhDang = findViewById(R.id.spnDinhDang);
-        if (spnDinhDang == null) return;
-
-        String[] dsDinhDang = new String[]{
-                "Tất cả định dạng",
-                "Giáo trình PDF",
-                "Slide bài giảng",
-                "Đề thi mẫu",
-                "Video",
-                "Source code"
-        };
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                dsDinhDang
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spnDinhDang.setAdapter(adapter);
-
-        spnDinhDang.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) return;
-
-                String dinhDangChon = dsDinhDang[position];
-                String keyDinhDang = mapKeyDinhDang(dinhDangChon);
-                spnDinhDang.setSelection(0, false);
-
-                Intent intent = new Intent(MainActivity.this, DanhSachHocLieuActivity.class);
-                intent.putExtra("DINH_DANG_KEY", keyDinhDang);
-                intent.putExtra("DINH_DANG_TEN", dinhDangChon);
-                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
-                startActivity(intent);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-    }
 
     public static String mapKeyDinhDang(String label) {
-        if (label == null) return "ALL";
+        if (label == null) return KEY_DINH_DANG_ALL;
         switch (label.trim()) {
             case "Giáo trình PDF":
-                return "PDF";
+                return KEY_DINH_DANG_PDF;
             case "Slide bài giảng":
-                return "SLIDE";
+                return KEY_DINH_DANG_SLIDE;
             case "Đề thi mẫu":
-                return "EXAM";
+                return KEY_DINH_DANG_EXAM;
             case "Video":
-                return "VIDEO";
+                return KEY_DINH_DANG_VIDEO;
             case "Source code":
-                return "SOURCE_CODE";
+                return KEY_DINH_DANG_SOURCE_CODE;
             default:
-                return "ALL";
+                return KEY_DINH_DANG_ALL;
         }
     }
 }
