@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "747985231043",
+    "firebase_url": "https://luu-thong-tin-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "luu-thong-tin",
+    "storage_bucket": "luu-thong-tin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:747985231043:android:36b60a5f91c033125dd676",
+        "android_client_info": {
+          "package_name": "com.example.myapplication"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5hvY9oVhmoIwludEVbBmS5BI96Hj7omQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
