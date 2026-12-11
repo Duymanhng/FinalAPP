@@ -1,4 +1,4 @@
-<!-- Khai báo bổ sung trong AndroidManifest.xml (Nhắc TV1) -->
+
 <uses-permission android:name="android.permission.INTERNET" />
 
 <queries>
