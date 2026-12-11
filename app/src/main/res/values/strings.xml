@@ -60,4 +60,23 @@
     <string name="profile_saved_materials_subtitle">14 tài liệu đã đánh dấu</string>
     <string name="profile_personal_schedule">Lịch đọc cá nhân</string>
     <string name="profile_schedule_subtitle">Quản lý kế hoạch học tập</string>
+
+    <string name="pick_date">Chọn ngày</string>
+    <string name="default_date_placeholder">--/--/----</string>
+    <string name="pick_time">Chọn giờ</string>
+    <string name="default_time_placeholder">--:--</string>
+
+    <!-- Lich doc -->
+    <string name="hoc_lieu_da_chon">Học liệu đã chọn: %1$s</string>
+    <string name="chua_co_hoc_lieu">Chưa có học liệu nào được chọn</string>
+    <string name="yeu_cau_chon_hoc_lieu">Vui lòng chọn học liệu cần lên lịch.</string>
+
+    <string name="thoi_gian_dat_lich_khong_hop_le">Thời gian đặt lịch đã qua. Vui lòng chọn ngày và giờ trong tương lai.</string>
+    <string name="hoc_lieu_edutier">Học liệu EduTier</string>
+    <string name="tieu_de_su_kien_doc_hoc_lieu">Đọc học liệu – %1$s</string>
+
+    <string name="mo_ta_hoc_lieu">Mô tả: %1$s</string>
+    <string name="duong_dan_hoc_lieu">Đường dẫn: %1$s</string>
+    <string name="mo_ta_buoi_doc_mac_dinh">Buổi đọc học liệu 25 phút trên EduTier.</string>
+    <string name="so_buoi_doc">%d buổi đọc</string>
 </resources>

@@ -331,7 +331,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         findViewById(R.id.nutemail).setOnClickListener(v -> guiEmailChiaSe());
 
         findViewById(R.id.nutlichon).setOnClickListener(v ->
-                DieuHuongManHinh.moLichDoc(ChiTietHocLieuActivity.this)
+                DieuHuongManHinh.moLichDoc(ChiTietHocLieuActivity.this, hocLieu)
         );
 
         findViewById(R.id.nutmaqr).setOnClickListener(v ->

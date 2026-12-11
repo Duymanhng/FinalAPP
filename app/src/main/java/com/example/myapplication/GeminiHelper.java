@@ -22,7 +22,7 @@ import okhttp3.Response;
 
 public class GeminiHelper {
 
-    private static final String API_KEY = "GEMINI_API_KEY_CUA_BAN";
+    private static final String API_KEY = "DAN_KEY_API_GEMINI_CUA_BAN";
     private static final String BASE_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final String[] FALLBACK_MODELS = {

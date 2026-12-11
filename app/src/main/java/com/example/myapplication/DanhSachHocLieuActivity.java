@@ -361,14 +361,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     private void khoiTaoDuLieuMau() {
         danhSachGoc.clear();
-        danhSachGoc.add(new HocLieu("1", "Lập trình hướng đối tượng với Java", "CNTT", "Trung bình", "PDF", "12/11/2026", "42 trang", 4.9, true, "https://example.com/java-oop.pdf", "Giáo trình OOP Java đầy đủ ví dụ."));
-        danhSachGoc.add(new HocLieu("2", "Thiết kế RecyclerView & ListView mượt", "CNTT", "Trung bình", "Video", "10/11/2026", "24 phút", 4.8, false, "https://example.com/listview-video", "Hướng dẫn áp dụng ViewHolder tối ưu cuộn."));
-        danhSachGoc.add(new HocLieu("3", "Slide Chương 4: Lớp và đối tượng", "CNTT", "Cơ bản", "Slide", "08/11/2026", "36 slide", 4.7, true, "https://example.com/slide-c4", "Bài giảng tóm tắt trên lớp."));
-        danhSachGoc.add(new HocLieu("4", "Đề thi giữa kỳ Cấu trúc dữ liệu & Giải thuật", "CNTT", "Trung bình", "Đề thi", "05/11/2026", "60 phút · 40 câu", 4.6, false, "https://example.com/dethi-ctdl", "Bộ đề ôn tập có đáp án chi tiết."));
-        danhSachGoc.add(new HocLieu("5", "Source code mẫu EduTier Adapter & SQLite", "CNTT", "Nâng cao", "Mã nguồn", "02/11/2026", "12 file Java", 4.9, true, "https://github.com/Duymanhng/FinalAPP", "Mã nguồn tham khảo thực hành."));
-        danhSachGoc.add(new HocLieu("6", "Giải tích 2 – Tích phân bội và ứng dụng", "Toán ứng dụng", "Trung bình", "PDF", "29/10/2026", "28 trang", 4.5, false, "https://example.com/gt2.pdf", "Tài liệu bài tập có lời giải."));
-        danhSachGoc.add(new HocLieu("7", "Kỹ năng đọc hiểu IELTS Academic Reading", "Ngoại ngữ", "Trung bình", "Video", "25/10/2026", "32 phút", 4.8, true, "https://example.com/ielts-video", "Chiến lược làm bài nhanh và chính xác."));
-        danhSachGoc.add(new HocLieu("8", "Slide Kinh tế vi mô – Cung cầu thị trường", "Kinh tế", "Cơ bản", "Slide", "20/10/2026", "30 slide", 4.4, false, "https://example.com/ktvm-slide", "Tổng hợp đồ thị cân bằng cung cầu."));
+        danhSachGoc.addAll(layDanhSachHocLieuMacDinh());
     }
 
     private void capNhatVaLuuTienDoTheoMucDo(String targetLinhVuc, String targetMucDo) {
@@ -452,6 +445,18 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                     tongSoBaiCuaMucDo
             );
         }
+    }
+    public static List<HocLieu> layDanhSachHocLieuMacDinh() {
+        List<HocLieu> ds = new ArrayList<>();
+        ds.add(new HocLieu("1", "Lập trình hướng đối tượng với Java", "CNTT", "Trung bình", "PDF", "12/11/2026", "42 trang", 4.9, true, "https://example.com/java-oop.pdf", "Giáo trình OOP Java đầy đủ ví dụ."));
+        ds.add(new HocLieu("2", "Thiết kế RecyclerView & ListView mượt", "CNTT", "Trung bình", "Video", "10/11/2026", "24 phút", 4.8, false, "https://example.com/listview-video", "Hướng dẫn áp dụng ViewHolder tối ưu cuộn."));
+        ds.add(new HocLieu("3", "Slide Chương 4: Lớp và đối tượng", "CNTT", "Cơ bản", "Slide", "08/11/2026", "36 slide", 4.7, true, "https://example.com/slide-c4", "Bài giảng tóm tắt trên lớp."));
+        ds.add(new HocLieu("4", "Đề thi giữa kỳ Cấu trúc dữ liệu & Giải thuật", "CNTT", "Trung bình", "Đề thi", "05/11/2026", "60 phút · 40 câu", 4.6, false, "https://example.com/dethi-ctdl", "Bộ đề ôn tập có đáp án chi tiết."));
+        ds.add(new HocLieu("5", "Source code mẫu EduTier Adapter & SQLite", "CNTT", "Nâng cao", "Mã nguồn", "02/11/2026", "12 file Java", 4.9, true, "https://github.com/Duymanhng/FinalAPP", "Mã nguồn tham khảo thực hành."));
+        ds.add(new HocLieu("6", "Giải tích 2 – Tích phân bội và ứng dụng", "Toán ứng dụng", "Trung bình", "PDF", "29/10/2026", "28 trang", 4.5, false, "https://example.com/gt2.pdf", "Tài liệu bài tập có lời giải."));
+        ds.add(new HocLieu("7", "Kỹ năng đọc hiểu IELTS Academic Reading", "Ngoại ngữ", "Trung bình", "Video", "25/10/2026", "32 phút", 4.8, true, "https://example.com/ielts-video", "Chiến lược làm bài nhanh và chính xác."));
+        ds.add(new HocLieu("8", "Slide Kinh tế vi mô – Cung cầu thị trường", "Kinh tế", "Cơ bản", "Slide", "20/10/2026", "30 slide", 4.4, false, "https://example.com/ktvm-slide", "Tổng hợp đồ thị cân bằng cung cầu."));
+        return ds;
     }
 
     private String chuyenKeySangTheLoai(String key) {

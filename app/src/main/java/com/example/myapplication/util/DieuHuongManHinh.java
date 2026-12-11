@@ -96,8 +96,16 @@ public final class DieuHuongManHinh {
     }
 
     public static void moLichDoc(Context context) {
+        moLichDoc(context, null);
+    }
+
+    public static void moLichDoc(Context context, HocLieu hocLieu) {
         if (context == null) return;
-        context.startActivity(new Intent(context, LichDocActivity.class));
+        Intent intent = new Intent(context, LichDocActivity.class);
+        if (hocLieu != null) {
+            intent.putExtra(EXTRA_HOC_LIEU, hocLieu);
+        }
+        context.startActivity(intent);
     }
 
     public static void moTrangCaNhan(Context context, String vaiTro, String email, String hoTen) {
