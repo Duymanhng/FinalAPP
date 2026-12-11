@@ -10,6 +10,16 @@
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbarMain"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_screen"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:title="" />
+
     <ScrollView
         android:id="@+id/scrollHome"
         android:layout_width="0dp"
@@ -20,7 +30,7 @@
         app:layout_constraintBottom_toTopOf="@id/dividerBottomNav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/toolbarMain">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -216,6 +226,29 @@
                     app:tint="#958592" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <Spinner
+                android:id="@+id/spnBoLoc"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_input_field"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutSearch" />
+            <Spinner
+                android:id="@+id/spnDinhDang"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_input_field"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/spnBoLoc" />
+
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/thanhtiendo"
                 android:layout_width="0dp"
@@ -229,7 +262,7 @@
                 android:paddingVertical="18dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutSearch">
+                app:layout_constraintTop_toBottomOf="@id/spnDinhDang">
 
                 <TextView
                     android:id="@+id/tvnhantth"

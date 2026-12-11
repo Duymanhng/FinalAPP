@@ -1,0 +1,11 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_bao_cao_tien_do"
+        android:title="Báo cáo tiến độ" />
+    <item
+        android:id="@+id/menu_dong_ho_pomodoro"
+        android:title="Đồng hồ Pomodoro" />
+    <item
+        android:id="@+id/menu_huong_dan_su_dung"
+        android:title="Hướng dẫn sử dụng" />
+</menu>

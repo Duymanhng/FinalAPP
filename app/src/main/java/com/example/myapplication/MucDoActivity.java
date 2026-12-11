@@ -1,9 +1,11 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,10 +14,19 @@ import com.example.myapplication.util.DieuHuongManHinh;
 
 public class MucDoActivity extends AppCompatActivity {
 
+    private static final String PREFS_TIEN_DO_APP = "edutier_tien_do_hoc_lieu";
+
     private String vaiTro = "SINH_VIEN";
     private String email = "";
     private String hoTen = "";
     private String linhVuc = "CNTT";
+
+    private ProgressBar vongTronTienDo, thanhTienDoCoBan, thanhTienDoTrungBinh, thanhTienDoNangCao;
+    private TextView phanTramTong, moTaTongTienDo;
+    private TextView trangThaiCoBan, phanTramCoBan, moTaCoBan;
+    private TextView trangThaiTrungBinh, phanTramTrungBinh, moTaTrungBinh, noiDungThongBaoLenCap;
+    private View khungThongBaoLenCap;
+    private TextView trangThaiNangCao, phanTramNangCao, moTaNangCao;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +58,9 @@ public class MucDoActivity extends AppCompatActivity {
             tvTenLinhVuc.setText(linhVuc);
         }
 
+        anhXaViewTienDo();
+        hienThiTienDoTheoLinhVuc(linhVuc);
+
         ImageButton btnQuayLai = findViewById(R.id.nutquaylai);
         if (btnQuayLai != null) {
             btnQuayLai.setOnClickListener(v -> finish());
@@ -68,7 +82,184 @@ public class MucDoActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hienThiTienDoTheoLinhVuc(linhVuc);
+    }
+
     private void moDanhSachTheoMucDo(String mucDo) {
         DieuHuongManHinh.moDanhSachHocLieu(this, linhVuc, mucDo, vaiTro);
+    }
+
+    private void anhXaViewTienDo() {
+        vongTronTienDo = findViewById(R.id.vongtrontiendo);
+        phanTramTong = findViewById(R.id.phantramtong);
+        moTaTongTienDo = findViewById(R.id.motatongtiendo);
+
+        trangThaiCoBan = findViewById(R.id.trangthaicoban);
+        thanhTienDoCoBan = findViewById(R.id.thanhtiendocoban);
+        phanTramCoBan = findViewById(R.id.phantramcoban);
+        moTaCoBan = findViewById(R.id.motacoban);
+
+        trangThaiTrungBinh = findViewById(R.id.trangthaitrungbinh);
+        thanhTienDoTrungBinh = findViewById(R.id.thanhtiendotrungbinh);
+        phanTramTrungBinh = findViewById(R.id.phantramtrungbinh);
+        moTaTrungBinh = findViewById(R.id.motatrungbinh);
+        khungThongBaoLenCap = findViewById(R.id.khungthongbaolencap);
+        noiDungThongBaoLenCap = findViewById(R.id.noidungthongbaolencap);
+
+        trangThaiNangCao = findViewById(R.id.trangthainangcao);
+        thanhTienDoNangCao = findViewById(R.id.thanhtiendonangcao);
+        phanTramNangCao = findViewById(R.id.phantramnangcao);
+        moTaNangCao = findViewById(R.id.motanangcao);
+    }
+
+    private void hienThiTienDoTheoLinhVuc(String tenLinhVuc) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+
+        int[] macDinhCoBan = layMacDinhMucDo(tenLinhVuc, "Cơ bản");
+        int[] macDinhTrungBinh = layMacDinhMucDo(tenLinhVuc, "Trung bình");
+        int[] macDinhNangCao = layMacDinhMucDo(tenLinhVuc, "Nâng cao");
+
+        int tongCoBan = prefs.getInt(taoKey(tenLinhVuc, "Cơ bản", "tong"), macDinhCoBan[1]);
+        int hoanThanhCoBan = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Cơ bản", "hoan_thanh"), macDinhCoBan[0]), tongCoBan);
+
+        int tongTrungBinh = prefs.getInt(taoKey(tenLinhVuc, "Trung bình", "tong"), macDinhTrungBinh[1]);
+        int hoanThanhTrungBinh = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Trung bình", "hoan_thanh"), macDinhTrungBinh[0]), tongTrungBinh);
+
+        int tongNangCao = prefs.getInt(taoKey(tenLinhVuc, "Nâng cao", "tong"), macDinhNangCao[1]);
+        int hoanThanhNangCao = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Nâng cao", "hoan_thanh"), macDinhNangCao[0]), tongNangCao);
+
+        int ptCoBan = tinhPhanTram(hoanThanhCoBan, tongCoBan);
+        int ptTrungBinh = tinhPhanTram(hoanThanhTrungBinh, tongTrungBinh);
+        int ptNangCao = tinhPhanTram(hoanThanhNangCao, tongNangCao);
+
+        int daHoanThanh = hoanThanhCoBan + hoanThanhTrungBinh + hoanThanhNangCao;
+        int tongHocLieu = tongCoBan + tongTrungBinh + tongNangCao;
+        int tongPhanTram = tinhPhanTram(daHoanThanh, tongHocLieu);
+
+        if (vongTronTienDo != null) vongTronTienDo.setProgress(tongPhanTram);
+        if (phanTramTong != null) phanTramTong.setText(tongPhanTram + "%");
+        if (moTaTongTienDo != null) {
+            moTaTongTienDo.setText(daHoanThanh + " / " + tongHocLieu + " học liệu đã hoàn thành");
+        }
+
+        capNhatTheMucDo(trangThaiCoBan, thanhTienDoCoBan, phanTramCoBan, moTaCoBan,
+                ptCoBan, tongCoBan, layChuDeMucDo(tenLinhVuc, "Cơ bản"));
+
+        capNhatTheMucDo(trangThaiTrungBinh, thanhTienDoTrungBinh, phanTramTrungBinh, moTaTrungBinh,
+                ptTrungBinh, tongTrungBinh, layChuDeMucDo(tenLinhVuc, "Trung bình"));
+
+        if (khungThongBaoLenCap != null) {
+            boolean duDieuKienLenCap = ptTrungBinh >= 70;
+            khungThongBaoLenCap.setVisibility(duDieuKienLenCap ? View.VISIBLE : View.GONE);
+            if (duDieuKienLenCap && noiDungThongBaoLenCap != null) {
+                noiDungThongBaoLenCap.setText("Bạn đã đạt trên 70% – sẵn sàng lên cấp Nâng cao!");
+            }
+        }
+
+        capNhatTheMucDo(trangThaiNangCao, thanhTienDoNangCao, phanTramNangCao, moTaNangCao,
+                ptNangCao, tongNangCao, layChuDeMucDo(tenLinhVuc, "Nâng cao"));
+    }
+
+    private void capNhatTheMucDo(TextView tvTrangThai, ProgressBar thanhTienDo, TextView tvPhanTram,
+                                 TextView tvMoTa, int phanTram, int tongHocLieu, String chuDe) {
+        if (tvTrangThai != null) {
+            tvTrangThai.setText(xacDinhTrangThai(phanTram));
+        }
+        if (thanhTienDo != null) {
+            thanhTienDo.setProgress(phanTram);
+        }
+        if (tvPhanTram != null) {
+            tvPhanTram.setText(phanTram + "%");
+        }
+        if (tvMoTa != null) {
+            tvMoTa.setText(tongHocLieu + " học liệu · " + chuDe);
+        }
+    }
+
+    private String xacDinhTrangThai(int phanTram) {
+        if (phanTram >= 100) {
+            return "Hoàn thành";
+        }
+        if (phanTram > 0) {
+            return "Đang học";
+        }
+        return "Chưa bắt đầu";
+    }
+
+    private String taoKey(String linhVuc, String mucDo, String loai) {
+        return (linhVuc + "_" + mucDo + "_" + loai).toLowerCase().replace(" ", "_");
+    }
+
+    private int[] layMacDinhMucDo(String linhVuc, String mucDo) {
+        if ("Toán ứng dụng".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{14, 15};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{5, 15};
+            return new int[]{0, 10};
+        }
+        if ("Ngoại ngữ".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{18, 18};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{14, 18};
+            return new int[]{3, 12};
+        }
+        if ("Kinh tế".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{15, 15};
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{9, 16};
+            return new int[]{0, 12};
+        }
+        // CNTT mặc định
+        if ("Cơ bản".equalsIgnoreCase(mucDo)) return new int[]{18, 18};
+        if ("Trung bình".equalsIgnoreCase(mucDo)) return new int[]{14, 20};
+        return new int[]{0, 10};
+    }
+
+    private String layChuDeMucDo(String linhVuc, String mucDo) {
+        if ("Toán ứng dụng".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return "Đại số tuyến tính, Giải tích";
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return "Xác suất thống kê, Tối ưu hóa";
+            return "Phương pháp số, Mô hình toán học";
+        }
+        if ("Ngoại ngữ".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return "Ngữ pháp nền tảng, Từ vựng cốt lõi";
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return "Đọc hiểu học thuật, Nghe nói";
+            return "Viết luận chuyên sâu, Giao tiếp nâng cao";
+        }
+        if ("Kinh tế".equalsIgnoreCase(linhVuc)) {
+            if ("Cơ bản".equalsIgnoreCase(mucDo)) return "Kinh tế vi mô, Kinh tế vĩ mô";
+            if ("Trung bình".equalsIgnoreCase(mucDo)) return "Tài chính doanh nghiệp, Marketing";
+            return "Phân tích đầu tư, Chiến lược kinh doanh";
+        }
+        // CNTT mặc định
+        if ("Cơ bản".equalsIgnoreCase(mucDo)) return "Nền tảng lập trình, cấu trúc dữ liệu";
+        if ("Trung bình".equalsIgnoreCase(mucDo)) return "Lập trình hướng đối tượng, CSDL";
+        return "Kiến trúc phần mềm, Android nâng cao";
+    }
+
+    private int tinhPhanTram(int hoanThanh, int tong) {
+        if (tong <= 0) {
+            return 0;
+        }
+        return Math.round((hoanThanh * 100f) / tong);
+    }
+    public static void luuTienDoHocLieu(android.content.Context context, String linhVuc, String mucDo,
+                                        int hoanThanh, int tongHocLieu) {
+        if (context == null || linhVuc == null || mucDo == null) {
+            return;
+        }
+        String prefix = (linhVuc.trim() + "_" + mucDo.trim())
+                .toLowerCase(java.util.Locale.ROOT)
+                .replace(" ", "_");
+        android.content.SharedPreferences prefs = context.getSharedPreferences(
+                PREFS_TIEN_DO_APP, android.content.Context.MODE_PRIVATE
+        );
+        int tongHopLe = Math.max(0, tongHocLieu);
+        int hoanThanhHopLe = Math.max(0, Math.min(hoanThanh, tongHopLe));
+
+        prefs.edit()
+                .putInt(prefix + "_hoan_thanh", hoanThanhHopLe)
+                .putInt(prefix + "_tong", tongHopLe)
+                .apply();
     }
 }
