@@ -12,19 +12,21 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
 import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.UUID;
 
 public class ThemSuaHocLieuActivity extends AppCompatActivity {
 
     private static final String[] DS_LINH_VUC = {"CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
     private static final String[] DS_MUC_DO = {"Cơ bản", "Trung bình", "Nâng cao"};
 
+    private DatabaseHelper db;
     private HocLieu hocLieuHienTai;
     private String theLoaiDangChon = "PDF";
 
@@ -42,6 +44,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.qtv_them_sua_xoa_hoc_lieu);
+        db = DatabaseHelper.getInstance(this);
 
         @SuppressWarnings("deprecation")
         HocLieu extra = (HocLieu) getIntent().getSerializableExtra("HOC_LIEU");
@@ -174,9 +177,11 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
             hocLieuHienTai.setDuongDan(duongDan);
             hocLieuHienTai.setMoTa(moTa);
             ketQua = hocLieuHienTai;
+            db.suaHocLieu(ketQua);
         } else {
+            String idMoi = "HL" + System.currentTimeMillis();
             ketQua = new HocLieu(
-                    UUID.randomUUID().toString(),
+                    idMoi,
                     ten,
                     linhVuc,
                     mucDo,
@@ -188,7 +193,9 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
                     duongDan,
                     moTa
             );
+            db.themHocLieu(ketQua);
         }
+        DongBoFirebase.dayHocLieuLenMay(ketQua);
 
         Intent data = new Intent();
         data.putExtra("HOC_LIEU", ketQua);
@@ -199,6 +206,14 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
                 hocLieuHienTai != null ? "Đã cập nhật học liệu" : "Đã thêm học liệu mới",
                 Toast.LENGTH_SHORT
         ).show();
+        finish();
+    }
+
+    public void xoaHocLieuHienTai() {
+        if (hocLieuHienTai == null || hocLieuHienTai.getId() == null) return;
+        db.xoaHocLieu(hocLieuHienTai.getId());
+        DongBoFirebase.xoaHocLieuTrenMay(hocLieuHienTai.getId());
+        Toast.makeText(this, "Đã xóa học liệu", Toast.LENGTH_SHORT).show();
         finish();
     }
 }

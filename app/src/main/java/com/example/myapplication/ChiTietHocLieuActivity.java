@@ -22,6 +22,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.PomodoroDialog;
@@ -42,6 +44,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
     private static final String PREFS_TIEN_DO_APP = "edutier_tien_do_hoc_lieu";
 
+    private DatabaseHelper db;
     private HocLieu hocLieu;
     private ImageButton btnQuayLai;
     private ImageButton btnYeuThich;
@@ -81,22 +84,19 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.chi_tiet_hoc_lieu);
 
+        db = DatabaseHelper.getInstance(this);
         geminiHelper = new GeminiHelper();
 
         HocLieu extra = docHocLieuTuIntent();
-        hocLieu = extra != null ? extra : new HocLieu(
-                "0",
-                "Lập trình hướng đối tượng với Java",
-                "CNTT",
-                "Trung bình",
-                "PDF",
-                "12/11/2026",
-                "42 trang",
-                4.9,
-                false,
-                "https://example.com",
-                "Tài liệu học tập EduTier."
-        );
+        if (extra != null) {
+            hocLieu = extra;
+        } else {
+            java.util.List<HocLieu> ds = db.layTatCaHocLieu();
+            hocLieu = !ds.isEmpty() ? ds.get(0) : new HocLieu(
+                    "HL01", "Học liệu", "CNTT", "Cơ bản", "PDF",
+                    "", "", 0.0, false, "", ""
+            );
+        }
 
         anhXaView();
         hienThiThongTin();
@@ -120,25 +120,20 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         }
 
         if (result != null) {
+            if (result.getId() != null && !result.getId().trim().isEmpty()) {
+                HocLieu trongDb = db.layHocLieuTheoId(result.getId());
+                if (trongDb != null) {
+                    return trongDb;
+                }
+            }
             return result;
         }
 
         String maHocLieu = intent.getStringExtra(DieuHuongManHinh.EXTRA_MA_HOC_LIEU);
         if (maHocLieu != null && !maHocLieu.trim().isEmpty()) {
-            return timHocLieuTheoMaTam(maHocLieu.trim());
+            return db.layHocLieuTheoId(maHocLieu.trim());
         }
         return null;
-    }
-
-    private HocLieu timHocLieuTheoMaTam(String ma) {
-        if ("1".equals(ma)) {
-            return new HocLieu("1", "Lập trình hướng đối tượng với Java", "CNTT", "Trung bình",
-                    "PDF", "12/11/2026", "42 trang", 4.9, true,
-                    "https://example.com/java-oop.pdf",
-                    "Lớp là khuôn mẫu mô tả thuộc tính và hành vi; đối tượng là thể hiện cụ thể của lớp.");
-        }
-        return new HocLieu(ma, "Học liệu mã " + ma, "CNTT", "Cơ bản",
-                "PDF", "--/--/----", "", 4.5, false, "", "Nội dung học liệu theo mã QR: " + ma);
     }
 
     private void anhXaView() {
@@ -301,6 +296,8 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         btnYeuThich.setOnClickListener(v -> {
             hocLieu.setYeuThich(!hocLieu.isYeuThich());
+            db.capNhatYeuThich(hocLieu.getId(), hocLieu.isYeuThich());
+            DongBoFirebase.dayHocLieuLenMay(hocLieu);
             capNhatTrangThaiYeuThich();
             Toast.makeText(
                     this,
@@ -502,6 +499,13 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         }
     }
 
+    public void capNhatDanhGia(double diemMoi) {
+        if (hocLieu == null || hocLieu.getId() == null) return;
+        hocLieu.setDiemDanhGia(diemMoi);
+        db.capNhatDiemDanhGia(hocLieu.getId(), diemMoi);
+        DongBoFirebase.dayHocLieuLenMay(hocLieu);
+    }
+
     private void capNhatTrangThaiYeuThich() {
         if (hocLieu.isYeuThich()) {
             btnYeuThich.setImageResource(R.drawable.ic_heart_filled);
@@ -534,7 +538,6 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
             @Override
             public void onSpeakingChanged(boolean speaking) {
-                // Có thể đổi icon/trạng thái nút đọc nếu muốn
             }
 
             @Override

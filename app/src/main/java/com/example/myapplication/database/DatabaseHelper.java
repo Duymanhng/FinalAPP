@@ -14,7 +14,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "HocLieuOffline.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     private static DatabaseHelper instance;
 
@@ -97,15 +97,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private void chenDuLieuMau(SQLiteDatabase db) {
         List<HocLieu> danhSachMau = new ArrayList<>();
 
-        // 1. CNTT (3 mức độ)
         danhSachMau.add(new HocLieu(
                 "HL01", "Lập trình Java cơ bản cho Android", "CNTT", "Cơ bản",
-                "Video", "01/12/2026", "45 phút", 4.8, false, "",
+                "Video", "01/12/2026", "45 phút", 4.8, true, "",
                 "Tổng quan cú pháp Java, hướng đối tượng và cách xử lý sự kiện giao diện."
         ));
         danhSachMau.add(new HocLieu(
                 "HL02", "Cấu trúc dữ liệu và Giải thuật", "CNTT", "Trung bình",
-                "Tài liệu PDF", "02/12/2026", "32 trang", 4.5, false, "",
+                "PDF", "02/12/2026", "32 trang", 4.5, false, "",
                 "Phân tích độ phức tạp thuật toán, danh sách liên kết, cây nhị phân và đồ thị."
         ));
         danhSachMau.add(new HocLieu(
@@ -114,27 +113,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "Xây dựng ứng dụng Android chuẩn kiến trúc hiện đại đồng bộ dữ liệu thời gian thực."
         ));
 
-        // 2. Toán (3 mức độ)
         danhSachMau.add(new HocLieu(
-                "HL04", "Đại số tuyến tính ứng dụng", "Toán", "Cơ bản",
-                "Tài liệu PDF", "01/12/2026", "28 trang", 4.2, false, "",
+                "HL04", "Đại số tuyến tính ứng dụng", "Toán ứng dụng", "Cơ bản",
+                "PDF", "01/12/2026", "28 trang", 4.2, false, "",
                 "Ma trận, định thức, hệ phương trình tuyến tính và không gian vectơ."
         ));
         danhSachMau.add(new HocLieu(
-                "HL05", "Xác suất thống kê trong phân tích dữ liệu", "Toán", "Trung bình",
+                "HL05", "Xác suất thống kê trong phân tích dữ liệu", "Toán ứng dụng", "Trung bình",
                 "Bài giảng", "02/12/2026", "40 phút", 4.6, false, "",
                 "Các quy luật phân phối xác suất, ước lượng tham số và kiểm định giả thuyết."
         ));
         danhSachMau.add(new HocLieu(
-                "HL06", "Toán rời rạc và Lý thuyết đồ thị", "Toán", "Nâng cao",
-                "Tài liệu PDF", "04/12/2026", "45 trang", 4.7, false, "",
+                "HL06", "Toán rời rạc và Lý thuyết đồ thị", "Toán ứng dụng", "Nâng cao",
+                "PDF", "04/12/2026", "45 trang", 4.7, false, "",
                 "Logic mệnh đề, thuật toán tìm đường đi ngắn nhất Dijkstra và cây khung nhỏ nhất."
         ));
 
-        // 3. Ngoại ngữ (3 mức độ)
         danhSachMau.add(new HocLieu(
                 "HL07", "Ngữ pháp tiếng Anh giao tiếp nền tảng", "Ngoại ngữ", "Cơ bản",
-                "Video", "01/12/2026", "35 phút", 4.9, false, "",
+                "Video", "01/12/2026", "35 phút", 4.9, true, "",
                 "Hệ thống 12 thì cơ bản, câu điều kiện và các mẫu câu giao tiếp hàng ngày."
         ));
         danhSachMau.add(new HocLieu(
@@ -144,14 +141,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ));
         danhSachMau.add(new HocLieu(
                 "HL09", "Tiếng Anh chuyên ngành Công nghệ thông tin", "Ngoại ngữ", "Nâng cao",
-                "Tài liệu PDF", "05/12/2026", "38 trang", 4.6, false, "",
+                "PDF", "05/12/2026", "38 trang", 4.6, false, "",
                 "Đọc hiểu tài liệu kỹ thuật, viết báo cáo dự án và thuyết trình phần mềm bằng tiếng Anh."
         ));
 
-        // 4. Kinh tế (3 mức độ)
         danhSachMau.add(new HocLieu(
                 "HL10", "Nguyên lý Kinh tế vi mô", "Kinh tế", "Cơ bản",
-                "Tài liệu PDF", "02/12/2026", "30 trang", 4.3, false, "",
+                "PDF", "02/12/2026", "30 trang", 4.3, false, "",
                 "Quy luật cung cầu, độ co giãn của giá và hành vi lựa chọn của người tiêu dùng."
         ));
         danhSachMau.add(new HocLieu(
@@ -264,5 +260,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_DIEM_DANH_GIA, diemMoi);
         return db.update(TABLE_HOC_LIEU, values, COL_ID + " = ?", new String[]{id});
+    }
+
+    public int capNhatYeuThich(String id, boolean yeuThich) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_YEU_THICH, yeuThich ? 1 : 0);
+        return db.update(TABLE_HOC_LIEU, values, COL_ID + " = ?", new String[]{id});
+    }
+
+    public HocLieu layHocLieuTheoId(String id) {
+        if (id == null || id.trim().isEmpty()) return null;
+        SQLiteDatabase db = this.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery(
+                "SELECT * FROM " + TABLE_HOC_LIEU + " WHERE " + COL_ID + " = ? LIMIT 1",
+                new String[]{id.trim()}
+        )) {
+            if (cursor.moveToFirst()) {
+                return cursorToHocLieu(cursor);
+            }
+        }
+        return null;
     }
 }
