@@ -18,8 +18,14 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.adapter.HocLieuAdapter;
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
+
+import java.util.HashMap;
+import java.util.Map;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
@@ -36,6 +42,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     private ListView lvHocLieu;
     private HocLieuAdapter adapter;
+    private DatabaseHelper db;
+    private String userId = "khach";
     private final List<HocLieu> danhSachGoc = new ArrayList<>();
     private final List<HocLieu> danhSachHienThi = new ArrayList<>();
 
@@ -109,8 +117,10 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             }
         }
 
+        db = DatabaseHelper.getInstance(this);
+        userId = DongBoFirebase.layUserIdHienTai(this);
         anhXaView();
-        khoiTaoDuLieuMau();
+        taiDuLieuTuSql();
         thietLapDanhSach();
         thietLapSuKien();
 
@@ -129,6 +139,13 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             }
         }
 
+        apDungBoLoc();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        taiDuLieuTuSql();
         apDungBoLoc();
     }
 
@@ -171,6 +188,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             });
         }
 
+        tvTieuDePhu = findViewById(R.id.tieudephu);
+        tvTieuDeManHinh = findViewById(R.id.tieudemanhinh);
         lvHocLieu = findViewById(R.id.danhsachhoclieu);
         tvChuThichSoLuong = findViewById(R.id.chuthichsoluong);
         tvLocTheLoai = findViewById(R.id.chuloctheloai);
@@ -200,6 +219,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         } else if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
             String phu = linhVuc + (!linhVuc.isEmpty() && !mucDo.isEmpty() ? " · " : "") + mucDo;
             if (tvTieuDePhu != null) tvTieuDePhu.setText(phu);
+        } else {
+            if (tvTieuDePhu != null) tvTieuDePhu.setText("Tất cả lĩnh vực");
         }
     }
 
@@ -218,7 +239,19 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             @Override
             public void onToggleYeuThich(HocLieu hocLieu, int position) {
                 hocLieu.setYeuThich(!hocLieu.isYeuThich());
-                adapter.notifyDataSetChanged();
+                TienDoCaNhan td = db.layTienDo(userId, hocLieu.getId());
+                if (td == null) {
+                    td = new TienDoCaNhan(userId, hocLieu.getId(), hocLieu.isYeuThich(), 0, "");
+                } else {
+                    td.setYeuThich(hocLieu.isYeuThich());
+                }
+                db.luuTienDo(td);
+                DongBoFirebase.dayTienDoLenMay(DanhSachHocLieuActivity.this, td);
+                if (DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)) {
+                    apDungBoLoc();
+                } else {
+                    adapter.notifyDataSetChanged();
+                }
             }
 
             @Override
@@ -232,6 +265,8 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                         .setTitle("Xóa học liệu")
                         .setMessage("Bạn có chắc muốn xóa \"" + hocLieu.getTieuDe() + "\"?")
                         .setPositiveButton("Xóa", (d, w) -> {
+                            db.xoaHocLieu(hocLieu.getId());
+                            DongBoFirebase.xoaHocLieuTrenMay(DanhSachHocLieuActivity.this, hocLieu.getId());
                             danhSachGoc.remove(hocLieu);
                             apDungBoLoc();
                             capNhatVaLuuTienDoTheoMucDo(hocLieu.getLinhVuc(), hocLieu.getMucDo());
@@ -322,8 +357,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                     || (hl.getMucDo() != null && hl.getMucDo().equalsIgnoreCase(mucDo));
             boolean khopDaLuu = !DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)
                     || hl.isYeuThich();
-            boolean khopLoai = "Tất cả".equals(theLoaiDangChon)
-                    || (hl.getTheLoai() != null && hl.getTheLoai().equalsIgnoreCase(theLoaiDangChon));
+            boolean khopLoai = khopTheLoai(hl.getTheLoai(), theLoaiDangChon);
             boolean khopTuKhoa = tuKhoa.isEmpty()
                     || (hl.getTieuDe() != null && hl.getTieuDe().toLowerCase(Locale.ROOT).contains(tuKhoa));
 
@@ -359,16 +393,37 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         }
     }
 
-    private void khoiTaoDuLieuMau() {
+    private boolean khopTheLoai(String theLoaiItem, String boLoc) {
+        if ("Tất cả".equals(boLoc)) return true;
+        if (theLoaiItem == null) return false;
+        String item = theLoaiItem.trim().toLowerCase(Locale.ROOT);
+        String loc = boLoc.trim().toLowerCase(Locale.ROOT);
+        if (item.equals(loc)) return true;
+        if ("pdf".equals(loc) && item.contains("pdf")) return true;
+        return "slide".equals(loc) && (item.contains("slide") || item.contains("bài giảng"));
+    }
+
+    private void taiDuLieuTuSql() {
         danhSachGoc.clear();
-        danhSachGoc.add(new HocLieu("1", "Lập trình hướng đối tượng với Java", "CNTT", "Trung bình", "PDF", "12/11/2026", "42 trang", 4.9, true, "https://example.com/java-oop.pdf", "Giáo trình OOP Java đầy đủ ví dụ."));
-        danhSachGoc.add(new HocLieu("2", "Thiết kế RecyclerView & ListView mượt", "CNTT", "Trung bình", "Video", "10/11/2026", "24 phút", 4.8, false, "https://example.com/listview-video", "Hướng dẫn áp dụng ViewHolder tối ưu cuộn."));
-        danhSachGoc.add(new HocLieu("3", "Slide Chương 4: Lớp và đối tượng", "CNTT", "Cơ bản", "Slide", "08/11/2026", "36 slide", 4.7, true, "https://example.com/slide-c4", "Bài giảng tóm tắt trên lớp."));
-        danhSachGoc.add(new HocLieu("4", "Đề thi giữa kỳ Cấu trúc dữ liệu & Giải thuật", "CNTT", "Trung bình", "Đề thi", "05/11/2026", "60 phút · 40 câu", 4.6, false, "https://example.com/dethi-ctdl", "Bộ đề ôn tập có đáp án chi tiết."));
-        danhSachGoc.add(new HocLieu("5", "Source code mẫu EduTier Adapter & SQLite", "CNTT", "Nâng cao", "Mã nguồn", "02/11/2026", "12 file Java", 4.9, true, "https://github.com/Duymanhng/FinalAPP", "Mã nguồn tham khảo thực hành."));
-        danhSachGoc.add(new HocLieu("6", "Giải tích 2 – Tích phân bội và ứng dụng", "Toán ứng dụng", "Trung bình", "PDF", "29/10/2026", "28 trang", 4.5, false, "https://example.com/gt2.pdf", "Tài liệu bài tập có lời giải."));
-        danhSachGoc.add(new HocLieu("7", "Kỹ năng đọc hiểu IELTS Academic Reading", "Ngoại ngữ", "Trung bình", "Video", "25/10/2026", "32 phút", 4.8, true, "https://example.com/ielts-video", "Chiến lược làm bài nhanh và chính xác."));
-        danhSachGoc.add(new HocLieu("8", "Slide Kinh tế vi mô – Cung cầu thị trường", "Kinh tế", "Cơ bản", "Slide", "20/10/2026", "30 slide", 4.4, false, "https://example.com/ktvm-slide", "Tổng hợp đồ thị cân bằng cung cầu."));
+        if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
+            danhSachGoc.addAll(db.layDanhSachTheoLinhVucVaMucDo(linhVuc, mucDo));
+        } else {
+            danhSachGoc.addAll(db.layTatCaHocLieu());
+        }
+        Map<String, TienDoCaNhan> mapTienDo = new HashMap<>();
+        for (TienDoCaNhan td : db.layTienDoTheoUser(userId)) {
+            if (td.getHocLieuId() != null) {
+                mapTienDo.put(td.getHocLieuId(), td);
+            }
+        }
+        for (HocLieu hl : danhSachGoc) {
+            TienDoCaNhan td = mapTienDo.get(hl.getId());
+            if (td != null) {
+                hl.setYeuThich(td.isYeuThich());
+            } else {
+                hl.setYeuThich(false);
+            }
+        }
     }
 
     private void capNhatVaLuuTienDoTheoMucDo(String targetLinhVuc, String targetMucDo) {

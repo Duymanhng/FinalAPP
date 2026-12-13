@@ -12,6 +12,11 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.util.DieuHuongManHinh;
+
 import java.util.Locale;
 
 public class TrangCaNhanActivity extends AppCompatActivity {
@@ -87,11 +92,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         );
 
         findViewById(R.id.rowTaiLieuDaLuu).setOnClickListener(v -> {
-            Intent intent = new Intent(TrangCaNhanActivity.this, DanhSachHocLieuActivity.class);
-            intent.putExtra("VAI_TRO", vaiTro);
-            intent.putExtra("EMAIL", email);
-            intent.putExtra("HO_TEN", hoTen);
-            startActivity(intent);
+            DieuHuongManHinh.moDanhSachTheoCheDo(TrangCaNhanActivity.this, DieuHuongManHinh.CHE_DO_DA_LUU, vaiTro);
         });
 
         findViewById(R.id.rowLichDocCaNhan).setOnClickListener(v -> {
@@ -103,6 +104,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnDangXuat).setOnClickListener(v -> {
+            getSharedPreferences("USER_PREFS", MODE_PRIVATE).edit().clear().apply();
             Intent intent = new Intent(TrangCaNhanActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
@@ -150,25 +152,31 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         khoaHoc = nonEmpty(prefs.getString("KHOA_HOC", khoaHoc), "K74 - Chính quy");
         soDienThoai = nonEmpty(prefs.getString("SO_DIEN_THOAI", soDienThoai), "0912 345 678");
 
-        // 1. Avatar, Họ tên, Email
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        String userId = DongBoFirebase.chuanHoaUserId(email);
+        TaiKhoan tk = db.layTaiKhoanTheoId(userId);
+        if (tk != null) {
+            if (tk.getHoTen() != null && !tk.getHoTen().isEmpty()) hoTen = tk.getHoTen();
+            if (tk.getEmail() != null && !tk.getEmail().isEmpty()) email = tk.getEmail();
+            if (tk.getLop() != null && !tk.getLop().isEmpty()) khoaHoc = tk.getLop();
+            if (tk.getTruong() != null && !tk.getTruong().isEmpty()) chuyenNganh = tk.getTruong();
+        }
+
         String avatarChar = !hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : "M";
         tvAvatarChuCai.setText(avatarChar);
         tvHoTenCaNhan.setText(hoTen);
         tvEmailCaNhan.setText(email);
 
-        // 2. Ba chỉ số thống kê
         tvChuoiHoc.setText("12 ngày");
         tvGioTuanNay.setText("5g 20p");
-        tvTongHocLieuDaDoc.setText("128");
+        tvTongHocLieuDaDoc.setText(String.valueOf(db.layTatCaHocLieu().size()));
 
-        // 3. Thẻ Mục tiêu tuần này
         tvPhanTramMucTieu.setText("80%");
         tvChiTietMucTieu.setText("Đã học 5 giờ 20 phút / 6 giờ 40 phút");
         if (progressMucTieu != null) {
             progressMucTieu.setProgress(80);
         }
 
-        // 4. Khối Thông tin học viên
         tvMaSinhVien.setText(maSinhVien);
         tvChuyenNganh.setText(chuyenNganh);
         tvKhoaHoc.setText(khoaHoc);

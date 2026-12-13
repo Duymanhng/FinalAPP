@@ -3,20 +3,27 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageButton;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
 
 public class QuanTriVienActivity extends AppCompatActivity {
 
     private String vaiTro = "QUAN_TRI";
     private String email = "";
     private String hoTen = "";
+    private DatabaseHelper db;
+    private TextView tvSoHocLieu;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.quan_tri_vien);
+        db = DatabaseHelper.getInstance(this);
+        tvSoHocLieu = findViewById(R.id.sohoclieu);
 
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
@@ -33,6 +40,7 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
         btnDangXuat.setOnClickListener(v -> {
+            getSharedPreferences("USER_PREFS", MODE_PRIVATE).edit().clear().apply();
             Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
@@ -64,6 +72,25 @@ public class QuanTriVienActivity extends AppCompatActivity {
             intent.putExtra("HO_TEN", hoTen);
             startActivity(intent);
         });
+
+        capNhatSoLieu();
+        DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                capNhatSoLieu();
+            }
+        }));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        capNhatSoLieu();
+    }
+
+    private void capNhatSoLieu() {
+        if (tvSoHocLieu != null && db != null) {
+            tvSoHocLieu.setText(String.valueOf(db.layTatCaHocLieu().size()));
+        }
     }
 
     private void moDanhSachHocLieuQuanTri() {

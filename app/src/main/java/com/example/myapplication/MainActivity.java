@@ -18,16 +18,24 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.ImageViewCompat;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.ThongBao;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
 
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -49,6 +57,9 @@ public class MainActivity extends AppCompatActivity {
     private CardView pillTongQuan, pillHocLieu, pillLichDoc, pillDaLuu;
     private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
+    private TextView tvTiepTucHoc, tvTongHlCntt, tvCountMath, tvTongHlNgoaiNgu, tvTongHlKinhTe;
+    private DatabaseHelper db;
+    private String maHocLieuTiepTuc = "HL01";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,8 +85,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        apDungWindowInsets();
+
+        db = DatabaseHelper.getInstance(this);
 
         com.google.android.material.appbar.MaterialToolbar toolbar = findViewById(R.id.toolbarMain);
         if (toolbar != null) {
@@ -90,6 +103,22 @@ public class MainActivity extends AppCompatActivity {
         capNhatTrangThaiTab(0);
         thietLapSpinnerBoLoc();
         thietLapSpinnerDinhDang();
+        capNhatDuLieuTrangChu();
+        DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                capNhatDuLieuTrangChu();
+            }
+        }));
+    }
+
+    private void apDungWindowInsets() {
+        View root = findViewById(R.id.mainRoot);
+        if (root == null) return;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
     }
 
     @Override
@@ -105,8 +134,8 @@ public class MainActivity extends AppCompatActivity {
             email = savedEmail.trim();
         }
         hienThiThongTinNguoiDung();
-        // Khi quay lại MainActivity từ các màn hình khác, đánh dấu lại tab Trang chủ
         capNhatTrangThaiTab(0);
+        capNhatDuLieuTrangChu();
         if (spnBoLoc != null && spnBoLoc.getSelectedItemPosition() != 0) {
             spnBoLoc.setSelection(0, false);
         }
@@ -157,6 +186,65 @@ public class MainActivity extends AppCompatActivity {
         chuHocLieu = findViewById(R.id.chuhoclieu);
         chuLichDoc = findViewById(R.id.chulichdoc);
         chuDaLuu = findViewById(R.id.chudaluu);
+
+        tvTiepTucHoc = findViewById(R.id.tvtieptuchoc);
+        tvTongHlCntt = findViewById(R.id.tvtonghlcntt);
+        tvCountMath = findViewById(R.id.tvCountMath);
+        tvTongHlNgoaiNgu = findViewById(R.id.tvtonghlngoaingu);
+        tvTongHlKinhTe = findViewById(R.id.tvtonghlkinhte);
+    }
+
+    private void capNhatDuLieuTrangChu() {
+        if (db == null) return;
+        List<HocLieu> ds = db.layTatCaHocLieu();
+
+        if (ds.isEmpty()) {
+            if (tvTiepTucHoc != null) tvTiepTucHoc.setText("Đang tải dữ liệu từ máy chủ...");
+            if (tvTongHlCntt != null) tvTongHlCntt.setText("Đang tải...");
+            if (tvCountMath != null) tvCountMath.setText("Đang tải...");
+            if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText("Đang tải...");
+            if (tvTongHlKinhTe != null) tvTongHlKinhTe.setText("Đang tải...");
+            return;
+        }
+
+        int soCntt = 0;
+        int soToan = 0;
+        int soNgoaiNgu = 0;
+        int soKinhTe = 0;
+
+        for (HocLieu hl : ds) {
+            String lv = hl.getLinhVuc() != null ? hl.getLinhVuc().trim() : "";
+            if ("CNTT".equalsIgnoreCase(lv)) {
+                soCntt++;
+            } else if ("Toán ứng dụng".equalsIgnoreCase(lv) || "Toán".equalsIgnoreCase(lv)) {
+                soToan++;
+            } else if ("Ngoại ngữ".equalsIgnoreCase(lv)) {
+                soNgoaiNgu++;
+            } else if ("Kinh tế".equalsIgnoreCase(lv)) {
+                soKinhTe++;
+            }
+        }
+
+        if (tvTongHlCntt != null) tvTongHlCntt.setText(soCntt + " học liệu");
+        if (tvCountMath != null) tvCountMath.setText(soToan + " học liệu");
+        if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText(soNgoaiNgu + " học liệu");
+        if (tvTongHlKinhTe != null) tvTongHlKinhTe.setText(soKinhTe + " học liệu");
+
+        HocLieu tiepTuc = ds.get(0);
+        String userId = DongBoFirebase.layUserIdHienTai(this);
+        List<TienDoCaNhan> dsTienDo = db.layTienDoTheoUser(userId);
+        if (!dsTienDo.isEmpty()) {
+            HocLieu tuTienDo = db.layHocLieuTheoId(dsTienDo.get(0).getHocLieuId());
+            if (tuTienDo != null) {
+                tiepTuc = tuTienDo;
+            }
+        }
+        if (tiepTuc.getId() != null && !tiepTuc.getId().trim().isEmpty()) {
+            maHocLieuTiepTuc = tiepTuc.getId().trim();
+        }
+        if (tvTiepTucHoc != null && tiepTuc.getTieuDe() != null) {
+            tvTiepTucHoc.setText(tiepTuc.getTieuDe());
+        }
     }
 
     private void hienThiThongTinNguoiDung() {
@@ -178,7 +266,6 @@ public class MainActivity extends AppCompatActivity {
         ImageButton btnQr = findViewById(R.id.btnqr);
         View cardTiepTucHoc = findViewById(R.id.thanhtiendo);
 
-        // 4 thẻ Lĩnh vực đào tạo (Tầng 1 -> Tầng 2: MucDoActivity)
         ganSuKienLinhVuc(R.id.thecntt, "CNTT");
         ganSuKienLinhVuc(R.id.thetoan, "Toán ứng dụng");
         ganSuKienLinhVuc(R.id.thengoaingu, "Ngoại ngữ");
@@ -191,9 +278,15 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnThongBao != null) {
-            btnThongBao.setOnClickListener(v ->
-                    Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show()
-            );
+            btnThongBao.setOnClickListener(v -> {
+                List<ThongBao> dsTb = db != null ? db.layTatCaThongBao() : null;
+                if (dsTb != null && !dsTb.isEmpty()) {
+                    ThongBao moiNhat = dsTb.get(0);
+                    Toast.makeText(MainActivity.this, moiNhat.getTieuDe() + ": " + moiNhat.getNoiDung(), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
 
         if (edtTimKiem != null) {
@@ -218,7 +311,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (cardTiepTucHoc != null) {
             cardTiepTucHoc.setOnClickListener(v ->
-                    DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, "1")
+                    DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, maHocLieuTiepTuc)
             );
         }
     }

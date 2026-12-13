@@ -11,6 +11,10 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.TaiKhoan;
+
 import java.util.Locale;
 
 public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
@@ -120,12 +124,33 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 }
             }
 
+            String khoaMoiChuan = khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi;
+            String nganhMoiChuan = chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi;
+            String userId = DongBoFirebase.chuanHoaUserId(emailMoi);
+
+            DatabaseHelper db = DatabaseHelper.getInstance(this);
+            TaiKhoan tk = db.layTaiKhoanTheoId(userId);
+            if (tk == null) {
+                tk = new TaiKhoan(userId, tenMoi, emailMoi, matKhauMoi, prefs.getString("VAI_TRO", "SINH_VIEN"), khoaMoiChuan, nganhMoiChuan);
+            } else {
+                tk.setHoTen(tenMoi);
+                tk.setEmail(emailMoi);
+                tk.setLop(khoaMoiChuan);
+                tk.setTruong(nganhMoiChuan);
+                if (!matKhauMoi.isEmpty()) {
+                    tk.setMatKhau(matKhauMoi);
+                }
+            }
+            db.luuTaiKhoan(tk);
+            DongBoFirebase.dayTaiKhoanLenMay(this, tk);
+
             prefs.edit()
+                    .putString("USER_ID", userId)
                     .putString("HO_TEN", tenMoi)
                     .putString("EMAIL", emailMoi)
                     .putString("SO_DIEN_THOAI", sdtMoi.isEmpty() ? "0912 345 678" : sdtMoi)
-                    .putString("KHOA_HOC", khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi)
-                    .putString("CHUYEN_NGANH", chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi)
+                    .putString("KHOA_HOC", khoaMoiChuan)
+                    .putString("CHUYEN_NGANH", nganhMoiChuan)
                     .apply();
 
             Intent resultIntent = new Intent();
