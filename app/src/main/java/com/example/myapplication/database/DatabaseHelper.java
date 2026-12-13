@@ -18,7 +18,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "HocLieuOffline.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     private static DatabaseHelper instance;
 
@@ -46,6 +46,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_VAI_TRO = "vaiTro";
     public static final String COL_LOP = "lop";
     public static final String COL_TRUONG = "truong";
+    public static final String COL_ANH_DAI_DIEN = "anhDaiDien";
 
     public static final String TABLE_TIEN_DO = "TienDoCaNhan";
     public static final String COL_USER_ID = "userId";
@@ -105,6 +106,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_VAI_TRO + " TEXT, " +
                 COL_LOP + " TEXT, " +
                 COL_TRUONG + " TEXT, " +
+                COL_ANH_DAI_DIEN + " TEXT, " +
                 COL_CAP_NHAT_LUC + " INTEGER DEFAULT 0, " +
                 COL_DA_DONG_BO + " INTEGER DEFAULT 0, " +
                 COL_DA_XOA + " INTEGER DEFAULT 0)");
@@ -344,6 +346,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.put(COL_VAI_TRO, tk.getVaiTro());
         v.put(COL_LOP, tk.getLop());
         v.put(COL_TRUONG, tk.getTruong());
+        v.put(COL_ANH_DAI_DIEN, tk.getAnhDaiDien() != null ? tk.getAnhDaiDien() : "");
         v.put(COL_CAP_NHAT_LUC, tk.getCapNhatLuc());
         v.put(COL_DA_DONG_BO, tk.getDaDongBo());
         v.put(COL_DA_XOA, tk.getDaXoa());
@@ -359,6 +362,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         tk.setVaiTro(c.getString(c.getColumnIndexOrThrow(COL_VAI_TRO)));
         tk.setLop(c.getString(c.getColumnIndexOrThrow(COL_LOP)));
         tk.setTruong(c.getString(c.getColumnIndexOrThrow(COL_TRUONG)));
+        tk.setAnhDaiDien(c.getString(c.getColumnIndexOrThrow(COL_ANH_DAI_DIEN)));
         tk.setCapNhatLuc(c.getLong(c.getColumnIndexOrThrow(COL_CAP_NHAT_LUC)));
         tk.setDaDongBo(c.getInt(c.getColumnIndexOrThrow(COL_DA_DONG_BO)));
         tk.setDaXoa(c.getInt(c.getColumnIndexOrThrow(COL_DA_XOA)));

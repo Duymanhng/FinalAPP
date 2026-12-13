@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,12 +17,14 @@ import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.XuLyAnhDaiDien;
 
 import java.util.Locale;
 
 public class TrangCaNhanActivity extends AppCompatActivity {
 
     private TextView tvAvatarChuCai;
+    private ImageView imgAvatarCaNhan;
     private TextView tvHoTenCaNhan;
     private TextView tvEmailCaNhan;
     private TextView tvChuoiHoc;
@@ -113,6 +116,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
 
     private void anhXaViews() {
         tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
+        imgAvatarCaNhan = findViewById(R.id.imgAvatarCaNhan);
         tvHoTenCaNhan = findViewById(R.id.tvHoTenCaNhan);
         tvEmailCaNhan = findViewById(R.id.tvEmailCaNhan);
 
@@ -155,15 +159,18 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         String userId = DongBoFirebase.chuanHoaUserId(email);
         TaiKhoan tk = db.layTaiKhoanTheoId(userId);
+        String anhDaiDien = "";
         if (tk != null) {
             if (tk.getHoTen() != null && !tk.getHoTen().isEmpty()) hoTen = tk.getHoTen();
             if (tk.getEmail() != null && !tk.getEmail().isEmpty()) email = tk.getEmail();
             if (tk.getLop() != null && !tk.getLop().isEmpty()) khoaHoc = tk.getLop();
             if (tk.getTruong() != null && !tk.getTruong().isEmpty()) chuyenNganh = tk.getTruong();
+            if (tk.getAnhDaiDien() != null) anhDaiDien = tk.getAnhDaiDien();
         }
 
         String avatarChar = !hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : "M";
         tvAvatarChuCai.setText(avatarChar);
+        XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDien);
         tvHoTenCaNhan.setText(hoTen);
         tvEmailCaNhan.setText(email);
 

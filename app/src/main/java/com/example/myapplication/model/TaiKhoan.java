@@ -12,6 +12,7 @@ public class TaiKhoan implements Serializable {
     private String vaiTro;
     private String lop;
     private String truong;
+    private String anhDaiDien;
     private long capNhatLuc;
     private int daDongBo;
     private int daXoa;
@@ -27,6 +28,7 @@ public class TaiKhoan implements Serializable {
         this.vaiTro = vaiTro;
         this.lop = lop;
         this.truong = truong;
+        this.anhDaiDien = "";
         this.capNhatLuc = System.currentTimeMillis();
         this.daDongBo = 0;
         this.daXoa = 0;
@@ -86,6 +88,14 @@ public class TaiKhoan implements Serializable {
 
     public void setTruong(String truong) {
         this.truong = truong;
+    }
+
+    public String getAnhDaiDien() {
+        return anhDaiDien;
+    }
+
+    public void setAnhDaiDien(String anhDaiDien) {
+        this.anhDaiDien = anhDaiDien;
     }
 
     public long getCapNhatLuc() {

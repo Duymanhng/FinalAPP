@@ -3,17 +3,22 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.util.XuLyAnhDaiDien;
 
 import java.util.Locale;
 
@@ -27,8 +32,22 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     private EditText edtMatKhauMoi;
     private EditText edtXacNhanMatKhau;
     private TextView tvAvatarChuCai;
+    private ImageView imgAvatarCaNhan;
     private TextView tvChuyenNganhChon;
     private TextView[] chipMucTieus;
+    private String anhDaiDienBase64 = "";
+
+    private final ActivityResultLauncher<String> chonAnhLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null) return;
+                String base64 = XuLyAnhDaiDien.chuyenUriSangBase64(this, uri);
+                if (!base64.isEmpty()) {
+                    anhDaiDienBase64 = base64;
+                    XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDienBase64);
+                } else {
+                    Toast.makeText(this, "Không thể đọc ảnh đã chọn", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +62,7 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         edtMatKhauMoi = findViewById(R.id.edtMatKhauMoi);
         edtXacNhanMatKhau = findViewById(R.id.edtXacNhanMatKhau);
         tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
+        imgAvatarCaNhan = findViewById(R.id.imgAvatarCaNhan);
         tvChuyenNganhChon = findViewById(R.id.tvChuyenNganhChon);
 
         chipMucTieus = new TextView[]{
@@ -68,12 +88,21 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         tvChuyenNganhChon.setText(chuyenNganh);
         tvAvatarChuCai.setText(!hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : "M");
 
+        TaiKhoan tkHienTai = DatabaseHelper.getInstance(this).layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
+        if (tkHienTai != null && tkHienTai.getAnhDaiDien() != null && !tkHienTai.getAnhDaiDien().isEmpty()) {
+            anhDaiDienBase64 = tkHienTai.getAnhDaiDien();
+        }
+        XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDienBase64);
+
         findViewById(R.id.btnQuayLai).setOnClickListener(v -> finish());
         findViewById(R.id.btnHuy).setOnClickListener(v -> finish());
 
-        findViewById(R.id.btnDoiAnhDaiDien).setOnClickListener(v ->
-                Toast.makeText(this, "Đã chọn ảnh đại diện mặc định", Toast.LENGTH_SHORT).show()
-        );
+        View.OnClickListener moBoChonAnh = v -> chonAnhLauncher.launch("image/*");
+        findViewById(R.id.btnDoiAnhDaiDien).setOnClickListener(moBoChonAnh);
+        View khungDoiAvatar = findViewById(R.id.khungDoiAvatar);
+        if (khungDoiAvatar != null) {
+            khungDoiAvatar.setOnClickListener(moBoChonAnh);
+        }
 
         findViewById(R.id.btnChonChuyenNganh).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
@@ -140,6 +169,9 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 if (!matKhauMoi.isEmpty()) {
                     tk.setMatKhau(matKhauMoi);
                 }
+            }
+            if (!anhDaiDienBase64.isEmpty()) {
+                tk.setAnhDaiDien(anhDaiDienBase64);
             }
             db.luuTaiKhoan(tk);
             DongBoFirebase.dayTaiKhoanLenMay(this, tk);

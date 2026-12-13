@@ -31,9 +31,11 @@ import androidx.core.widget.ImageViewCompat;
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.ThongBao;
 import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.XuLyAnhDaiDien;
 
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +60,8 @@ public class MainActivity extends AppCompatActivity {
     private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
     private TextView tvTiepTucHoc, tvTongHlCntt, tvCountMath, tvTongHlNgoaiNgu, tvTongHlKinhTe;
+    private TextView tvBadgeThongBao;
+    private ImageView imgAvatar;
     private DatabaseHelper db;
     private String maHocLieuTiepTuc = "HL01";
 
@@ -192,6 +196,8 @@ public class MainActivity extends AppCompatActivity {
         tvCountMath = findViewById(R.id.tvCountMath);
         tvTongHlNgoaiNgu = findViewById(R.id.tvtonghlngoaingu);
         tvTongHlKinhTe = findViewById(R.id.tvtonghlkinhte);
+        tvBadgeThongBao = findViewById(R.id.tvBadgeThongBao);
+        imgAvatar = findViewById(R.id.imgAvatar);
     }
 
     private void capNhatDuLieuTrangChu() {
@@ -245,6 +251,19 @@ public class MainActivity extends AppCompatActivity {
         if (tvTiepTucHoc != null && tiepTuc.getTieuDe() != null) {
             tvTiepTucHoc.setText(tiepTuc.getTieuDe());
         }
+
+        capNhatBadgeThongBao();
+    }
+
+    private void capNhatBadgeThongBao() {
+        if (tvBadgeThongBao == null || db == null) return;
+        int soThongBao = db.layTatCaThongBao().size();
+        if (soThongBao > 0) {
+            tvBadgeThongBao.setText(soThongBao > 9 ? "9+" : String.valueOf(soThongBao));
+            tvBadgeThongBao.setVisibility(View.VISIBLE);
+        } else {
+            tvBadgeThongBao.setVisibility(View.GONE);
+        }
     }
 
     private void hienThiThongTinNguoiDung() {
@@ -258,6 +277,14 @@ public class MainActivity extends AppCompatActivity {
         if (tvAvatarChuCai != null && !tenHienThi.isEmpty()) {
             tvAvatarChuCai.setText(tenHienThi.substring(0, 1).toUpperCase(Locale.ROOT));
         }
+        String anhDaiDien = "";
+        if (db != null) {
+            TaiKhoan tk = db.layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
+            if (tk != null && tk.getAnhDaiDien() != null) {
+                anhDaiDien = tk.getAnhDaiDien();
+            }
+        }
+        XuLyAnhDaiDien.hienThiAvatar(imgAvatar, tvAvatarChuCai, anhDaiDien);
     }
 
     private void thietLapSuKienTrangChu() {
@@ -278,15 +305,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnThongBao != null) {
-            btnThongBao.setOnClickListener(v -> {
-                List<ThongBao> dsTb = db != null ? db.layTatCaThongBao() : null;
-                if (dsTb != null && !dsTb.isEmpty()) {
-                    ThongBao moiNhat = dsTb.get(0);
-                    Toast.makeText(MainActivity.this, moiNhat.getTieuDe() + ": " + moiNhat.getNoiDung(), Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show();
-                }
-            });
+            btnThongBao.setOnClickListener(v ->
+                    startActivity(new Intent(MainActivity.this, ThongBaoActivity.class))
+            );
         }
 
         if (edtTimKiem != null) {
