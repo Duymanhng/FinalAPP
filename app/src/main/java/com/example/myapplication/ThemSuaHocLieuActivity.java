@@ -195,7 +195,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
             );
             db.themHocLieu(ketQua);
         }
-        DongBoFirebase.dayHocLieuLenMay(ketQua);
+        DongBoFirebase.dayHocLieuLenMay(this, ketQua);
 
         Intent data = new Intent();
         data.putExtra("HOC_LIEU", ketQua);
@@ -212,7 +212,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
     public void xoaHocLieuHienTai() {
         if (hocLieuHienTai == null || hocLieuHienTai.getId() == null) return;
         db.xoaHocLieu(hocLieuHienTai.getId());
-        DongBoFirebase.xoaHocLieuTrenMay(hocLieuHienTai.getId());
+        DongBoFirebase.xoaHocLieuTrenMay(this, hocLieuHienTai.getId());
         Toast.makeText(this, "Đã xóa học liệu", Toast.LENGTH_SHORT).show();
         finish();
     }

@@ -31,6 +31,8 @@ import androidx.core.widget.ImageViewCompat;
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.ThongBao;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
 
 import java.util.List;
@@ -196,6 +198,15 @@ public class MainActivity extends AppCompatActivity {
         if (db == null) return;
         List<HocLieu> ds = db.layTatCaHocLieu();
 
+        if (ds.isEmpty()) {
+            if (tvTiepTucHoc != null) tvTiepTucHoc.setText("Đang tải dữ liệu từ máy chủ...");
+            if (tvTongHlCntt != null) tvTongHlCntt.setText("Đang tải...");
+            if (tvCountMath != null) tvCountMath.setText("Đang tải...");
+            if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText("Đang tải...");
+            if (tvTongHlKinhTe != null) tvTongHlKinhTe.setText("Đang tải...");
+            return;
+        }
+
         int soCntt = 0;
         int soToan = 0;
         int soNgoaiNgu = 0;
@@ -219,14 +230,20 @@ public class MainActivity extends AppCompatActivity {
         if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText(soNgoaiNgu + " học liệu");
         if (tvTongHlKinhTe != null) tvTongHlKinhTe.setText(soKinhTe + " học liệu");
 
-        if (!ds.isEmpty()) {
-            HocLieu dauTien = ds.get(0);
-            if (dauTien.getId() != null && !dauTien.getId().trim().isEmpty()) {
-                maHocLieuTiepTuc = dauTien.getId().trim();
+        HocLieu tiepTuc = ds.get(0);
+        String userId = DongBoFirebase.layUserIdHienTai(this);
+        List<TienDoCaNhan> dsTienDo = db.layTienDoTheoUser(userId);
+        if (!dsTienDo.isEmpty()) {
+            HocLieu tuTienDo = db.layHocLieuTheoId(dsTienDo.get(0).getHocLieuId());
+            if (tuTienDo != null) {
+                tiepTuc = tuTienDo;
             }
-            if (tvTiepTucHoc != null && dauTien.getTieuDe() != null) {
-                tvTiepTucHoc.setText(dauTien.getTieuDe());
-            }
+        }
+        if (tiepTuc.getId() != null && !tiepTuc.getId().trim().isEmpty()) {
+            maHocLieuTiepTuc = tiepTuc.getId().trim();
+        }
+        if (tvTiepTucHoc != null && tiepTuc.getTieuDe() != null) {
+            tvTiepTucHoc.setText(tiepTuc.getTieuDe());
         }
     }
 
@@ -261,9 +278,15 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnThongBao != null) {
-            btnThongBao.setOnClickListener(v ->
-                    Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show()
-            );
+            btnThongBao.setOnClickListener(v -> {
+                List<ThongBao> dsTb = db != null ? db.layTatCaThongBao() : null;
+                if (dsTb != null && !dsTb.isEmpty()) {
+                    ThongBao moiNhat = dsTb.get(0);
+                    Toast.makeText(MainActivity.this, moiNhat.getTieuDe() + ": " + moiNhat.getNoiDung(), Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this, "Chưa có thông báo mới", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
 
         if (edtTimKiem != null) {

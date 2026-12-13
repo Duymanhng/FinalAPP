@@ -40,6 +40,7 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
         btnDangXuat.setOnClickListener(v -> {
+            getSharedPreferences("USER_PREFS", MODE_PRIVATE).edit().clear().apply();
             Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);

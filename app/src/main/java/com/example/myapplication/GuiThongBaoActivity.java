@@ -17,30 +17,20 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.ThongBao;
+
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class GuiThongBaoActivity extends AppCompatActivity {
 
-    private static class ThongBaoItem {
-        final String loai;
-        final String thoiGian;
-        final String tieuDe;
-        final String noiDung;
-        final String hocLieuKem;
-        final String doiTuong;
-
-        ThongBaoItem(String loai, String thoiGian, String tieuDe, String noiDung, String hocLieuKem, String doiTuong) {
-            this.loai = loai;
-            this.thoiGian = thoiGian;
-            this.tieuDe = tieuDe;
-            this.noiDung = noiDung;
-            this.hocLieuKem = hocLieuKem;
-            this.doiTuong = doiTuong;
-        }
-    }
-
-    private final List<ThongBaoItem> danhSachDaGui = new ArrayList<>();
+    private DatabaseHelper db;
+    private final List<ThongBao> danhSachDaGui = new ArrayList<>();
     private ThongBaoAdapter adapter;
 
     private TextView tabSoan;
@@ -82,9 +72,16 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         tvHocLieuDinhKem = findViewById(R.id.tvHocLieuDinhKem);
         tvDoiTuongChiTiet = findViewById(R.id.tvDoiTuongChiTiet);
 
-        khoiTaoDuLieuMau();
+        db = DatabaseHelper.getInstance(this);
+        taiThongBaoTuSql();
         adapter = new ThongBaoAdapter();
         rvDaGui.setAdapter(adapter);
+        DongBoFirebase.dongBoThongBaoVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                taiThongBaoTuSql();
+                adapter.notifyDataSetChanged();
+            }
+        }));
 
         tabSoan.setOnClickListener(v -> chuyenTab(true));
         tabDaGui.setOnClickListener(v -> chuyenTab(false));
@@ -156,14 +153,12 @@ public class GuiThongBaoActivity extends AppCompatActivity {
                 edtNoiDung.requestFocus();
                 return;
             }
-            danhSachDaGui.add(0, new ThongBaoItem(
-                    loaiDangChon,
-                    "Vừa xong",
-                    tieuDe,
-                    noiDung,
-                    tvHocLieuDinhKem.getText().toString(),
-                    doiTuongDangChon
-            ));
+            String thoiGian = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
+            String nguoiGui = getSharedPreferences("USER_PREFS", MODE_PRIVATE).getString("HO_TEN", "Quản trị viên");
+            ThongBao tb = new ThongBao("TB" + System.currentTimeMillis(), tieuDe, noiDung, nguoiGui, thoiGian);
+            db.luuThongBao(tb);
+            DongBoFirebase.dayThongBaoLenMay(this, tb);
+            taiThongBaoTuSql();
             adapter.notifyDataSetChanged();
             Toast.makeText(this, "Đã gửi thông báo thành công", Toast.LENGTH_SHORT).show();
             chuyenTab(false);
@@ -187,24 +182,9 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         tabDaGui.setTextColor(ContextCompat.getColor(this, !soanThongBao ? R.color.primary : R.color.text_secondary));
     }
 
-    private void khoiTaoDuLieuMau() {
+    private void taiThongBaoTuSql() {
         danhSachDaGui.clear();
-        danhSachDaGui.add(new ThongBaoItem(
-                "Học liệu mới",
-                "Hôm nay · 09:30",
-                "Cập nhật bộ đề ôn tập Cấu trúc dữ liệu",
-                "Đã bổ sung 40 câu trắc nghiệm kèm đáp án chi tiết cho sinh viên CNTT.",
-                "Đề thi giữa kỳ CTDL",
-                "Ngành CNTT"
-        ));
-        danhSachDaGui.add(new ThongBaoItem(
-                "Nhắc lịch học",
-                "Hôm qua · 18:00",
-                "Nhắc nhở mục tiêu đọc 5 giờ/tuần",
-                "Hãy duy trì lịch đọc mỗi ngày để hoàn thành lộ trình đúng tiến độ.",
-                "Không đính kèm",
-                "Tất cả sinh viên"
-        ));
+        danhSachDaGui.addAll(db.layTatCaThongBao());
     }
 
     private class ThongBaoAdapter extends RecyclerView.Adapter<ThongBaoAdapter.ThongBaoViewHolder> {
@@ -238,13 +218,13 @@ public class GuiThongBaoActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull ThongBaoViewHolder holder, int position) {
-            ThongBaoItem item = danhSachDaGui.get(position);
-            holder.tvLoai.setText(item.loai);
-            holder.tvThoiGian.setText(item.thoiGian);
-            holder.tvTieuDe.setText(item.tieuDe);
-            holder.tvNoiDung.setText(item.noiDung);
-            holder.tvHocLieuKem.setText(item.hocLieuKem);
-            holder.tvDoiTuongNhan.setText("Gửi đến: " + item.doiTuong);
+            ThongBao item = danhSachDaGui.get(position);
+            holder.tvLoai.setText(loaiDangChon);
+            holder.tvThoiGian.setText(item.getThoiGian() != null ? item.getThoiGian() : "");
+            holder.tvTieuDe.setText(item.getTieuDe() != null ? item.getTieuDe() : "");
+            holder.tvNoiDung.setText(item.getNoiDung() != null ? item.getNoiDung() : "");
+            holder.tvHocLieuKem.setText("Người gửi: " + (item.getNguoiGui() != null ? item.getNguoiGui() : "Quản trị viên"));
+            holder.tvDoiTuongNhan.setText("Gửi đến: " + doiTuongDangChon);
         }
 
         @Override

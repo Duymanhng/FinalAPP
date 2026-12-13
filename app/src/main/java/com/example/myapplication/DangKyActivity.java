@@ -9,7 +9,12 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.core.content.ContextCompat;
+
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.TaiKhoan;
 import com.google.android.material.button.MaterialButton;
 
 public class DangKyActivity extends Activity {
@@ -36,17 +41,13 @@ public class DangKyActivity extends Activity {
         nutdangky = findViewById(R.id.nutdangky);
         nutdangnhap = findViewById(R.id.nutdangnhap);
 
-        // Đồng bộ vai trò đã chọn từ DangNhapActivity
         String vaitrochuyensang = getIntent().getStringExtra("VAI_TRO");
         capnhattab(!"QUAN_TRI".equals(vaitrochuyensang));
 
         tabsinhvien.setOnClickListener(v -> capnhattab(true));
         tabquantri.setOnClickListener(v -> capnhattab(false));
-
-        // Quay lại DangNhapActivity bằng nút mũi tên
         nutquaylai.setOnClickListener(v -> finish());
 
-        // DangKyActivity -> DangNhapActivity
         nutdangnhap.setOnClickListener(v -> {
             Intent intent = new Intent(DangKyActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -54,7 +55,6 @@ public class DangKyActivity extends Activity {
             finish();
         });
 
-        // DangKyActivity -> MainActivity
         nutdangky.setOnClickListener(v -> {
             String hoTen = onhaphovaten.getText().toString().trim();
             String email = onhapemail.getText().toString().trim();
@@ -86,11 +86,19 @@ public class DangKyActivity extends Activity {
                 return;
             }
 
+            String userId = DongBoFirebase.chuanHoaUserId(email);
+            TaiKhoan tk = new TaiKhoan(userId, hoTen, email, matKhau, vaitro, "K74 - Chính quy", "Công nghệ thông tin");
+            DatabaseHelper.getInstance(this).luuTaiKhoan(tk);
+            DongBoFirebase.dayTaiKhoanLenMay(this, tk);
+
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit()
+                    .putString("USER_ID", userId)
                     .putString("VAI_TRO", vaitro)
                     .putString("HO_TEN", hoTen)
                     .putString("EMAIL", email)
+                    .putString("KHOA_HOC", tk.getLop())
+                    .putString("CHUYEN_NGANH", tk.getTruong())
                     .apply();
 
             Intent intent = new Intent(DangKyActivity.this, MainActivity.class);
@@ -101,10 +109,11 @@ public class DangKyActivity extends Activity {
             startActivity(intent);
         });
     }
+
     private void capnhattab(boolean chonSinhVien) {
         vaitro = chonSinhVien ? "SINH_VIEN" : "QUAN_TRI";
         TextView selected = chonSinhVien ? tabsinhvien : tabquantri;
-        TextView unselected = chonSinhVien ? tabquantri: tabsinhvien;
+        TextView unselected = chonSinhVien ? tabquantri : tabsinhvien;
 
         selected.setBackgroundResource(R.drawable.bg_rounded_12);
         selected.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.bg_card));

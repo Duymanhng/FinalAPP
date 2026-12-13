@@ -21,7 +21,11 @@ import com.example.myapplication.adapter.HocLieuAdapter;
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
+
+import java.util.HashMap;
+import java.util.Map;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
@@ -39,6 +43,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private ListView lvHocLieu;
     private HocLieuAdapter adapter;
     private DatabaseHelper db;
+    private String userId = "khach";
     private final List<HocLieu> danhSachGoc = new ArrayList<>();
     private final List<HocLieu> danhSachHienThi = new ArrayList<>();
 
@@ -113,6 +118,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         }
 
         db = DatabaseHelper.getInstance(this);
+        userId = DongBoFirebase.layUserIdHienTai(this);
         anhXaView();
         taiDuLieuTuSql();
         thietLapDanhSach();
@@ -233,8 +239,14 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             @Override
             public void onToggleYeuThich(HocLieu hocLieu, int position) {
                 hocLieu.setYeuThich(!hocLieu.isYeuThich());
-                db.capNhatYeuThich(hocLieu.getId(), hocLieu.isYeuThich());
-                DongBoFirebase.dayHocLieuLenMay(hocLieu);
+                TienDoCaNhan td = db.layTienDo(userId, hocLieu.getId());
+                if (td == null) {
+                    td = new TienDoCaNhan(userId, hocLieu.getId(), hocLieu.isYeuThich(), 0, "");
+                } else {
+                    td.setYeuThich(hocLieu.isYeuThich());
+                }
+                db.luuTienDo(td);
+                DongBoFirebase.dayTienDoLenMay(DanhSachHocLieuActivity.this, td);
                 if (DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)) {
                     apDungBoLoc();
                 } else {
@@ -254,7 +266,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                         .setMessage("Bạn có chắc muốn xóa \"" + hocLieu.getTieuDe() + "\"?")
                         .setPositiveButton("Xóa", (d, w) -> {
                             db.xoaHocLieu(hocLieu.getId());
-                            DongBoFirebase.xoaHocLieuTrenMay(hocLieu.getId());
+                            DongBoFirebase.xoaHocLieuTrenMay(DanhSachHocLieuActivity.this, hocLieu.getId());
                             danhSachGoc.remove(hocLieu);
                             apDungBoLoc();
                             capNhatVaLuuTienDoTheoMucDo(hocLieu.getLinhVuc(), hocLieu.getMucDo());
@@ -397,6 +409,20 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             danhSachGoc.addAll(db.layDanhSachTheoLinhVucVaMucDo(linhVuc, mucDo));
         } else {
             danhSachGoc.addAll(db.layTatCaHocLieu());
+        }
+        Map<String, TienDoCaNhan> mapTienDo = new HashMap<>();
+        for (TienDoCaNhan td : db.layTienDoTheoUser(userId)) {
+            if (td.getHocLieuId() != null) {
+                mapTienDo.put(td.getHocLieuId(), td);
+            }
+        }
+        for (HocLieu hl : danhSachGoc) {
+            TienDoCaNhan td = mapTienDo.get(hl.getId());
+            if (td != null) {
+                hl.setYeuThich(td.isYeuThich());
+            } else {
+                hl.setYeuThich(false);
+            }
         }
     }
 

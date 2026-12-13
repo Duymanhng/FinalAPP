@@ -25,6 +25,7 @@ import androidx.core.widget.ImageViewCompat;
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.PomodoroDialog;
 import com.example.myapplication.util.TtsHelper;
@@ -45,6 +46,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private static final String PREFS_TIEN_DO_APP = "edutier_tien_do_hoc_lieu";
 
     private DatabaseHelper db;
+    private String userId = "khach";
     private HocLieu hocLieu;
     private ImageButton btnQuayLai;
     private ImageButton btnYeuThich;
@@ -85,6 +87,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         setContentView(R.layout.chi_tiet_hoc_lieu);
 
         db = DatabaseHelper.getInstance(this);
+        userId = DongBoFirebase.layUserIdHienTai(this);
         geminiHelper = new GeminiHelper();
 
         HocLieu extra = docHocLieuTuIntent();
@@ -237,6 +240,17 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         tvTieuDe.setText(tieuDe);
         tvNhanLoaiFile.setText(theLoai + " · WebView");
         tvNoiDungTomTatAi.setText(moTa);
+
+        TienDoCaNhan td = db.layTienDo(userId, hocLieu.getId());
+        if (td != null) {
+            hocLieu.setYeuThich(td.isYeuThich());
+            if (edtGhiChu != null && td.getGhiChu() != null && !td.getGhiChu().isEmpty()) {
+                edtGhiChu.setText(td.getGhiChu());
+            }
+        } else {
+            hocLieu.setYeuThich(false);
+        }
+
         capNhatTrangThaiYeuThich();
         capNhatNhanNutHoanThanh();
     }
@@ -296,8 +310,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         btnYeuThich.setOnClickListener(v -> {
             hocLieu.setYeuThich(!hocLieu.isYeuThich());
-            db.capNhatYeuThich(hocLieu.getId(), hocLieu.isYeuThich());
-            DongBoFirebase.dayHocLieuLenMay(hocLieu);
+            luuTienDoCaNhan(hocLieu.isYeuThich(), laHocLieuDaHoanThanh() ? 100 : 50);
             capNhatTrangThaiYeuThich();
             Toast.makeText(
                     this,
@@ -372,6 +385,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         );
 
         capNhatNhanNutHoanThanh();
+        luuTienDoCaNhan(hocLieu.isYeuThich(), laHocLieuDaHoanThanh() ? 100 : 50);
 
         if (!daHoanThanh && soBaiDaHoanThanh >= tongSoBai && tongSoBai > 0) {
             Toast.makeText(this, "Mức độ này đã hoàn thành tối đa (" + tongSoBai + "/" + tongSoBai + ")", Toast.LENGTH_SHORT).show();
@@ -499,11 +513,28 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         }
     }
 
+    private void luuTienDoCaNhan(boolean yeuThich, int phanTram) {
+        if (hocLieu == null || hocLieu.getId() == null) return;
+        String ghiChu = (edtGhiChu != null && edtGhiChu.getText() != null)
+                ? edtGhiChu.getText().toString().trim()
+                : "";
+        TienDoCaNhan td = db.layTienDo(userId, hocLieu.getId());
+        if (td == null) {
+            td = new TienDoCaNhan(userId, hocLieu.getId(), yeuThich, phanTram, ghiChu);
+        } else {
+            td.setYeuThich(yeuThich);
+            td.setPhanTramDoc(phanTram);
+            td.setGhiChu(ghiChu);
+        }
+        db.luuTienDo(td);
+        DongBoFirebase.dayTienDoLenMay(this, td);
+    }
+
     public void capNhatDanhGia(double diemMoi) {
         if (hocLieu == null || hocLieu.getId() == null) return;
         hocLieu.setDiemDanhGia(diemMoi);
         db.capNhatDiemDanhGia(hocLieu.getId(), diemMoi);
-        DongBoFirebase.dayHocLieuLenMay(hocLieu);
+        DongBoFirebase.dayHocLieuLenMay(this, hocLieu);
     }
 
     private void capNhatTrangThaiYeuThich() {
@@ -617,6 +648,13 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        if (hocLieu != null && hocLieu.getId() != null && edtGhiChu != null) {
+            String ghiChu = edtGhiChu.getText() != null ? edtGhiChu.getText().toString().trim() : "";
+            TienDoCaNhan cu = db.layTienDo(userId, hocLieu.getId());
+            if (cu != null && !ghiChu.equals(cu.getGhiChu())) {
+                luuTienDoCaNhan(cu.isYeuThich(), cu.getPhanTramDoc());
+            }
+        }
         if (pomodoroDialog != null) {
             pomodoroDialog.luuTrangThai();
         }
