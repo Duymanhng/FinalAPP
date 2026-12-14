@@ -30,9 +30,14 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/pdf" />
+        </intent>
     </queries>
 
     <application
+        android:name=".EduTierApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -55,6 +60,9 @@
             android:exported="false" />
         <activity
             android:name=".DangKyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".QuenMatKhauActivity"
             android:exported="false" />
         <activity
             android:name=".MucDoActivity"
@@ -98,6 +106,15 @@
         <receiver
             android:name=".util.PomodoroReceiver"
             android:exported="false" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

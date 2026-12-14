@@ -73,12 +73,12 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         };
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", "Nguyễn Nhật Minh"));
-        String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", "minh.nguyen@edutier.edu.vn"));
-        String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", "0912 345 678"));
-        String maSinhVien = nonEmpty(getIntent().getStringExtra("MA_SINH_VIEN"), prefs.getString("MA_SINH_VIEN", "74110189"));
-        String khoaHoc = nonEmpty(getIntent().getStringExtra("KHOA_HOC"), prefs.getString("KHOA_HOC", "K74 - Chính quy"));
-        String chuyenNganh = nonEmpty(getIntent().getStringExtra("CHUYEN_NGANH"), prefs.getString("CHUYEN_NGANH", "Công nghệ thông tin"));
+        String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
+        String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
+        String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", ""));
+        String maSinhVien = nonEmpty(getIntent().getStringExtra("MA_SINH_VIEN"), prefs.getString("MA_SINH_VIEN", ""));
+        String khoaHoc = nonEmpty(getIntent().getStringExtra("KHOA_HOC"), prefs.getString("KHOA_HOC", ""));
+        String chuyenNganh = nonEmpty(getIntent().getStringExtra("CHUYEN_NGANH"), prefs.getString("CHUYEN_NGANH", ""));
 
         edtHoTen.setText(hoTen);
         edtEmail.setText(email);
@@ -125,6 +125,7 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             String tenMoi = edtHoTen.getText().toString().trim();
             String emailMoi = edtEmail.getText().toString().trim();
             String sdtMoi = edtSoDienThoai.getText().toString().trim();
+            String msvMoi = edtMaSinhVien.getText().toString().trim();
             String khoaHocMoi = edtKhoaHoc.getText().toString().trim();
             String chuyenNganhMoi = tvChuyenNganhChon.getText().toString().trim();
             String matKhauMoi = edtMatKhauMoi.getText().toString();
@@ -153,19 +154,17 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 }
             }
 
-            String khoaMoiChuan = khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi;
-            String nganhMoiChuan = chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi;
             String userId = DongBoFirebase.chuanHoaUserId(emailMoi);
 
             DatabaseHelper db = DatabaseHelper.getInstance(this);
             TaiKhoan tk = db.layTaiKhoanTheoId(userId);
             if (tk == null) {
-                tk = new TaiKhoan(userId, tenMoi, emailMoi, matKhauMoi, prefs.getString("VAI_TRO", "SINH_VIEN"), khoaMoiChuan, nganhMoiChuan);
+                tk = new TaiKhoan(userId, tenMoi, emailMoi, matKhauMoi, prefs.getString("VAI_TRO", "SINH_VIEN"), khoaHocMoi, chuyenNganhMoi);
             } else {
                 tk.setHoTen(tenMoi);
                 tk.setEmail(emailMoi);
-                tk.setLop(khoaMoiChuan);
-                tk.setTruong(nganhMoiChuan);
+                tk.setLop(khoaHocMoi);
+                tk.setTruong(chuyenNganhMoi);
                 if (!matKhauMoi.isEmpty()) {
                     tk.setMatKhau(matKhauMoi);
                 }
@@ -180,17 +179,19 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     .putString("USER_ID", userId)
                     .putString("HO_TEN", tenMoi)
                     .putString("EMAIL", emailMoi)
-                    .putString("SO_DIEN_THOAI", sdtMoi.isEmpty() ? "0912 345 678" : sdtMoi)
-                    .putString("KHOA_HOC", khoaMoiChuan)
-                    .putString("CHUYEN_NGANH", nganhMoiChuan)
+                    .putString("MA_SINH_VIEN", msvMoi)
+                    .putString("SO_DIEN_THOAI", sdtMoi)
+                    .putString("KHOA_HOC", khoaHocMoi)
+                    .putString("CHUYEN_NGANH", chuyenNganhMoi)
                     .apply();
 
             Intent resultIntent = new Intent();
             resultIntent.putExtra("HO_TEN", tenMoi);
             resultIntent.putExtra("EMAIL", emailMoi);
-            resultIntent.putExtra("SO_DIEN_THOAI", sdtMoi.isEmpty() ? "0912 345 678" : sdtMoi);
-            resultIntent.putExtra("KHOA_HOC", khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi);
-            resultIntent.putExtra("CHUYEN_NGANH", chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi);
+            resultIntent.putExtra("MA_SINH_VIEN", msvMoi);
+            resultIntent.putExtra("SO_DIEN_THOAI", sdtMoi);
+            resultIntent.putExtra("KHOA_HOC", khoaHocMoi);
+            resultIntent.putExtra("CHUYEN_NGANH", chuyenNganhMoi);
             setResult(RESULT_OK, resultIntent);
 
             Toast.makeText(this, "Đã lưu thay đổi hồ sơ", Toast.LENGTH_SHORT).show();

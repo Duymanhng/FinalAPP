@@ -232,10 +232,11 @@
                             android:id="@+id/tvChuoiHoc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0 ngày"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            tools:text="12 ngày" />
+                            tools:text="0 ngày" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -263,10 +264,11 @@
                             android:id="@+id/tvGioTuanNay"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0g 0p"
                             android:textColor="@color/primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            tools:text="5g 20p" />
+                            tools:text="0g 0p" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -294,10 +296,11 @@
                             android:id="@+id/tvTongHocLieuDaDoc"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="0"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            tools:text="128" />
+                            tools:text="0" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -674,6 +677,64 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/profile_schedule_subtitle"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="20sp"
+                        tools:ignore="HardcodedText" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/bg_screen" />
+
+                <LinearLayout
+                    android:id="@+id/rowDoiMatKhau"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_rounded_12"
+                        android:backgroundTint="@color/primary_soft"
+                        android:contentDescription="@null"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_lock"
+                        app:tint="@color/primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_change_password"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_change_password_subtitle"
                             android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>

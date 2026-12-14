@@ -10,7 +10,13 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.util.DieuHuongManHinh;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class MucDoActivity extends AppCompatActivity {
 
@@ -116,20 +122,50 @@ public class MucDoActivity extends AppCompatActivity {
     }
 
     private void hienThiTienDoTheoLinhVuc(String tenLinhVuc) {
-        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        SharedPreferences prefsTienDo = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+        SharedPreferences prefsDanhSach = getSharedPreferences(DanhSachHocLieuActivity.PREFS_TIEN_DO, MODE_PRIVATE);
+        Set<String> dsHoanThanh = prefsDanhSach.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>());
 
-        int[] macDinhCoBan = layMacDinhMucDo(tenLinhVuc, "Cơ bản");
-        int[] macDinhTrungBinh = layMacDinhMucDo(tenLinhVuc, "Trung bình");
-        int[] macDinhNangCao = layMacDinhMucDo(tenLinhVuc, "Nâng cao");
+        List<HocLieu> dsCoBan = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Cơ bản");
+        List<HocLieu> dsTrungBinh = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Trung bình");
+        List<HocLieu> dsNangCao = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Nâng cao");
 
-        int tongCoBan = prefs.getInt(taoKey(tenLinhVuc, "Cơ bản", "tong"), macDinhCoBan[1]);
-        int hoanThanhCoBan = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Cơ bản", "hoan_thanh"), macDinhCoBan[0]), tongCoBan);
+        int tongCoBan = dsCoBan.size();
+        int hoanThanhCoBan = 0;
+        for (HocLieu hl : dsCoBan) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhCoBan++;
+            }
+        }
+        int savedCoBan = prefsTienDo.getInt(taoKey(tenLinhVuc, "Cơ bản", "hoan_thanh"), -1);
+        if (savedCoBan >= 0) {
+            hoanThanhCoBan = Math.max(hoanThanhCoBan, Math.min(savedCoBan, tongCoBan));
+        }
 
-        int tongTrungBinh = prefs.getInt(taoKey(tenLinhVuc, "Trung bình", "tong"), macDinhTrungBinh[1]);
-        int hoanThanhTrungBinh = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Trung bình", "hoan_thanh"), macDinhTrungBinh[0]), tongTrungBinh);
+        int tongTrungBinh = dsTrungBinh.size();
+        int hoanThanhTrungBinh = 0;
+        for (HocLieu hl : dsTrungBinh) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhTrungBinh++;
+            }
+        }
+        int savedTrungBinh = prefsTienDo.getInt(taoKey(tenLinhVuc, "Trung bình", "hoan_thanh"), -1);
+        if (savedTrungBinh >= 0) {
+            hoanThanhTrungBinh = Math.max(hoanThanhTrungBinh, Math.min(savedTrungBinh, tongTrungBinh));
+        }
 
-        int tongNangCao = prefs.getInt(taoKey(tenLinhVuc, "Nâng cao", "tong"), macDinhNangCao[1]);
-        int hoanThanhNangCao = Math.min(prefs.getInt(taoKey(tenLinhVuc, "Nâng cao", "hoan_thanh"), macDinhNangCao[0]), tongNangCao);
+        int tongNangCao = dsNangCao.size();
+        int hoanThanhNangCao = 0;
+        for (HocLieu hl : dsNangCao) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhNangCao++;
+            }
+        }
+        int savedNangCao = prefsTienDo.getInt(taoKey(tenLinhVuc, "Nâng cao", "hoan_thanh"), -1);
+        if (savedNangCao >= 0) {
+            hoanThanhNangCao = Math.max(hoanThanhNangCao, Math.min(savedNangCao, tongNangCao));
+        }
 
         int ptCoBan = tinhPhanTram(hoanThanhCoBan, tongCoBan);
         int ptTrungBinh = tinhPhanTram(hoanThanhTrungBinh, tongTrungBinh);
