@@ -241,7 +241,7 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <Spinner
-                android:id="@+id/spnBoLoc"
+                android:id="@+id/spnDinhDang"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_marginTop="12dp"
@@ -251,17 +251,6 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/layoutSearch" />
-            <Spinner
-                android:id="@+id/spnDinhDang"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_input_field"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/spnBoLoc" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/thanhtiendo"
@@ -421,7 +410,7 @@
                     android:layout_height="6dp"
                     android:layout_marginTop="14dp"
                     android:max="100"
-                    android:progress="62"
+                    android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
                     android:progressTint="@color/primary"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -494,7 +483,7 @@
                     android:layout_height="6dp"
                     android:layout_marginTop="14dp"
                     android:max="100"
-                    android:progress="35"
+                    android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
                     android:progressTint="@color/amber"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -568,7 +557,7 @@
                     android:layout_height="6dp"
                     android:layout_marginTop="14dp"
                     android:max="100"
-                    android:progress="80"
+                    android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
                     android:progressTint="@color/teal"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -641,7 +630,7 @@
                     android:layout_height="6dp"
                     android:layout_marginTop="14dp"
                     android:max="100"
-                    android:progress="25"
+                    android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
                     android:progressTint="@color/rose"
                     app:layout_constraintBottom_toBottomOf="parent"

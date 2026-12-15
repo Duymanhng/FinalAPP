@@ -16,14 +16,19 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.ChuoiHocHelper;
 import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.HocLieuGanNhatHelper;
 import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class TrangCaNhanActivity extends AppCompatActivity {
 
@@ -34,6 +39,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
     private TextView tvChuoiHoc;
     private TextView tvGioTuanNay;
     private TextView tvTongHocLieuDaDoc;
+    private TextView tvSoTaiLieuDaLuu;
     private TextView tvPhanTramMucTieu;
     private TextView tvChiTietMucTieu;
     private ProgressBar progressMucTieu;
@@ -102,6 +108,21 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         if (khungAvatar != null) {
             khungAvatar.setOnClickListener(listenerMoChinhSua);
         }
+        View cardMucTieuTuan = findViewById(R.id.cardMucTieuTuan);
+        if (cardMucTieuTuan != null) {
+            cardMucTieuTuan.setOnClickListener(v -> {
+                Intent intent = new Intent(TrangCaNhanActivity.this, ChinhSuaTrangCaNhanActivity.class);
+                intent.putExtra("VAI_TRO", vaiTro);
+                intent.putExtra("HO_TEN", hoTen);
+                intent.putExtra("EMAIL", email);
+                intent.putExtra("MA_SINH_VIEN", maSinhVien);
+                intent.putExtra("CHUYEN_NGANH", chuyenNganh);
+                intent.putExtra("KHOA_HOC", khoaHoc);
+                intent.putExtra("SO_DIEN_THOAI", soDienThoai);
+                intent.putExtra("SCROLL_TO_MUC_TIEU", true);
+                chinhSuaLauncher.launch(intent);
+            });
+        }
 
         findViewById(R.id.rowThongBaoCaNhan).setOnClickListener(v ->
                 Toast.makeText(this, "Đã bật nhắc học lúc 20:00 mỗi tối", Toast.LENGTH_SHORT).show()
@@ -149,6 +170,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         tvChuoiHoc = findViewById(R.id.tvChuoiHoc);
         tvGioTuanNay = findViewById(R.id.tvGioTuanNay);
         tvTongHocLieuDaDoc = findViewById(R.id.tvTongHocLieuDaDoc);
+        tvSoTaiLieuDaLuu = findViewById(R.id.tvSoTaiLieuDaLuu);
 
         tvPhanTramMucTieu = findViewById(R.id.tvPhanTramMucTieu);
         tvChiTietMucTieu = findViewById(R.id.tvChiTietMucTieu);
@@ -208,12 +230,32 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         long tongGiayTuan = ThongKeThoiGianHelper.layTongThoiGianTuanNayGiay(this);
         int tongHocLieuDaHoc = HocLieuGanNhatHelper.layTongHocLieuDaHoc(this);
 
+        List<HocLieu> dsHocLieu = db.layTatCaHocLieu();
+        List<TienDoCaNhan> dsTienDo = db.layTienDoTheoUser(userId);
+        Map<String, TienDoCaNhan> mapTienDo = new HashMap<>();
+        for (TienDoCaNhan td : dsTienDo) {
+            if (td.getHocLieuId() != null) {
+                mapTienDo.put(td.getHocLieuId(), td);
+            }
+        }
+        int soLuongDaLuu = 0;
+        for (HocLieu hl : dsHocLieu) {
+            TienDoCaNhan td = mapTienDo.get(hl.getId());
+            boolean daLuu = td != null && td.isYeuThich();
+            if (daLuu) {
+                soLuongDaLuu++;
+            }
+        }
+
         tvChuoiHoc.setText(chuoiHoc + " ngày");
         tvGioTuanNay.setText(ThongKeThoiGianHelper.dinhDangGioTuanNgan(tongGiayTuan));
         tvTongHocLieuDaDoc.setText(String.valueOf(tongHocLieuDaHoc));
+        if (tvSoTaiLieuDaLuu != null) {
+            tvSoTaiLieuDaLuu.setText(soLuongDaLuu + " tài liệu đã đánh dấu");
+        }
 
-        tongGiayTuan = ThongKeThoiGianHelper.layTongThoiGianTuanNayGiay(this);
-        long mucTieuTuanGiay = 24000L; // 6 giờ 40 phút = 400 phút = 24000 giây
+        int mucTieuGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        long mucTieuTuanGiay = mucTieuGio * 3600L;
         int phanTramMucTieu = (int) Math.min(100, Math.max(0, Math.round((tongGiayTuan * 100f) / mucTieuTuanGiay)));
         String daHocStr = ThongKeThoiGianHelper.dinhDangTongThoiGian(tongGiayTuan);
         if (tongGiayTuan <= 0) {
@@ -221,7 +263,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         }
 
         tvPhanTramMucTieu.setText(phanTramMucTieu + "%");
-        tvChiTietMucTieu.setText("Đã học " + daHocStr + " / 6 giờ 40 phút");
+        tvChiTietMucTieu.setText("Đã học " + daHocStr + " / " + mucTieuGio + " giờ");
         if (progressMucTieu != null) {
             progressMucTieu.setProgress(phanTramMucTieu);
         }

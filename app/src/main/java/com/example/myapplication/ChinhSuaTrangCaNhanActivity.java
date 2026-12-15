@@ -29,13 +29,12 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     private EditText edtSoDienThoai;
     private EditText edtMaSinhVien;
     private EditText edtKhoaHoc;
-    private EditText edtMatKhauMoi;
-    private EditText edtXacNhanMatKhau;
     private TextView tvAvatarChuCai;
     private ImageView imgAvatarCaNhan;
     private TextView tvChuyenNganhChon;
     private TextView[] chipMucTieus;
     private String anhDaiDienBase64 = "";
+    private int mucTieuTuanGio = 7;
 
     private final ActivityResultLauncher<String> chonAnhLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -59,8 +58,6 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         edtSoDienThoai = findViewById(R.id.edtSoDienThoai);
         edtMaSinhVien = findViewById(R.id.edtMaSinhVien);
         edtKhoaHoc = findViewById(R.id.edtKhoaHoc);
-        edtMatKhauMoi = findViewById(R.id.edtMatKhauMoi);
-        edtXacNhanMatKhau = findViewById(R.id.edtXacNhanMatKhau);
         tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
         imgAvatarCaNhan = findViewById(R.id.imgAvatarCaNhan);
         tvChuyenNganhChon = findViewById(R.id.tvChuyenNganhChon);
@@ -121,6 +118,17 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             chip.setOnClickListener(v -> chonMucTieu(chip));
         }
 
+        mucTieuTuanGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        hienThiMucTieuChon(mucTieuTuanGio);
+
+        if (getIntent().getBooleanExtra("SCROLL_TO_MUC_TIEU", false)) {
+            android.widget.ScrollView scrollView = findViewById(R.id.scrollChinhSua);
+            View targetView = findViewById(R.id.khungMucTieuHocTap);
+            if (scrollView != null && targetView != null) {
+                scrollView.post(() -> scrollView.smoothScrollTo(0, targetView.getTop()));
+            }
+        }
+
         findViewById(R.id.btnLuuThayDoi).setOnClickListener(v -> {
             String tenMoi = edtHoTen.getText().toString().trim();
             String emailMoi = edtEmail.getText().toString().trim();
@@ -128,8 +136,6 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             String msvMoi = edtMaSinhVien.getText().toString().trim();
             String khoaHocMoi = edtKhoaHoc.getText().toString().trim();
             String chuyenNganhMoi = tvChuyenNganhChon.getText().toString().trim();
-            String matKhauMoi = edtMatKhauMoi.getText().toString();
-            String xacNhanMk = edtXacNhanMatKhau.getText().toString();
 
             if (tenMoi.isEmpty()) {
                 edtHoTen.setError("Vui lòng nhập họ và tên");
@@ -141,33 +147,18 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 edtEmail.requestFocus();
                 return;
             }
-            if (!matKhauMoi.isEmpty()) {
-                if (matKhauMoi.length() < 6) {
-                    edtMatKhauMoi.setError("Mật khẩu tối thiểu 6 ký tự");
-                    edtMatKhauMoi.requestFocus();
-                    return;
-                }
-                if (!matKhauMoi.equals(xacNhanMk)) {
-                    edtXacNhanMatKhau.setError("Mật khẩu xác nhận không khớp");
-                    edtXacNhanMatKhau.requestFocus();
-                    return;
-                }
-            }
 
             String userId = DongBoFirebase.chuanHoaUserId(emailMoi);
 
             DatabaseHelper db = DatabaseHelper.getInstance(this);
             TaiKhoan tk = db.layTaiKhoanTheoId(userId);
             if (tk == null) {
-                tk = new TaiKhoan(userId, tenMoi, emailMoi, matKhauMoi, prefs.getString("VAI_TRO", "SINH_VIEN"), khoaHocMoi, chuyenNganhMoi);
+                tk = new TaiKhoan(userId, tenMoi, emailMoi, "", prefs.getString("VAI_TRO", "SINH_VIEN"), khoaHocMoi, chuyenNganhMoi);
             } else {
                 tk.setHoTen(tenMoi);
                 tk.setEmail(emailMoi);
                 tk.setLop(khoaHocMoi);
                 tk.setTruong(chuyenNganhMoi);
-                if (!matKhauMoi.isEmpty()) {
-                    tk.setMatKhau(matKhauMoi);
-                }
             }
             if (!anhDaiDienBase64.isEmpty()) {
                 tk.setAnhDaiDien(anhDaiDienBase64);
@@ -183,6 +174,7 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     .putString("SO_DIEN_THOAI", sdtMoi)
                     .putString("KHOA_HOC", khoaHocMoi)
                     .putString("CHUYEN_NGANH", chuyenNganhMoi)
+                    .putInt("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
                     .apply();
 
             Intent resultIntent = new Intent();
@@ -200,6 +192,11 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     }
 
     private void chonMucTieu(TextView chipDuocChon) {
+        if (chipDuocChon == findViewById(R.id.chipMucTieu3h)) mucTieuTuanGio = 3;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu5h)) mucTieuTuanGio = 5;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu7h)) mucTieuTuanGio = 7;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu10h)) mucTieuTuanGio = 10;
+
         for (TextView chip : chipMucTieus) {
             boolean dangChon = chip == chipDuocChon;
             chip.setBackgroundResource(dangChon ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
@@ -208,6 +205,15 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     dangChon ? R.color.primary : R.color.text_body
             ));
         }
+    }
+
+    private void hienThiMucTieuChon(int gio) {
+        TextView targetChip = findViewById(R.id.chipMucTieu7h);
+        if (gio == 3) targetChip = findViewById(R.id.chipMucTieu3h);
+        else if (gio == 5) targetChip = findViewById(R.id.chipMucTieu5h);
+        else if (gio == 7) targetChip = findViewById(R.id.chipMucTieu7h);
+        else if (gio == 10) targetChip = findViewById(R.id.chipMucTieu10h);
+        chonMucTieu(targetChip);
     }
 
     private static String nonEmpty(String value, String fallback) {
