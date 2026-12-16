@@ -39,7 +39,14 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.ContextCompat;
+
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.graphics.Typeface;
+import com.example.myapplication.util.LichOnTapManager;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 
 public class ChiTietHocLieuActivity extends AppCompatActivity {
 
@@ -80,6 +87,18 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                         }
                     }
             );
+    private final java.util.List<GeminiHelper.CauHoiTracNghiem> danhSachCauHoiHienTai = new java.util.ArrayList<>();
+    private final java.util.List<android.widget.RadioGroup> danhSachRadioGroupCauHoi = new java.util.ArrayList<>();
+    private final java.util.List<TextView> danhSachPhanHoiCauHoi = new java.util.ArrayList<>();
+    private android.widget.LinearLayout khungDanhSachCauHoiAi;
+    private android.widget.LinearLayout khungTracNghiemAi;
+    private MaterialButton btnChamDiemAi;
+    private TextView tvKetQuaChamDiemAi;
+    private boolean daChamDiemBaiLam = false;
+    private boolean dangXuLyAi = false;
+    private LichOnTapManager lichOnTapManager;
+    private long thoiGianLichChoXinQuyenMillis = -1L;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,6 +126,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         thietLapWebView();
         thietLapSuKien();
         khoiTaoTtsHelper();
+        lichOnTapManager = new LichOnTapManager(this);
     }
 
     @SuppressWarnings("deprecation")
@@ -153,6 +173,62 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         webViewNoiDung = findViewById(R.id.trinhduyetnoidung);
         khungCho = findViewById(R.id.khungcho);
         edtGhiChu = findViewById(R.id.onhapghichu);
+
+        int idKhungTracNghiem = getResources().getIdentifier("khungtracnghiemai", "id", getPackageName());
+        if (idKhungTracNghiem != 0) {
+            View v = findViewById(idKhungTracNghiem);
+            if (v instanceof android.widget.LinearLayout) {
+                khungTracNghiemAi = (android.widget.LinearLayout) v;
+            }
+        }
+        int idDanhSachCauHoi = getResources().getIdentifier("danhsachcautracnghiem", "id", getPackageName());
+        if (idDanhSachCauHoi != 0) {
+            View v = findViewById(idDanhSachCauHoi);
+            if (v instanceof android.widget.LinearLayout) {
+                khungDanhSachCauHoiAi = (android.widget.LinearLayout) v;
+            }
+        }
+        if (khungDanhSachCauHoiAi == null) {
+            khungDanhSachCauHoiAi = khungTracNghiemAi;
+        }
+        int idBtnChamDiem = getResources().getIdentifier("nutchamdiemai", "id", getPackageName());
+        if (idBtnChamDiem != 0) {
+            View v = findViewById(idBtnChamDiem);
+            if (v instanceof MaterialButton) {
+                btnChamDiemAi = (MaterialButton) v;
+            }
+        }
+        int idTvKetQua = getResources().getIdentifier("ketquachamdiemai", "id", getPackageName());
+        if (idTvKetQua != 0) {
+            View v = findViewById(idTvKetQua);
+            if (v instanceof TextView) {
+                tvKetQuaChamDiemAi = (TextView) v;
+            }
+        }
+        if (khungDanhSachCauHoiAi == null && tvNoiDungTomTatAi != null && tvNoiDungTomTatAi.getParent() instanceof android.widget.LinearLayout) {
+            android.widget.LinearLayout parent = (android.widget.LinearLayout) tvNoiDungTomTatAi.getParent();
+            int idx = parent.indexOfChild(tvNoiDungTomTatAi);
+            if (btnChamDiemAi == null) {
+                btnChamDiemAi = new MaterialButton(this);
+                btnChamDiemAi.setText("Chấm điểm trắc nghiệm");
+                btnChamDiemAi.setVisibility(View.GONE);
+                btnChamDiemAi.setEnabled(false);
+                parent.addView(btnChamDiemAi, Math.min(idx + 1, parent.getChildCount()));
+            }
+            if (tvKetQuaChamDiemAi == null) {
+                tvKetQuaChamDiemAi = new TextView(this);
+                tvKetQuaChamDiemAi.setVisibility(View.GONE);
+                tvKetQuaChamDiemAi.setPadding(0, 12, 0, 12);
+                parent.addView(tvKetQuaChamDiemAi, Math.min(idx + 2, parent.getChildCount()));
+            }
+            khungDanhSachCauHoiAi = new android.widget.LinearLayout(this);
+            khungDanhSachCauHoiAi.setOrientation(android.widget.LinearLayout.VERTICAL);
+            khungDanhSachCauHoiAi.setVisibility(View.GONE);
+            parent.addView(khungDanhSachCauHoiAi, Math.min(idx + 3, parent.getChildCount()));
+        }
+        if (btnChamDiemAi != null) {
+            btnChamDiemAi.setEnabled(false);
+        }
     }
 
     private void khoiTaoPomodoroDialog() {
@@ -340,9 +416,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         findViewById(R.id.nutemail).setOnClickListener(v -> guiEmailChiaSe());
 
-        findViewById(R.id.nutlichon).setOnClickListener(v ->
-                DieuHuongManHinh.moLichDoc(ChiTietHocLieuActivity.this, hocLieu)
-        );
+        findViewById(R.id.nutlichon).setOnClickListener(v -> moHopThoaiDatLichOnTap());
 
         findViewById(R.id.nutmaqr).setOnClickListener(v ->
                 Toast.makeText(this, "Mã QR học liệu: " + nonNull(hocLieu.getId(), "0"), Toast.LENGTH_SHORT).show()
@@ -351,6 +425,9 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         btnTomTatAi.setOnClickListener(v -> goiTomTatGemini());
 
         btnTracNghiemAi.setOnClickListener(v -> goiTaoTracNghiemGemini());
+        if (btnChamDiemAi != null) {
+            btnChamDiemAi.setOnClickListener(v -> chamDiemBaiTracNghiem());
+        }
     }
 
     public void chuyenTrangThaiHoanThanhCuaHocLieuHienTai() {
@@ -415,7 +492,18 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
     private void goiTomTatGemini() {
         String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+        if (dangXuLyAi) {
+            Toast.makeText(this, "Đang xử lý yêu cầu AI, vui lòng đợi.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String noiDung = layNoiDungGuiAi();
+        if (noiDung.isEmpty()) {
+            String thongBaoThieu = "Học liệu chưa có nội dung văn bản hoặc ghi chú hợp lệ để tóm tắt.";
+            tvNoiDungTomTatAi.setText(thongBaoThieu);
+            Toast.makeText(this, thongBaoThieu, Toast.LENGTH_LONG).show();
+            return;
+        }
 
         datTrangThaiDangXuLyAi(true, "Đang tóm tắt nội dung học liệu bằng Gemini...");
         geminiHelper.tomTatHocLieu(tieuDe, noiDung, new GeminiHelper.AiCallback() {
@@ -437,29 +525,237 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             }
         });
     }
+    private void xoaDuLieuDeCu() {
+        danhSachCauHoiHienTai.clear();
+        danhSachRadioGroupCauHoi.clear();
+        danhSachPhanHoiCauHoi.clear();
+        daChamDiemBaiLam = false;
+        if (khungDanhSachCauHoiAi != null) {
+            khungDanhSachCauHoiAi.removeAllViews();
+        }
+        if (khungTracNghiemAi != null) {
+            khungTracNghiemAi.setVisibility(View.GONE);
+        }
+        if (tvKetQuaChamDiemAi != null) {
+            tvKetQuaChamDiemAi.setText("");
+            tvKetQuaChamDiemAi.setVisibility(View.GONE);
+        }
+        if (btnChamDiemAi != null) {
+            btnChamDiemAi.setEnabled(false);
+            btnChamDiemAi.setVisibility(View.GONE);
+        }
+    }
 
     private void goiTaoTracNghiemGemini() {
-        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
-        String noiDung = layNoiDungGuiAi();
+        if (dangXuLyAi) {
+            Toast.makeText(this, "Đang xử lý yêu cầu AI, vui lòng đợi.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
+        String noiDung = layNoiDungGuiAi();
+        if (noiDung.isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "Học liệu chưa có nội dung văn bản hoặc ghi chú hợp lệ để tạo trắc nghiệm.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
+
+        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+        xoaDuLieuDeCu();
         datTrangThaiDangXuLyAi(true, "Đang tạo 5 câu trắc nghiệm bằng Gemini...");
-        geminiHelper.tao5CauTracNghiem(tieuDe, noiDung, new GeminiHelper.AiCallback() {
+
+        geminiHelper.tao5CauTracNghiem(tieuDe, noiDung, new GeminiHelper.TracNghiemCallback() {
             @Override
-            public void onSuccess(String resultText) {
+            public void onSuccess(java.util.List<GeminiHelper.CauHoiTracNghiem> dsCauHoi) {
                 if (isFinishing() || isDestroyed()) return;
+                if (dsCauHoi == null || dsCauHoi.size() != GeminiHelper.SO_CAU_TRAC_NGHIEM) {
+                    xoaDuLieuDeCu();
+                    datTrangThaiDangXuLyAi(false, null);
+                    Toast.makeText(
+                            ChiTietHocLieuActivity.this,
+                            "Dữ liệu trắc nghiệm trả về chưa đủ 5 câu hỏi hợp lệ.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                    return;
+                }
+                danhSachCauHoiHienTai.addAll(dsCauHoi);
+                hienThiDanhSachCauHoiTracNghiem(danhSachCauHoiHienTai);
                 datTrangThaiDangXuLyAi(false, null);
-                hienThiHopThoaiTracNghiem(dinhDangVanBanAi(resultText));
             }
 
             @Override
             public void onError(String errorMessage) {
                 if (isFinishing() || isDestroyed()) return;
+                xoaDuLieuDeCu();
                 datTrangThaiDangXuLyAi(false, null);
-                String thongBao = dinhDangVanBanAi(errorMessage);
-                Toast.makeText(ChiTietHocLieuActivity.this, thongBao, Toast.LENGTH_LONG).show();
+                Toast.makeText(
+                        ChiTietHocLieuActivity.this,
+                        dinhDangVanBanAi(errorMessage),
+                        Toast.LENGTH_LONG
+                ).show();
             }
         });
     }
+
+    private void hienThiDanhSachCauHoiTracNghiem(java.util.List<GeminiHelper.CauHoiTracNghiem> dsCauHoi) {
+        danhSachRadioGroupCauHoi.clear();
+        danhSachPhanHoiCauHoi.clear();
+
+        if (khungDanhSachCauHoiAi == null) {
+            return;
+        }
+
+        khungDanhSachCauHoiAi.removeAllViews();
+        String[] keys = {"A", "B", "C", "D"};
+
+        for (int i = 0; i < dsCauHoi.size(); i++) {
+            GeminiHelper.CauHoiTracNghiem q = dsCauHoi.get(i);
+
+            android.widget.LinearLayout itemLayout = new android.widget.LinearLayout(this);
+            itemLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
+            itemLayout.setPadding(0, 12, 0, 12);
+
+            TextView tvCau = new TextView(this);
+            tvCau.setText("Câu " + (i + 1) + ": " + nonNull(q.getCauHoi(), ""));
+            tvCau.setPadding(0, 0, 0, 6);
+            itemLayout.addView(tvCau);
+
+            android.widget.RadioGroup rg = new android.widget.RadioGroup(this);
+            rg.setOrientation(android.widget.RadioGroup.VERTICAL);
+
+            for (String key : keys) {
+                android.widget.RadioButton rb = new android.widget.RadioButton(this);
+                rb.setText(key + ". " + nonNull(q.layNoiDungLuaChon(key), ""));
+                rb.setTag(key);
+                rg.addView(rb);
+            }
+
+            itemLayout.addView(rg);
+            danhSachRadioGroupCauHoi.add(rg);
+
+            TextView tvPhanHoi = new TextView(this);
+            tvPhanHoi.setVisibility(View.GONE);
+            tvPhanHoi.setPadding(0, 6, 0, 0);
+            itemLayout.addView(tvPhanHoi);
+            danhSachPhanHoiCauHoi.add(tvPhanHoi);
+
+            khungDanhSachCauHoiAi.addView(itemLayout);
+        }
+
+        khungDanhSachCauHoiAi.setVisibility(View.VISIBLE);
+        if (khungTracNghiemAi != null) {
+            khungTracNghiemAi.setVisibility(View.VISIBLE);
+        }
+        if (btnChamDiemAi != null) {
+            btnChamDiemAi.setVisibility(View.VISIBLE);
+            btnChamDiemAi.setEnabled(!dangXuLyAi && !daChamDiemBaiLam);
+        }
+    }
+
+    public void chamDiemBaiTracNghiem() {
+        if (daChamDiemBaiLam) {
+            Toast.makeText(this, "Bài làm đã được chấm điểm.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int soCau = danhSachCauHoiHienTai.size();
+        if (soCau == 0
+                || danhSachRadioGroupCauHoi.size() != soCau
+                || danhSachPhanHoiCauHoi.size() != soCau) {
+            Toast.makeText(this, "Chưa có đề trắc nghiệm hợp lệ để chấm điểm.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        java.util.List<String> dapAnNguoiDung = new java.util.ArrayList<>(soCau);
+        java.util.List<Integer> cauChuaTraLoi = new java.util.ArrayList<>();
+
+        for (int i = 0; i < soCau; i++) {
+            android.widget.RadioGroup rg = danhSachRadioGroupCauHoi.get(i);
+            if (rg == null) {
+                cauChuaTraLoi.add(i + 1);
+                dapAnNguoiDung.add("");
+                continue;
+            }
+            int checkedId = rg.getCheckedRadioButtonId();
+            if (checkedId == -1) {
+                cauChuaTraLoi.add(i + 1);
+                dapAnNguoiDung.add("");
+                continue;
+            }
+            View selectedView = rg.findViewById(checkedId);
+            Object tag = selectedView != null ? selectedView.getTag() : null;
+            String luaChon = tag != null ? tag.toString().trim().toUpperCase(Locale.ROOT) : "";
+            if (!"A".equals(luaChon) && !"B".equals(luaChon) && !"C".equals(luaChon) && !"D".equals(luaChon)) {
+                cauChuaTraLoi.add(i + 1);
+                dapAnNguoiDung.add("");
+            } else {
+                dapAnNguoiDung.add(luaChon);
+            }
+        }
+
+        if (!cauChuaTraLoi.isEmpty()) {
+            StringBuilder dsCau = new StringBuilder();
+            for (int idx = 0; idx < cauChuaTraLoi.size(); idx++) {
+                if (idx > 0) dsCau.append(", ");
+                dsCau.append(cauChuaTraLoi.get(idx));
+            }
+            Toast.makeText(
+                    this,
+                    "Vui lòng trả lời đủ các câu. Còn thiếu: câu " + dsCau,
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        int soCauDung = 0;
+        for (int i = 0; i < soCau; i++) {
+            GeminiHelper.CauHoiTracNghiem q = danhSachCauHoiHienTai.get(i);
+            String chon = dapAnNguoiDung.get(i);
+            String dung = q.getDapAnDung() != null ? q.getDapAnDung().trim().toUpperCase(Locale.ROOT) : "";
+            boolean isDung = !dung.isEmpty() && chon.equals(dung);
+            if (isDung) {
+                soCauDung++;
+            }
+
+            TextView tvPhanHoi = danhSachPhanHoiCauHoi.get(i);
+            if (tvPhanHoi != null) {
+                StringBuilder sb = new StringBuilder();
+                sb.append(isDung ? "Đúng" : "Sai")
+                        .append(" · Đáp án đúng: ").append(dung);
+                String ndDung = q.layNoiDungLuaChon(dung);
+                if (!ndDung.isEmpty()) {
+                    sb.append(" (").append(ndDung).append(")");
+                }
+                if (q.getGiaiThich() != null && !q.getGiaiThich().trim().isEmpty()) {
+                    sb.append("\nGiải thích: ").append(q.getGiaiThich().trim());
+                }
+                tvPhanHoi.setText(sb.toString());
+                tvPhanHoi.setVisibility(View.VISIBLE);
+            }
+
+            android.widget.RadioGroup rg = danhSachRadioGroupCauHoi.get(i);
+            for (int j = 0; j < rg.getChildCount(); j++) {
+                rg.getChildAt(j).setEnabled(false);
+            }
+            rg.setEnabled(false);
+        }
+
+        double diem = Math.min(10.0, (soCauDung * 10.0) / 5.0);
+        daChamDiemBaiLam = true;
+        if (btnChamDiemAi != null) {
+            btnChamDiemAi.setEnabled(false);
+        }
+        if (tvKetQuaChamDiemAi != null) {
+            tvKetQuaChamDiemAi.setText(
+                    String.format(Locale.ROOT, "Kết quả: %d/%d câu đúng · Điểm: %.1f/10", soCauDung, soCau, diem)
+            );
+            tvKetQuaChamDiemAi.setVisibility(View.VISIBLE);
+        }
+    }
+
+
 
     private void hienThiHopThoaiTracNghiem(String noiDungCauHoi) {
         new AlertDialog.Builder(this)
@@ -491,23 +787,46 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         return formatted.trim();
     }
 
+    private boolean laChiCoDuongDanKhongCoNoiDung(String text) {
+        if (text == null) return true;
+        String s = text.trim();
+        if (s.isEmpty()) return true;
+        String lower = s.toLowerCase(Locale.ROOT);
+        return (lower.startsWith("http://") || lower.startsWith("https://")) && !s.contains(" ");
+    }
+
     private String layNoiDungGuiAi() {
-        String moTa = hocLieu.getMoTa();
-        if (moTa != null && !moTa.trim().isEmpty()) {
-            return moTa.trim();
-        }
-        String ghiChu = edtGhiChu != null && edtGhiChu.getText() != null
+        String moTa = hocLieu != null && hocLieu.getMoTa() != null ? hocLieu.getMoTa().trim() : "";
+        String ghiChu = (edtGhiChu != null && edtGhiChu.getText() != null)
                 ? edtGhiChu.getText().toString().trim()
                 : "";
-        if (!ghiChu.isEmpty()) {
+
+        boolean moTaHopLe = !moTa.isEmpty() && !laChiCoDuongDanKhongCoNoiDung(moTa);
+        boolean ghiChuHopLe = !ghiChu.isEmpty() && !laChiCoDuongDanKhongCoNoiDung(ghiChu);
+
+        if (moTaHopLe && ghiChuHopLe) {
+            return moTa + "\nGhi chú thêm: " + ghiChu;
+        }
+        if (moTaHopLe) {
+            return moTa;
+        }
+        if (ghiChuHopLe) {
             return ghiChu;
         }
-        return nonNull(hocLieu.getDuongDan(), "Tài liệu học tập EduTier.");
+        return "";
     }
 
     private void datTrangThaiDangXuLyAi(boolean dangChay, String thongBaoTam) {
+        dangXuLyAi = dangChay;
         btnTomTatAi.setEnabled(!dangChay);
         btnTracNghiemAi.setEnabled(!dangChay);
+        if (btnChamDiemAi != null) {
+            boolean coDeHopLe = !dangChay
+                    && !daChamDiemBaiLam
+                    && danhSachCauHoiHienTai.size() == GeminiHelper.SO_CAU_TRAC_NGHIEM
+                    && danhSachRadioGroupCauHoi.size() == GeminiHelper.SO_CAU_TRAC_NGHIEM;
+            btnChamDiemAi.setEnabled(coDeHopLe);
+        }
         if (dangChay && thongBaoTam != null) {
             tvNoiDungTomTatAi.setText(thongBaoTam);
         }
@@ -638,6 +957,124 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             startActivity(intent);
         } else {
             Toast.makeText(this, "Không tìm thấy ứng dụng email", Toast.LENGTH_SHORT).show();
+        }
+    }
+    private void moHopThoaiDatLichOnTap() {
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            Toast.makeText(this, "Không xác định được mã học liệu để đặt lịch.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Calendar lichHienTai = Calendar.getInstance();
+        lichHienTai.add(Calendar.MINUTE, 5);
+
+        int namMacDinh = lichHienTai.get(Calendar.YEAR);
+        int thangMacDinh = lichHienTai.get(Calendar.MONTH);
+        int ngayMacDinh = lichHienTai.get(Calendar.DAY_OF_MONTH);
+        int gioMacDinh = lichHienTai.get(Calendar.HOUR_OF_DAY);
+        int phutMacDinh = lichHienTai.get(Calendar.MINUTE);
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    TimePickerDialog timePickerDialog = new TimePickerDialog(
+                            ChiTietHocLieuActivity.this,
+                            (timeView, hourOfDay, minute) -> {
+                                Calendar thoiGianChon = Calendar.getInstance();
+                                thoiGianChon.set(Calendar.YEAR, year);
+                                thoiGianChon.set(Calendar.MONTH, month);
+                                thoiGianChon.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                                thoiGianChon.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                                thoiGianChon.set(Calendar.MINUTE, minute);
+                                thoiGianChon.set(Calendar.SECOND, 0);
+                                thoiGianChon.set(Calendar.MILLISECOND, 0);
+
+                                long thoiGianChonMillis = thoiGianChon.getTimeInMillis();
+                                if (thoiGianChonMillis <= System.currentTimeMillis()) {
+                                    Toast.makeText(
+                                            ChiTietHocLieuActivity.this,
+                                            "Vui lòng chọn ngày và giờ ôn tập ở tương lai.",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                    return;
+                                }
+
+                                xacNhanVaDatLichOnTap(thoiGianChonMillis);
+                            },
+                            gioMacDinh,
+                            phutMacDinh,
+                            true
+                    );
+                    timePickerDialog.show();
+                },
+                namMacDinh,
+                thangMacDinh,
+                ngayMacDinh
+        );
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000L);
+        datePickerDialog.show();
+    }
+
+    private void xacNhanVaDatLichOnTap(long thoiGianOnTapMillis) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            boolean daCapQuyen = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED;
+
+            if (!daCapQuyen) {
+                thoiGianLichChoXinQuyenMillis = thoiGianOnTapMillis;
+                daHoiQuyenThongBaoPhienNay = true;
+                xinQuyenThongBaoLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                return;
+            }
+        }
+
+        thucHienLuuLichOnTap(thoiGianOnTapMillis);
+    }
+
+    private void thucHienLuuLichOnTap(long thoiGianOnTapMillis) {
+        if (lichOnTapManager == null) {
+            lichOnTapManager = new LichOnTapManager(this);
+        }
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            Toast.makeText(this, "Không tìm thấy thông tin học liệu.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String maHocLieu = hocLieu.getId().trim();
+        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+        String moTa = hocLieu.getMoTa() != null ? hocLieu.getMoTa().trim() : "";
+
+        int trangThai = lichOnTapManager.taoLichOnTapKemTrangThai(
+                maHocLieu,
+                tieuDe,
+                moTa,
+                thoiGianOnTapMillis
+        );
+
+        String thoiGianDinhDang = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+                .format(new Date(thoiGianOnTapMillis));
+
+        if (trangThai == LichOnTapManager.LOAI_BAO_THUC_CHINH_XAC) {
+            Toast.makeText(
+                    this,
+                    "Đã đặt lịch ôn tập \"" + tieuDe + "\" lúc " + thoiGianDinhDang,
+                    Toast.LENGTH_SHORT
+            ).show();
+        } else if (trangThai == LichOnTapManager.LOAI_BAO_THUC_KHONG_CHINH_XAC) {
+            Toast.makeText(
+                    this,
+                    "Đã đặt lịch ôn tập \"" + tieuDe + "\" lúc " + thoiGianDinhDang
+                            + " (chế độ báo thức linh hoạt)",
+                    Toast.LENGTH_LONG
+            ).show();
+        } else {
+            Toast.makeText(
+                    this,
+                    "Không thể đặt lịch ôn tập. Vui lòng kiểm tra lại thời gian.",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
