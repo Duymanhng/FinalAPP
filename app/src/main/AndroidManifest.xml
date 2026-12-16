@@ -94,6 +94,9 @@
             android:name=".GuiThongBaoActivity"
             android:exported="false" />
         <activity
+            android:name=".ThongBaoActivity"
+            android:exported="false" />
+        <activity
             android:name=".QrScannerActivity"
             android:exported="false" />
         <receiver

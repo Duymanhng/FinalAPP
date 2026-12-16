@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -45,4 +46,8 @@ dependencies {
 
     // Gọi Gemini API qua HTTP
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Firebase Realtime Database
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-database")
 }

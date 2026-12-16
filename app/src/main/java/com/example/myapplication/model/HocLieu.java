@@ -16,6 +16,9 @@ public class HocLieu implements Serializable {
     private boolean yeuThich;
     private String duongDan;
     private String moTa;
+    private long capNhatLuc;
+    private int daDongBo;
+    private int daXoa;
 
     public HocLieu() {
     }
@@ -44,6 +47,9 @@ public class HocLieu implements Serializable {
         this.yeuThich = yeuThich;
         this.duongDan = duongDan;
         this.moTa = moTa;
+        this.capNhatLuc = System.currentTimeMillis();
+        this.daDongBo = 0;
+        this.daXoa = 0;
     }
 
     public String getId() {
@@ -132,5 +138,29 @@ public class HocLieu implements Serializable {
 
     public void setMoTa(String moTa) {
         this.moTa = moTa;
+    }
+
+    public long getCapNhatLuc() {
+        return capNhatLuc;
+    }
+
+    public void setCapNhatLuc(long capNhatLuc) {
+        this.capNhatLuc = capNhatLuc;
+    }
+
+    public int getDaDongBo() {
+        return daDongBo;
+    }
+
+    public void setDaDongBo(int daDongBo) {
+        this.daDongBo = daDongBo;
+    }
+
+    public int getDaXoa() {
+        return daXoa;
+    }
+
+    public void setDaXoa(int daXoa) {
+        this.daXoa = daXoa;
     }
 }
