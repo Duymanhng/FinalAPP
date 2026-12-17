@@ -74,12 +74,33 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private TtsHelper ttsHelper;
     private PomodoroDialog pomodoroDialog;
     private boolean daHoiQuyenThongBaoPhienNay = false;
+    private long thoiGianLichChoXinQuyenMillis = -1L;
 
     private final ActivityResultLauncher<String> xinQuyenThongBaoLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.RequestPermission(),
                     isGranted -> {
-                        if (!isGranted && !isFinishing() && !isDestroyed()) {
+                        long thoiGianCho = thoiGianLichChoXinQuyenMillis;
+                        thoiGianLichChoXinQuyenMillis = -1L;
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        if (thoiGianCho > 0L) {
+                            if (isGranted) {
+                                thucHienLuuLichOnTap(thoiGianCho);
+                            } else {
+                                Toast.makeText(
+                                        ChiTietHocLieuActivity.this,
+                                        "Chưa thể đặt lịch ôn tập do thiếu quyền thông báo.",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                            return;
+                        }
+
+                        if (!isGranted) {
                             Toast.makeText(
                                     ChiTietHocLieuActivity.this,
                                     "Bạn chưa cấp quyền thông báo. Pomodoro vẫn có thể sử dụng.",
@@ -98,7 +119,6 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private boolean daChamDiemBaiLam = false;
     private boolean dangXuLyAi = false;
     private LichOnTapManager lichOnTapManager;
-    private long thoiGianLichChoXinQuyenMillis = -1L;
 
 
     @Override
