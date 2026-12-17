@@ -2,11 +2,15 @@ package com.example.myapplication;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -15,11 +19,14 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.example.myapplication.adapters.HocLieuAdapter;
 import com.example.myapplication.models.HocLieu;
+import com.example.myapplication.utils.KhoDuLieu;
 import com.example.myapplication.utils.SessionManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -41,15 +48,31 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private FloatingActionButton nutThemHocLieu;
 
     private SessionManager session;
-    private final List<HocLieu> danhSachGoc = new ArrayList<>();
     private final List<HocLieu> danhSachHienThi = new ArrayList<>();
     private HocLieuAdapter adapter;
 
-    private String linhVucHienTai = "CNTT";
-    private String mucDoHienTai = "Trung bình";
+    private String linhVucHienTai = "Tất cả";
+    private String mucDoHienTai = "Tất cả";
     private String theLoaiDangLoc = "Tất cả";
     private String kieuSapXep = "Đánh giá";
     private boolean chiXemYeuThich = false;
+
+    private EditText edtDuongDanDangMo;
+    private EditText edtTenDangMo;
+
+    private final ActivityResultLauncher<String[]> boChonFileLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (Exception ignored) {}
+                    if (edtDuongDanDangMo != null) edtDuongDanDangMo.setText(uri.toString());
+                    if (edtTenDangMo != null && edtTenDangMo.getText().toString().trim().isEmpty()) {
+                        edtTenDangMo.setText(layTenFileTuUri(uri));
+                    }
+                    Toast.makeText(this, "Đã chọn file từ thiết bị!", Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,23 +83,23 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         anhXaView();
 
         if (getIntent() != null) {
-            if (getIntent().hasExtra("LINH_VUC")) {
-                linhVucHienTai = getIntent().getStringExtra("LINH_VUC");
-            }
-            if (getIntent().hasExtra("MUC_DO")) {
-                mucDoHienTai = getIntent().getStringExtra("MUC_DO");
-            }
-            if (getIntent().hasExtra("TU_KHOA_TIM_KIEM")) {
-                oNhapTimKiem.setText(getIntent().getStringExtra("TU_KHOA_TIM_KIEM"));
-            }
+            if (getIntent().hasExtra("LINH_VUC")) linhVucHienTai = getIntent().getStringExtra("LINH_VUC");
+            if (getIntent().hasExtra("MUC_DO")) mucDoHienTai = getIntent().getStringExtra("MUC_DO");
+            if (getIntent().hasExtra("TU_KHOA_TIM_KIEM")) oNhapTimKiem.setText(getIntent().getStringExtra("TU_KHOA_TIM_KIEM"));
             chiXemYeuThich = getIntent().getBooleanExtra("CHI_XEM_YEU_THICH", false);
         }
 
         tieuDePhu.setText(chiXemYeuThich ? "Học liệu đã lưu" : (linhVucHienTai + " · " + mucDoHienTai));
+        nutThemHocLieu.setVisibility(View.VISIBLE);
 
-        phanQuyenGiaoDien();
-        khoiTaoDuLieuMau();
+        khoiTaoAdapter();
         thietLapSuKien();
+        locVaSapXepDuLieu();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         locVaSapXepDuLieu();
     }
 
@@ -95,16 +118,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         nutThemHocLieu = findViewById(R.id.nutthemhoclieu);
     }
 
-    private void phanQuyenGiaoDien() {
-        nutThemHocLieu.setVisibility(session.isGuest() ? View.GONE : View.VISIBLE);
-    }
-
-    private void khoiTaoDuLieuMau() {
-        String uid = session.getUserId();
-        danhSachGoc.add(new HocLieu("1", "Lập trình hướng đối tượng với Java", linhVucHienTai, mucDoHienTai, "PDF", "12/11/2026", "24 trang", 4.8, "https://developer.android.com", true, uid));
-        danhSachGoc.add(new HocLieu("2", "Cấu trúc dữ liệu & Giải thuật cơ bản", linhVucHienTai, mucDoHienTai, "Video", "10/11/2026", "45 phút", 4.9, "https://www.youtube.com", false, "admin_01"));
-        danhSachGoc.add(new HocLieu("3", "Slide bài giảng Cơ sở dữ liệu SQLite", linhVucHienTai, mucDoHienTai, "Slide", "05/11/2026", "32 slide", 4.5, "https://sqlite.org", false, "user_khac"));
-
+    private void khoiTaoAdapter() {
         adapter = new HocLieuAdapter(this, danhSachHienThi, session.getUserId(), session.getUserRole(),
                 new HocLieuAdapter.OnHocLieuActionListener() {
                     @Override
@@ -129,19 +143,12 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     private void thietLapSuKien() {
         nutQuayLai.setOnClickListener(v -> finish());
 
-        // Tìm kiếm realtime
         oNhapTimKiem.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                locVaSapXepDuLieu();
-            }
-            @Override
-            public void afterTextChanged(Editable s) {}
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { locVaSapXepDuLieu(); }
+            @Override public void afterTextChanged(Editable s) {}
         });
 
-        // Lọc theo thể loại
         nutLocTheLoai.setOnClickListener(v -> {
             String[] dsTheLoai = {"Tất cả", "PDF", "Video", "Slide"};
             new AlertDialog.Builder(this)
@@ -154,7 +161,6 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                     .show();
         });
 
-        // Sắp xếp
         nutSapXep.setOnClickListener(v -> {
             String[] dsSapXep = {"Đánh giá", "Mới nhất"};
             new AlertDialog.Builder(this)
@@ -167,34 +173,18 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                     .show();
         });
 
-        // Thêm mới
         nutThemHocLieu.setOnClickListener(v -> hienThiDialogThemSua(null));
 
-        // Chạm item -> Tầng 4 (ChiTietHocLieuActivity)
         listViewHocLieu.setOnItemClickListener((parent, view, position, id) -> {
             HocLieu hl = danhSachHienThi.get(position);
             Intent intent = new Intent(this, ChiTietHocLieuActivity.class);
-            intent.putExtra("HOC_LIEU", hl);
+            intent.putExtra("HOC_LIEU_ID", hl.getId());
             startActivity(intent);
         });
 
-        // Nhấn giữ item -> Sửa / Xóa có phân quyền
+        // Cả User và Admin đều có toàn quyền Sửa / Xóa khi nhấn giữ
         listViewHocLieu.setOnItemLongClickListener((parent, view, position, id) -> {
             HocLieu hl = danhSachHienThi.get(position);
-
-            if (session.isGuest()) {
-                Toast.makeText(this, "Chế độ Khách chỉ được xem tài liệu!", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-
-            boolean isAdmin = session.isAdmin();
-            boolean isOwner = session.getUserId().equals(hl.getNguoiTaoId());
-
-            if (!isAdmin && !isOwner) {
-                Toast.makeText(this, "Bạn chỉ được sửa/xóa học liệu do mình đăng tải!", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-
             String[] luaChon = {"Chỉnh sửa học liệu", "Xóa học liệu"};
             new AlertDialog.Builder(this)
                     .setTitle(hl.getTen())
@@ -211,12 +201,14 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         String tuKhoa = oNhapTimKiem.getText().toString().trim().toLowerCase();
         danhSachHienThi.clear();
 
-        for (HocLieu hl : danhSachGoc) {
+        for (HocLieu hl : KhoDuLieu.dsHocLieu) {
+            boolean khopLinhVuc = "Tất cả".equals(linhVucHienTai) || hl.getLinhVuc().equalsIgnoreCase(linhVucHienTai);
+            boolean khopMucDo = "Tất cả".equals(mucDoHienTai) || hl.getMucDo().equalsIgnoreCase(mucDoHienTai);
             boolean khopTuKhoa = hl.getTen().toLowerCase().contains(tuKhoa);
             boolean khopTheLoai = "Tất cả".equals(theLoaiDangLoc) || hl.getTheLoai().equalsIgnoreCase(theLoaiDangLoc);
             boolean khopYeuThich = !chiXemYeuThich || hl.isYeuThich();
 
-            if (khopTuKhoa && khopTheLoai && khopYeuThich) {
+            if (khopLinhVuc && khopMucDo && khopTuKhoa && khopTheLoai && khopYeuThich) {
                 danhSachHienThi.add(hl);
             }
         }
@@ -228,7 +220,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         }
 
         adapter.notifyDataSetChanged();
-        chuThichSoLuong.setText(danhSachHienThi.size() + " học liệu · Nhấn giữ để sửa / xóa");
+        chuThichSoLuong.setText(danhSachHienThi.size() + " học liệu · Chạm để xem, nhấn giữ để sửa/xóa");
     }
 
     private void hienThiDialogThemSua(HocLieu hocLieuCanSua) {
@@ -253,8 +245,17 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         layout.addView(edtThoiLuong);
 
         final EditText edtDuongDan = new EditText(this);
-        edtDuongDan.setHint("Đường dẫn tài liệu (URL)");
+        edtDuongDan.setHint("Đường dẫn URL hoặc file trên máy");
         layout.addView(edtDuongDan);
+
+        Button btnChonFile = new Button(this);
+        btnChonFile.setText("📁 Chọn file từ thiết bị");
+        btnChonFile.setOnClickListener(v -> {
+            edtDuongDanDangMo = edtDuongDan;
+            edtTenDangMo = edtTen;
+            boChonFileLauncher.launch(new String[]{"*/*"});
+        });
+        layout.addView(btnChonFile);
 
         if (hocLieuCanSua != null) {
             edtTen.setText(hocLieuCanSua.getTen());
@@ -282,13 +283,15 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
             if (hocLieuCanSua == null) {
                 String ngayHomNay = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+                String lv = "Tất cả".equals(linhVucHienTai) ? "CNTT" : linhVucHienTai;
+                String md = "Tất cả".equals(mucDoHienTai) ? "Cơ bản" : mucDoHienTai;
                 HocLieu moi = new HocLieu(
-                        UUID.randomUUID().toString(), ten, linhVucHienTai, mucDoHienTai, loai,
+                        UUID.randomUUID().toString(), ten, lv, md, loai,
                         ngayHomNay, thoiLuong.isEmpty() ? "10 trang" : thoiLuong,
-                        5.0, link.isEmpty() ? "https://edutier.edu.vn" : link,
+                        5.0, link.isEmpty() ? "https://developer.android.com" : link,
                         false, session.getUserId()
                 );
-                danhSachGoc.add(0, moi);
+                KhoDuLieu.dsHocLieu.add(0, moi);
                 Toast.makeText(this, "Đã thêm học liệu mới!", Toast.LENGTH_SHORT).show();
             } else {
                 hocLieuCanSua.setTen(ten);
@@ -309,11 +312,22 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
                 .setTitle("Xác nhận xóa")
                 .setMessage("Bạn có chắc chắn muốn xóa \"" + hocLieu.getTen() + "\" không?")
                 .setPositiveButton("Xóa", (dialog, which) -> {
-                    danhSachGoc.remove(hocLieu);
+                    KhoDuLieu.dsHocLieu.remove(hocLieu);
                     locVaSapXepDuLieu();
                     Toast.makeText(this, "Đã xóa học liệu!", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
+    }
+
+    private String layTenFileTuUri(Uri uri) {
+        String result = "Tài liệu từ thiết bị";
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) result = cursor.getString(idx);
+            }
+        } catch (Exception ignored) {}
+        return result;
     }
 }
