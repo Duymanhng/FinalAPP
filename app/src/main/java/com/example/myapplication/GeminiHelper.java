@@ -40,8 +40,6 @@ public class GeminiHelper {
     private static final String BASE_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final String[] FALLBACK_MODELS = {
-            "gemini-3.8-flash",
-            "gemini-3.6-flash",
             "gemini-3.5-flash-lite",
             "gemini-3-flash-preview"
     };
