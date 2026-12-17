@@ -79,6 +79,7 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
 
         edtHoTen.setText(hoTen);
         edtEmail.setText(email);
+        edtEmail.setEnabled(false);
         edtSoDienThoai.setText(soDienThoai);
         edtMaSinhVien.setText(maSinhVien);
         edtKhoaHoc.setText(khoaHoc);

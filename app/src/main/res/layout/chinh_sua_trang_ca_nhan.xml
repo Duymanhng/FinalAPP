@@ -240,13 +240,15 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_input_field"
+                    android:enabled="false"
+                    android:focusable="false"
                     android:hint="ten@edutier.edu.vn"
                     android:inputType="textEmailAddress"
                     android:maxLines="1"
                     android:paddingHorizontal="14dp"
                     android:singleLine="true"
                     android:text="minh.nguyen@edutier.edu.vn"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/text_secondary"
                     android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
 
