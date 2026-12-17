@@ -146,6 +146,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         taiDuLieuTuSql();
+        if (adapter != null) {
+            adapter.setDsIdCuaToi(ThemSuaHocLieuActivity.layDanhSachIdCuaToi(this, userId));
+        }
         apDungBoLoc();
     }
 
@@ -198,7 +201,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         fabThemHocLieu = findViewById(R.id.nutthemhoclieu);
 
         if (fabThemHocLieu != null) {
-            fabThemHocLieu.setVisibility(laQuanTri ? View.VISIBLE : View.GONE);
+            fabThemHocLieu.setVisibility(View.VISIBLE);
         }
         if (edtTimKiem != null && !tuKhoaBanDau.isEmpty()) {
             edtTimKiem.setText(tuKhoaBanDau);
@@ -278,6 +281,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         });
 
         lvHocLieu.setAdapter(adapter);
+        adapter.setDsIdCuaToi(ThemSuaHocLieuActivity.layDanhSachIdCuaToi(this, userId));
     }
 
     private void thietLapSuKien() {

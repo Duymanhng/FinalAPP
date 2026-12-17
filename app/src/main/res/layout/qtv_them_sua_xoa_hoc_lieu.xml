@@ -244,6 +244,24 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/nhanduongdan" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nutchonfile"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:text="Chọn file từ thiết bị (PDF, Slide, Video)"
+                android:textAllCaps="false"
+                android:textColor="@color/primary"
+                android:textSize="13sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_description"
+                app:iconTint="@color/primary"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/onhapduongdan"
+                app:strokeColor="@color/primary" />
+
             <TextView
                 android:id="@+id/nhanmota"
                 android:layout_width="0dp"
@@ -255,7 +273,7 @@
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/onhapduongdan" />
+                app:layout_constraintTop_toBottomOf="@id/nutchonfile" />
 
             <EditText
                 android:id="@+id/onhapmota"

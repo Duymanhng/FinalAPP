@@ -392,6 +392,8 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         WebSettings settings = webViewNoiDung.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
 
         webViewNoiDung.setWebViewClient(new WebViewClient() {
             @Override
@@ -410,6 +412,15 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         String duongDan = hocLieu.getDuongDan();
         if (duongDan != null && (duongDan.startsWith("http://") || duongDan.startsWith("https://"))) {
             webViewNoiDung.loadUrl(duongDan);
+        } else if (duongDan != null && (duongDan.startsWith("content://") || duongDan.startsWith("file://"))) {
+            khungCho.setVisibility(View.GONE);
+            String html = "<html><body style='font-family:sans-serif;padding:16px;color:#334155;'>"
+                    + "<h3>Tài liệu đính kèm từ thiết bị</h3>"
+                    + "<p><b>Tên:</b> " + nonNull(hocLieu.getTieuDe(), "Học liệu") + "</p>"
+                    + "<p><b>Đường dẫn file:</b> " + duongDan + "</p>"
+                    + "<p>Bấm nút <b>Trình duyệt</b> bên dưới để mở bằng ứng dụng đọc file trên máy.</p>"
+                    + "</body></html>";
+            webViewNoiDung.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         } else {
             khungCho.setVisibility(View.GONE);
             String html = "<html><body style='font-family:sans-serif;padding:16px;color:#334155;'>"
@@ -979,11 +990,26 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             Toast.makeText(this, "Học liệu chưa có đường dẫn", Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
-        if (intent.resolveActivity(getPackageManager()) != null) {
-            startActivity(intent);
-        } else {
-            Toast.makeText(this, "Không tìm thấy trình duyệt phù hợp", Toast.LENGTH_SHORT).show();
+        String urlChuan = url.trim();
+        Uri uri = Uri.parse(urlChuan);
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        if (urlChuan.startsWith("content://") || urlChuan.startsWith("file://")) {
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String mimeType = getContentResolver().getType(uri);
+            if (mimeType != null && !mimeType.trim().isEmpty()) {
+                intent.setDataAndType(uri, mimeType);
+            }
+        }
+        try {
+            if (urlChuan.startsWith("content://") || urlChuan.startsWith("file://")) {
+                startActivity(Intent.createChooser(intent, "Mở học liệu"));
+            } else if (intent.resolveActivity(getPackageManager()) != null) {
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Không tìm thấy ứng dụng phù hợp", Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Không thể mở tài liệu bằng ứng dụng ngoài", Toast.LENGTH_SHORT).show();
         }
     }
 

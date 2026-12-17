@@ -73,6 +73,18 @@ public class QuanTriVienActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        android.view.View btnXemGiaoDienUser = findViewById(R.id.nutxemgiaodienuser);
+        if (btnXemGiaoDienUser != null) {
+            btnXemGiaoDienUser.setOnClickListener(v -> {
+                Intent intent = new Intent(QuanTriVienActivity.this, MainActivity.class);
+                intent.putExtra("VAI_TRO", vaiTro);
+                intent.putExtra("EMAIL", email);
+                intent.putExtra("HO_TEN", hoTen);
+                intent.putExtra("CHE_DO_XEM_USER", true);
+                startActivity(intent);
+            });
+        }
+
         capNhatSoLieu();
         DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
