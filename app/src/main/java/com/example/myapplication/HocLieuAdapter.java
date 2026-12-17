@@ -9,7 +9,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.example.myapplication.R;
 import com.example.myapplication.models.HocLieu;
@@ -40,19 +39,13 @@ public class HocLieuAdapter extends BaseAdapter {
     }
 
     @Override
-    public int getCount() {
-        return listHocLieu != null ? listHocLieu.size() : 0;
-    }
+    public int getCount() { return listHocLieu != null ? listHocLieu.size() : 0; }
 
     @Override
-    public Object getItem(int position) {
-        return listHocLieu.get(position);
-    }
+    public Object getItem(int position) { return listHocLieu.get(position); }
 
     @Override
-    public long getItemId(int position) {
-        return position;
-    }
+    public long getItemId(int position) { return position; }
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
@@ -76,34 +69,39 @@ public class HocLieuAdapter extends BaseAdapter {
         }
 
         HocLieu hl = listHocLieu.get(position);
-
         holder.tieuDeHocLieu.setText(hl.getTen());
         holder.nhanLoai.setText(hl.getTheLoai());
         holder.ngayTao.setText(hl.getNgayTao());
         holder.thoiLuong.setText("· " + hl.getThoiLuong());
         holder.diemDanhGia.setText(String.valueOf(hl.getDiemDanhGia()));
 
-        // Yêu thích
+        if ("Video".equalsIgnoreCase(hl.getTheLoai())) {
+            holder.iconLoaiHocLieu.setImageResource(R.drawable.ic_video);
+        } else if ("Slide".equalsIgnoreCase(hl.getTheLoai())) {
+            holder.iconLoaiHocLieu.setImageResource(R.drawable.ic_slide);
+        } else {
+            holder.iconLoaiHocLieu.setImageResource(R.drawable.ic_description);
+        }
+
+        // Ngăn nút con chiếm focus của ListView để click ăn 100%
+        holder.nutYeuThich.setFocusable(false);
+        holder.nutYeuThich.setFocusableInTouchMode(false);
+        holder.nutSuaHocLieu.setFocusable(false);
+        holder.nutSuaHocLieu.setFocusableInTouchMode(false);
+        holder.nutXoaHocLieu.setFocusable(false);
+        holder.nutXoaHocLieu.setFocusableInTouchMode(false);
+
         holder.nutYeuThich.setAlpha(hl.isYeuThich() ? 1.0f : 0.35f);
         holder.nutYeuThich.setOnClickListener(v -> {
-            if ("GUEST".equals(currentUserRole)) {
-                Toast.makeText(context, "Vui lòng đăng nhập để lưu học liệu yêu thích!", Toast.LENGTH_SHORT).show();
-                return;
-            }
             if (listener != null) listener.onYeuThichClick(hl);
         });
 
-        // Phân quyền hiển thị nút Sửa / Xóa
-        boolean isAdmin = "ADMIN".equals(currentUserRole);
-        boolean isOwner = currentUserId != null && !currentUserId.isEmpty()
-                && currentUserId.equals(hl.getNguoiTaoId());
-
-        holder.khungHanhDongAdmin.setVisibility((isAdmin || isOwner) ? View.VISIBLE : View.GONE);
+        // Cả USER và ADMIN đều có toàn quyền Sửa / Xóa
+        holder.khungHanhDongAdmin.setVisibility(View.VISIBLE);
 
         holder.nutSuaHocLieu.setOnClickListener(v -> {
             if (listener != null) listener.onSuaClick(hl);
         });
-
         holder.nutXoaHocLieu.setOnClickListener(v -> {
             if (listener != null) listener.onXoaClick(hl);
         });
