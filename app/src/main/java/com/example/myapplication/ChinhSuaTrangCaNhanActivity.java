@@ -29,13 +29,12 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     private EditText edtSoDienThoai;
     private EditText edtMaSinhVien;
     private EditText edtKhoaHoc;
-    private EditText edtMatKhauMoi;
-    private EditText edtXacNhanMatKhau;
     private TextView tvAvatarChuCai;
     private ImageView imgAvatarCaNhan;
     private TextView tvChuyenNganhChon;
     private TextView[] chipMucTieus;
     private String anhDaiDienBase64 = "";
+    private int mucTieuTuanGio = 7;
 
     private final ActivityResultLauncher<String> chonAnhLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -59,8 +58,6 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         edtSoDienThoai = findViewById(R.id.edtSoDienThoai);
         edtMaSinhVien = findViewById(R.id.edtMaSinhVien);
         edtKhoaHoc = findViewById(R.id.edtKhoaHoc);
-        edtMatKhauMoi = findViewById(R.id.edtMatKhauMoi);
-        edtXacNhanMatKhau = findViewById(R.id.edtXacNhanMatKhau);
         tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
         imgAvatarCaNhan = findViewById(R.id.imgAvatarCaNhan);
         tvChuyenNganhChon = findViewById(R.id.tvChuyenNganhChon);
@@ -73,12 +70,12 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         };
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", "Nguyễn Nhật Minh"));
-        String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", "minh.nguyen@edutier.edu.vn"));
-        String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", "0912 345 678"));
-        String maSinhVien = nonEmpty(getIntent().getStringExtra("MA_SINH_VIEN"), prefs.getString("MA_SINH_VIEN", "74110189"));
-        String khoaHoc = nonEmpty(getIntent().getStringExtra("KHOA_HOC"), prefs.getString("KHOA_HOC", "K74 - Chính quy"));
-        String chuyenNganh = nonEmpty(getIntent().getStringExtra("CHUYEN_NGANH"), prefs.getString("CHUYEN_NGANH", "Công nghệ thông tin"));
+        String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
+        String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
+        String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", ""));
+        String maSinhVien = nonEmpty(getIntent().getStringExtra("MA_SINH_VIEN"), prefs.getString("MA_SINH_VIEN", ""));
+        String khoaHoc = nonEmpty(getIntent().getStringExtra("KHOA_HOC"), prefs.getString("KHOA_HOC", ""));
+        String chuyenNganh = nonEmpty(getIntent().getStringExtra("CHUYEN_NGANH"), prefs.getString("CHUYEN_NGANH", ""));
 
         edtHoTen.setText(hoTen);
         edtEmail.setText(email);
@@ -121,14 +118,24 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             chip.setOnClickListener(v -> chonMucTieu(chip));
         }
 
+        mucTieuTuanGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        hienThiMucTieuChon(mucTieuTuanGio);
+
+        if (getIntent().getBooleanExtra("SCROLL_TO_MUC_TIEU", false)) {
+            android.widget.ScrollView scrollView = findViewById(R.id.scrollChinhSua);
+            View targetView = findViewById(R.id.khungMucTieuHocTap);
+            if (scrollView != null && targetView != null) {
+                scrollView.post(() -> scrollView.smoothScrollTo(0, targetView.getTop()));
+            }
+        }
+
         findViewById(R.id.btnLuuThayDoi).setOnClickListener(v -> {
             String tenMoi = edtHoTen.getText().toString().trim();
             String emailMoi = edtEmail.getText().toString().trim();
             String sdtMoi = edtSoDienThoai.getText().toString().trim();
+            String msvMoi = edtMaSinhVien.getText().toString().trim();
             String khoaHocMoi = edtKhoaHoc.getText().toString().trim();
             String chuyenNganhMoi = tvChuyenNganhChon.getText().toString().trim();
-            String matKhauMoi = edtMatKhauMoi.getText().toString();
-            String xacNhanMk = edtXacNhanMatKhau.getText().toString();
 
             if (tenMoi.isEmpty()) {
                 edtHoTen.setError("Vui lòng nhập họ và tên");
@@ -140,35 +147,18 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 edtEmail.requestFocus();
                 return;
             }
-            if (!matKhauMoi.isEmpty()) {
-                if (matKhauMoi.length() < 6) {
-                    edtMatKhauMoi.setError("Mật khẩu tối thiểu 6 ký tự");
-                    edtMatKhauMoi.requestFocus();
-                    return;
-                }
-                if (!matKhauMoi.equals(xacNhanMk)) {
-                    edtXacNhanMatKhau.setError("Mật khẩu xác nhận không khớp");
-                    edtXacNhanMatKhau.requestFocus();
-                    return;
-                }
-            }
 
-            String khoaMoiChuan = khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi;
-            String nganhMoiChuan = chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi;
             String userId = DongBoFirebase.chuanHoaUserId(emailMoi);
 
             DatabaseHelper db = DatabaseHelper.getInstance(this);
             TaiKhoan tk = db.layTaiKhoanTheoId(userId);
             if (tk == null) {
-                tk = new TaiKhoan(userId, tenMoi, emailMoi, matKhauMoi, prefs.getString("VAI_TRO", "SINH_VIEN"), khoaMoiChuan, nganhMoiChuan);
+                tk = new TaiKhoan(userId, tenMoi, emailMoi, "", prefs.getString("VAI_TRO", "SINH_VIEN"), khoaHocMoi, chuyenNganhMoi);
             } else {
                 tk.setHoTen(tenMoi);
                 tk.setEmail(emailMoi);
-                tk.setLop(khoaMoiChuan);
-                tk.setTruong(nganhMoiChuan);
-                if (!matKhauMoi.isEmpty()) {
-                    tk.setMatKhau(matKhauMoi);
-                }
+                tk.setLop(khoaHocMoi);
+                tk.setTruong(chuyenNganhMoi);
             }
             if (!anhDaiDienBase64.isEmpty()) {
                 tk.setAnhDaiDien(anhDaiDienBase64);
@@ -180,17 +170,20 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     .putString("USER_ID", userId)
                     .putString("HO_TEN", tenMoi)
                     .putString("EMAIL", emailMoi)
-                    .putString("SO_DIEN_THOAI", sdtMoi.isEmpty() ? "0912 345 678" : sdtMoi)
-                    .putString("KHOA_HOC", khoaMoiChuan)
-                    .putString("CHUYEN_NGANH", nganhMoiChuan)
+                    .putString("MA_SINH_VIEN", msvMoi)
+                    .putString("SO_DIEN_THOAI", sdtMoi)
+                    .putString("KHOA_HOC", khoaHocMoi)
+                    .putString("CHUYEN_NGANH", chuyenNganhMoi)
+                    .putInt("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
                     .apply();
 
             Intent resultIntent = new Intent();
             resultIntent.putExtra("HO_TEN", tenMoi);
             resultIntent.putExtra("EMAIL", emailMoi);
-            resultIntent.putExtra("SO_DIEN_THOAI", sdtMoi.isEmpty() ? "0912 345 678" : sdtMoi);
-            resultIntent.putExtra("KHOA_HOC", khoaHocMoi.isEmpty() ? "K74 - Chính quy" : khoaHocMoi);
-            resultIntent.putExtra("CHUYEN_NGANH", chuyenNganhMoi.isEmpty() ? "Công nghệ thông tin" : chuyenNganhMoi);
+            resultIntent.putExtra("MA_SINH_VIEN", msvMoi);
+            resultIntent.putExtra("SO_DIEN_THOAI", sdtMoi);
+            resultIntent.putExtra("KHOA_HOC", khoaHocMoi);
+            resultIntent.putExtra("CHUYEN_NGANH", chuyenNganhMoi);
             setResult(RESULT_OK, resultIntent);
 
             Toast.makeText(this, "Đã lưu thay đổi hồ sơ", Toast.LENGTH_SHORT).show();
@@ -199,6 +192,11 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     }
 
     private void chonMucTieu(TextView chipDuocChon) {
+        if (chipDuocChon == findViewById(R.id.chipMucTieu3h)) mucTieuTuanGio = 3;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu5h)) mucTieuTuanGio = 5;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu7h)) mucTieuTuanGio = 7;
+        else if (chipDuocChon == findViewById(R.id.chipMucTieu10h)) mucTieuTuanGio = 10;
+
         for (TextView chip : chipMucTieus) {
             boolean dangChon = chip == chipDuocChon;
             chip.setBackgroundResource(dangChon ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
@@ -207,6 +205,15 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     dangChon ? R.color.primary : R.color.text_body
             ));
         }
+    }
+
+    private void hienThiMucTieuChon(int gio) {
+        TextView targetChip = findViewById(R.id.chipMucTieu7h);
+        if (gio == 3) targetChip = findViewById(R.id.chipMucTieu3h);
+        else if (gio == 5) targetChip = findViewById(R.id.chipMucTieu5h);
+        else if (gio == 7) targetChip = findViewById(R.id.chipMucTieu7h);
+        else if (gio == 10) targetChip = findViewById(R.id.chipMucTieu10h);
+        chonMucTieu(targetChip);
     }
 
     private static String nonEmpty(String value, String fallback) {

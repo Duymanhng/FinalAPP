@@ -27,6 +27,7 @@ import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.HocLieuGanNhatHelper;
 import com.example.myapplication.util.PomodoroDialog;
 import com.example.myapplication.util.TtsHelper;
 import com.google.android.material.button.MaterialButton;
@@ -122,6 +123,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         anhXaView();
         hienThiThongTin();
+        ghiNhanHocLieuDangDoc();
         khoiTaoPomodoroDialog();
         thietLapWebView();
         thietLapSuKien();
@@ -329,6 +331,23 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         capNhatTrangThaiYeuThich();
         capNhatNhanNutHoanThanh();
+    }
+
+    private void ghiNhanHocLieuDangDoc() {
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            return;
+        }
+        String ma = hocLieu.getId().trim();
+        HocLieuGanNhatHelper.luuHocLieuGanNhat(this, ma);
+
+        TienDoCaNhan td = db.layTienDo(userId, ma);
+        int phanTramHienTai = (td != null) ? td.getPhanTramDoc() : 0;
+        if (phanTramHienTai <= 0) {
+            luuTienDoCaNhan(hocLieu.isYeuThich(), 20);
+        } else {
+            // Cập nhật lại mốc capNhatLuc để đồng bộ thứ tự đọc gần nhất
+            luuTienDoCaNhan(hocLieu.isYeuThich(), phanTramHienTai);
+        }
     }
 
     private boolean laHocLieuDaHoanThanh() {

@@ -34,7 +34,12 @@
     <string name="register_title">Đăng ký tài khoản</string>
     <string name="register_subtitle">Tạo tài khoản EduTier để lưu tiến độ học tập</string>
     <string name="register_terms">Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật</string>
+    <string name="register_terms_prefix">Tôi đồng ý với</string>
+    <string name="register_terms_link">Điều khoản sử dụng</string>
     <string name="register_button">Tạo tài khoản</string>
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_subtitle">Nhập email đã đăng ký để đặt lại mật khẩu tài khoản EduTier</string>
+    <string name="forgot_password_button">Đặt lại mật khẩu</string>
 
     <string name="drawer_title">Kho Học Liệu</string>
     <string name="nav_overview">Tổng quan</string>
@@ -79,4 +84,6 @@
     <string name="duong_dan_hoc_lieu">Đường dẫn: %1$s</string>
     <string name="mo_ta_buoi_doc_mac_dinh">Buổi đọc học liệu 25 phút trên EduTier.</string>
     <string name="so_buoi_doc">%d buổi đọc</string>
+    <string name="profile_change_password">Đổi mật khẩu</string>
+    <string name="profile_change_password_subtitle">Xác thực email bằng mã 4 chữ số</string>
 </resources>
