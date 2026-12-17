@@ -227,17 +227,43 @@
                 android:textColorHint="@color/text_secondary"
                 android:textSize="14sp" />
 
-            <CheckBox
-                android:id="@+id/hopdongydieukhoan"
+            <LinearLayout
+                android:id="@+id/khungdieukhoan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:buttonTint="@color/primary"
-                android:minHeight="36dp"
-                android:paddingStart="6dp"
-                android:text="@string/register_terms"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/hopdongydieukhoan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:buttonTint="@color/primary"
+                    android:minWidth="0dp"
+                    android:minHeight="36dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/register_terms_prefix"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/nutxemdieukhoan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="36dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="6dp"
+                    android:text="@string/register_terms_link"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/nutdangky"

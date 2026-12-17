@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.app.Application;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -15,11 +16,19 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.model.TienDoCaNhan;
+import com.example.myapplication.util.ChuoiHocHelper;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.HocLieuGanNhatHelper;
+import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class TrangCaNhanActivity extends AppCompatActivity {
 
@@ -30,6 +39,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
     private TextView tvChuoiHoc;
     private TextView tvGioTuanNay;
     private TextView tvTongHocLieuDaDoc;
+    private TextView tvSoTaiLieuDaLuu;
     private TextView tvPhanTramMucTieu;
     private TextView tvChiTietMucTieu;
     private ProgressBar progressMucTieu;
@@ -41,10 +51,10 @@ public class TrangCaNhanActivity extends AppCompatActivity {
     private String hoTen = "";
     private String email = "";
     private String vaiTro = "";
-    private String maSinhVien = "74110189";
-    private String chuyenNganh = "Công nghệ thông tin";
-    private String khoaHoc = "K74 - Chính quy";
-    private String soDienThoai = "0912 345 678";
+    private String maSinhVien = "";
+    private String chuyenNganh = "";
+    private String khoaHoc = "";
+    private String soDienThoai = "";
 
     private final ActivityResultLauncher<Intent> chinhSuaLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -53,9 +63,18 @@ public class TrangCaNhanActivity extends AppCompatActivity {
                     if (data != null) {
                         hoTen = nonEmpty(data.getStringExtra("HO_TEN"), hoTen);
                         email = nonEmpty(data.getStringExtra("EMAIL"), email);
-                        soDienThoai = nonEmpty(data.getStringExtra("SO_DIEN_THOAI"), soDienThoai);
-                        chuyenNganh = nonEmpty(data.getStringExtra("CHUYEN_NGANH"), chuyenNganh);
-                        khoaHoc = nonEmpty(data.getStringExtra("KHOA_HOC"), khoaHoc);
+                        if (data.hasExtra("MA_SINH_VIEN")) {
+                            maSinhVien = nonEmpty(data.getStringExtra("MA_SINH_VIEN"), "");
+                        }
+                        if (data.hasExtra("SO_DIEN_THOAI")) {
+                            soDienThoai = nonEmpty(data.getStringExtra("SO_DIEN_THOAI"), "");
+                        }
+                        if (data.hasExtra("CHUYEN_NGANH")) {
+                            chuyenNganh = nonEmpty(data.getStringExtra("CHUYEN_NGANH"), "");
+                        }
+                        if (data.hasExtra("KHOA_HOC")) {
+                            khoaHoc = nonEmpty(data.getStringExtra("KHOA_HOC"), "");
+                        }
                     }
                     hienThiThongTin();
                 }
@@ -89,6 +108,21 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         if (khungAvatar != null) {
             khungAvatar.setOnClickListener(listenerMoChinhSua);
         }
+        View cardMucTieuTuan = findViewById(R.id.cardMucTieuTuan);
+        if (cardMucTieuTuan != null) {
+            cardMucTieuTuan.setOnClickListener(v -> {
+                Intent intent = new Intent(TrangCaNhanActivity.this, ChinhSuaTrangCaNhanActivity.class);
+                intent.putExtra("VAI_TRO", vaiTro);
+                intent.putExtra("HO_TEN", hoTen);
+                intent.putExtra("EMAIL", email);
+                intent.putExtra("MA_SINH_VIEN", maSinhVien);
+                intent.putExtra("CHUYEN_NGANH", chuyenNganh);
+                intent.putExtra("KHOA_HOC", khoaHoc);
+                intent.putExtra("SO_DIEN_THOAI", soDienThoai);
+                intent.putExtra("SCROLL_TO_MUC_TIEU", true);
+                chinhSuaLauncher.launch(intent);
+            });
+        }
 
         findViewById(R.id.rowThongBaoCaNhan).setOnClickListener(v ->
                 Toast.makeText(this, "Đã bật nhắc học lúc 20:00 mỗi tối", Toast.LENGTH_SHORT).show()
@@ -106,12 +140,25 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        findViewById(R.id.rowDoiMatKhau).setOnClickListener(v -> {
+            Intent intent = new Intent(TrangCaNhanActivity.this, QuenMatKhauActivity.class);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("CHE_DO_DOI_MAT_KHAU", true);
+            startActivity(intent);
+        });
+
         findViewById(R.id.btnDangXuat).setOnClickListener(v -> {
             getSharedPreferences("USER_PREFS", MODE_PRIVATE).edit().clear().apply();
             Intent intent = new Intent(TrangCaNhanActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hienThiThongTin();
     }
 
     private void anhXaViews() {
@@ -123,6 +170,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         tvChuoiHoc = findViewById(R.id.tvChuoiHoc);
         tvGioTuanNay = findViewById(R.id.tvGioTuanNay);
         tvTongHocLieuDaDoc = findViewById(R.id.tvTongHocLieuDaDoc);
+        tvSoTaiLieuDaLuu = findViewById(R.id.tvSoTaiLieuDaLuu);
 
         tvPhanTramMucTieu = findViewById(R.id.tvPhanTramMucTieu);
         tvChiTietMucTieu = findViewById(R.id.tvChiTietMucTieu);
@@ -151,10 +199,10 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             email = nonEmpty(prefs.getString("EMAIL", email), email);
         }
 
-        maSinhVien = nonEmpty(prefs.getString("MA_SINH_VIEN", maSinhVien), "74110189");
-        chuyenNganh = nonEmpty(prefs.getString("CHUYEN_NGANH", chuyenNganh), "Công nghệ thông tin");
-        khoaHoc = nonEmpty(prefs.getString("KHOA_HOC", khoaHoc), "K74 - Chính quy");
-        soDienThoai = nonEmpty(prefs.getString("SO_DIEN_THOAI", soDienThoai), "0912 345 678");
+        maSinhVien = nonEmpty(prefs.getString("MA_SINH_VIEN", ""), "");
+        chuyenNganh = nonEmpty(prefs.getString("CHUYEN_NGANH", ""), "");
+        khoaHoc = nonEmpty(prefs.getString("KHOA_HOC", ""), "");
+        soDienThoai = nonEmpty(prefs.getString("SO_DIEN_THOAI", ""), "");
 
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         String userId = DongBoFirebase.chuanHoaUserId(email);
@@ -163,8 +211,8 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         if (tk != null) {
             if (tk.getHoTen() != null && !tk.getHoTen().isEmpty()) hoTen = tk.getHoTen();
             if (tk.getEmail() != null && !tk.getEmail().isEmpty()) email = tk.getEmail();
-            if (tk.getLop() != null && !tk.getLop().isEmpty()) khoaHoc = tk.getLop();
-            if (tk.getTruong() != null && !tk.getTruong().isEmpty()) chuyenNganh = tk.getTruong();
+            if (khoaHoc.isEmpty() && tk.getLop() != null && !tk.getLop().isEmpty()) khoaHoc = tk.getLop();
+            if (chuyenNganh.isEmpty() && tk.getTruong() != null && !tk.getTruong().isEmpty()) chuyenNganh = tk.getTruong();
             if (tk.getAnhDaiDien() != null) anhDaiDien = tk.getAnhDaiDien();
         }
 
@@ -174,14 +222,50 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         tvHoTenCaNhan.setText(hoTen);
         tvEmailCaNhan.setText(email);
 
-        tvChuoiHoc.setText("12 ngày");
-        tvGioTuanNay.setText("5g 20p");
-        tvTongHocLieuDaDoc.setText(String.valueOf(db.layTatCaHocLieu().size()));
+        Application app = getApplication();
+        if (app instanceof EduTierApp) {
+            ((EduTierApp) app).flushSessionTime();
+        }
+        int chuoiHoc = ChuoiHocHelper.layChuoiHocHienTai(this);
+        long tongGiayTuan = ThongKeThoiGianHelper.layTongThoiGianTuanNayGiay(this);
+        int tongHocLieuDaHoc = HocLieuGanNhatHelper.layTongHocLieuDaHoc(this);
 
-        tvPhanTramMucTieu.setText("80%");
-        tvChiTietMucTieu.setText("Đã học 5 giờ 20 phút / 6 giờ 40 phút");
+        List<HocLieu> dsHocLieu = db.layTatCaHocLieu();
+        List<TienDoCaNhan> dsTienDo = db.layTienDoTheoUser(userId);
+        Map<String, TienDoCaNhan> mapTienDo = new HashMap<>();
+        for (TienDoCaNhan td : dsTienDo) {
+            if (td.getHocLieuId() != null) {
+                mapTienDo.put(td.getHocLieuId(), td);
+            }
+        }
+        int soLuongDaLuu = 0;
+        for (HocLieu hl : dsHocLieu) {
+            TienDoCaNhan td = mapTienDo.get(hl.getId());
+            boolean daLuu = td != null && td.isYeuThich();
+            if (daLuu) {
+                soLuongDaLuu++;
+            }
+        }
+
+        tvChuoiHoc.setText(chuoiHoc + " ngày");
+        tvGioTuanNay.setText(ThongKeThoiGianHelper.dinhDangGioTuanNgan(tongGiayTuan));
+        tvTongHocLieuDaDoc.setText(String.valueOf(tongHocLieuDaHoc));
+        if (tvSoTaiLieuDaLuu != null) {
+            tvSoTaiLieuDaLuu.setText(soLuongDaLuu + " tài liệu đã đánh dấu");
+        }
+
+        int mucTieuGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        long mucTieuTuanGiay = mucTieuGio * 3600L;
+        int phanTramMucTieu = (int) Math.min(100, Math.max(0, Math.round((tongGiayTuan * 100f) / mucTieuTuanGiay)));
+        String daHocStr = ThongKeThoiGianHelper.dinhDangTongThoiGian(tongGiayTuan);
+        if (tongGiayTuan <= 0) {
+            daHocStr = "0 phút";
+        }
+
+        tvPhanTramMucTieu.setText(phanTramMucTieu + "%");
+        tvChiTietMucTieu.setText("Đã học " + daHocStr + " / " + mucTieuGio + " giờ");
         if (progressMucTieu != null) {
-            progressMucTieu.setProgress(80);
+            progressMucTieu.setProgress(phanTramMucTieu);
         }
 
         tvMaSinhVien.setText(maSinhVien);

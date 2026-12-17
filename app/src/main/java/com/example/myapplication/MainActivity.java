@@ -1,18 +1,24 @@
 package com.example.myapplication;
 
+import android.app.Application;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -35,10 +41,14 @@ import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.ThongBao;
 import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.HocLieuGanNhatHelper;
+import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -54,16 +64,29 @@ public class MainActivity extends AppCompatActivity {
     private String hoTen = "";
     private ScrollView scrollHome;
     private EditText edtTimKiem;
-    private Spinner spnBoLoc;
     private Spinner spnDinhDang;
     private CardView pillTongQuan, pillHocLieu, pillLichDoc, pillDaLuu;
     private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
-    private TextView tvTiepTucHoc, tvTongHlCntt, tvCountMath, tvTongHlNgoaiNgu, tvTongHlKinhTe;
-    private TextView tvBadgeThongBao;
+    private TextView tvTiepTucHoc, tvPhanTram, tvTongHlCntt, tvCountMath, tvTongHlNgoaiNgu, tvTongHlKinhTe;
+    private ProgressBar pbTienDo;
+    private ProgressBar pbCntt, pbToan, pbNgoaiNgu, pbKinhTe;
+    private TextView tvBadgeThongBao, tvTongThongKe;
+    private View[] barTuan;
+    private TextView[] lblTuan;
     private ImageView imgAvatar;
     private DatabaseHelper db;
-    private String maHocLieuTiepTuc = "HL01";
+    private String maHocLieuTiepTuc = "";
+    private final Handler handlerThongKe = new Handler(Looper.getMainLooper());
+    private final Runnable runnableCapNhatThongKe = new Runnable() {
+        @Override
+        public void run() {
+            if (!isFinishing() && !isDestroyed()) {
+                capNhatThongKeTuan();
+                handlerThongKe.postDelayed(this, 5000L);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,7 +128,6 @@ public class MainActivity extends AppCompatActivity {
         thietLapSuKienTrangChu();
         thietLapThanhDieuHuongDuoi();
         capNhatTrangThaiTab(0);
-        thietLapSpinnerBoLoc();
         thietLapSpinnerDinhDang();
         capNhatDuLieuTrangChu();
         DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
@@ -140,11 +162,21 @@ public class MainActivity extends AppCompatActivity {
         hienThiThongTinNguoiDung();
         capNhatTrangThaiTab(0);
         capNhatDuLieuTrangChu();
-        if (spnBoLoc != null && spnBoLoc.getSelectedItemPosition() != 0) {
-            spnBoLoc.setSelection(0, false);
-        }
+        capNhatThongKeTuan();
+        handlerThongKe.removeCallbacks(runnableCapNhatThongKe);
+        handlerThongKe.postDelayed(runnableCapNhatThongKe, 5000L);
         if (spnDinhDang != null && spnDinhDang.getSelectedItemPosition() != 0) {
             spnDinhDang.setSelection(0, false);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handlerThongKe.removeCallbacks(runnableCapNhatThongKe);
+        Application app = getApplication();
+        if (app instanceof EduTierApp) {
+            ((EduTierApp) app).flushSessionTime();
         }
     }
 
@@ -192,11 +224,36 @@ public class MainActivity extends AppCompatActivity {
         chuDaLuu = findViewById(R.id.chudaluu);
 
         tvTiepTucHoc = findViewById(R.id.tvtieptuchoc);
+        pbTienDo = findViewById(R.id.tiendo);
+        pbCntt = findViewById(R.id.tiendocntt);
+        pbToan = findViewById(R.id.progressMath);
+        pbNgoaiNgu = findViewById(R.id.progressLanguage);
+        pbKinhTe = findViewById(R.id.progressEconomy);
+        tvPhanTram = findViewById(R.id.tvphantram);
         tvTongHlCntt = findViewById(R.id.tvtonghlcntt);
         tvCountMath = findViewById(R.id.tvCountMath);
         tvTongHlNgoaiNgu = findViewById(R.id.tvtonghlngoaingu);
         tvTongHlKinhTe = findViewById(R.id.tvtonghlkinhte);
         tvBadgeThongBao = findViewById(R.id.tvBadgeThongBao);
+        tvTongThongKe = findViewById(R.id.tvtongthongke);
+        barTuan = new View[]{
+                findViewById(R.id.barT2),
+                findViewById(R.id.barT3),
+                findViewById(R.id.barT4),
+                findViewById(R.id.barT5),
+                findViewById(R.id.barT6),
+                findViewById(R.id.barT7),
+                findViewById(R.id.barCN)
+        };
+        lblTuan = new TextView[]{
+                findViewById(R.id.lblT2),
+                findViewById(R.id.lblT3),
+                findViewById(R.id.lblT4),
+                findViewById(R.id.lblT5),
+                findViewById(R.id.lblT6),
+                findViewById(R.id.lblT7),
+                findViewById(R.id.lblCN)
+        };
         imgAvatar = findViewById(R.id.imgAvatar);
     }
 
@@ -205,7 +262,14 @@ public class MainActivity extends AppCompatActivity {
         List<HocLieu> ds = db.layTatCaHocLieu();
 
         if (ds.isEmpty()) {
-            if (tvTiepTucHoc != null) tvTiepTucHoc.setText("Đang tải dữ liệu từ máy chủ...");
+            maHocLieuTiepTuc = "";
+            if (tvTiepTucHoc != null) tvTiepTucHoc.setText("Chưa có học liệu đang học\nHãy chọn một học liệu để bắt đầu");
+            if (pbTienDo != null) pbTienDo.setProgress(0);
+            if (pbCntt != null) pbCntt.setProgress(0);
+            if (pbToan != null) pbToan.setProgress(0);
+            if (pbNgoaiNgu != null) pbNgoaiNgu.setProgress(0);
+            if (pbKinhTe != null) pbKinhTe.setProgress(0);
+            if (tvPhanTram != null) tvPhanTram.setText("0%");
             if (tvTongHlCntt != null) tvTongHlCntt.setText("Đang tải...");
             if (tvCountMath != null) tvCountMath.setText("Đang tải...");
             if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText("Đang tải...");
@@ -236,23 +300,171 @@ public class MainActivity extends AppCompatActivity {
         if (tvTongHlNgoaiNgu != null) tvTongHlNgoaiNgu.setText(soNgoaiNgu + " học liệu");
         if (tvTongHlKinhTe != null) tvTongHlKinhTe.setText(soKinhTe + " học liệu");
 
-        HocLieu tiepTuc = ds.get(0);
+        int ptCntt = tinhPhanTramLinhVuc("CNTT");
+        int ptToan = tinhPhanTramLinhVuc("Toán ứng dụng");
+        int ptNgoaiNgu = tinhPhanTramLinhVuc("Ngoại ngữ");
+        int ptKinhTe = tinhPhanTramLinhVuc("Kinh tế");
+
+        if (pbCntt != null) pbCntt.setProgress(ptCntt);
+        if (pbToan != null) pbToan.setProgress(ptToan);
+        if (pbNgoaiNgu != null) pbNgoaiNgu.setProgress(ptNgoaiNgu);
+        if (pbKinhTe != null) pbKinhTe.setProgress(ptKinhTe);
+
         String userId = DongBoFirebase.layUserIdHienTai(this);
+        HocLieu tiepTuc = null;
+        String maGanNhat = HocLieuGanNhatHelper.layHocLieuGanNhatId(this);
+        if (!maGanNhat.isEmpty()) {
+            tiepTuc = db.layHocLieuTheoId(maGanNhat);
+        }
+
         List<TienDoCaNhan> dsTienDo = db.layTienDoTheoUser(userId);
-        if (!dsTienDo.isEmpty()) {
-            HocLieu tuTienDo = db.layHocLieuTheoId(dsTienDo.get(0).getHocLieuId());
-            if (tuTienDo != null) {
-                tiepTuc = tuTienDo;
+        if (tiepTuc == null && !dsTienDo.isEmpty()) {
+            for (TienDoCaNhan item : dsTienDo) {
+                if (item.getPhanTramDoc() > 0) {
+                    HocLieu tuTienDo = db.layHocLieuTheoId(item.getHocLieuId());
+                    if (tuTienDo != null) {
+                        tiepTuc = tuTienDo;
+                        break;
+                    }
+                }
             }
         }
-        if (tiepTuc.getId() != null && !tiepTuc.getId().trim().isEmpty()) {
+
+        if (tiepTuc != null && tiepTuc.getId() != null && !tiepTuc.getId().trim().isEmpty()) {
             maHocLieuTiepTuc = tiepTuc.getId().trim();
-        }
-        if (tvTiepTucHoc != null && tiepTuc.getTieuDe() != null) {
-            tvTiepTucHoc.setText(tiepTuc.getTieuDe());
+            if (tvTiepTucHoc != null && tiepTuc.getTieuDe() != null) {
+                tvTiepTucHoc.setText(tiepTuc.getTieuDe());
+            }
+            TienDoCaNhan td = db.layTienDo(userId, maHocLieuTiepTuc);
+            int phanTram = (td != null) ? Math.max(0, Math.min(100, td.getPhanTramDoc())) : 0;
+            if (pbTienDo != null) pbTienDo.setProgress(phanTram);
+            if (tvPhanTram != null) tvPhanTram.setText(phanTram + "%");
+        } else {
+            maHocLieuTiepTuc = "";
+            if (tvTiepTucHoc != null) {
+                tvTiepTucHoc.setText("Chưa có học liệu đang học\nHãy chọn một học liệu để bắt đầu");
+            }
+            if (pbTienDo != null) pbTienDo.setProgress(0);
+            if (tvPhanTram != null) tvPhanTram.setText("0%");
         }
 
         capNhatBadgeThongBao();
+        capNhatThongKeTuan();
+    }
+
+    private int tinhPhanTramLinhVuc(String tenLinhVuc) {
+        if (db == null) return 0;
+        SharedPreferences prefsTienDo = getSharedPreferences("edutier_tien_do_hoc_lieu", MODE_PRIVATE);
+        SharedPreferences prefsDanhSach = getSharedPreferences(DanhSachHocLieuActivity.PREFS_TIEN_DO, MODE_PRIVATE);
+        Set<String> dsHoanThanh = prefsDanhSach.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>());
+
+        List<HocLieu> dsCoBan = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Cơ bản");
+        List<HocLieu> dsTrungBinh = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Trung bình");
+        List<HocLieu> dsNangCao = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Nâng cao");
+
+        int tongCoBan = dsCoBan.size();
+        int hoanThanhCoBan = 0;
+        for (HocLieu hl : dsCoBan) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhCoBan++;
+            }
+        }
+        String keyCb = (tenLinhVuc + "_Cơ bản_hoan_thanh").toLowerCase(Locale.ROOT).replace(" ", "_");
+        int savedCoBan = prefsTienDo.getInt(keyCb, -1);
+        if (savedCoBan >= 0) {
+            hoanThanhCoBan = Math.max(hoanThanhCoBan, Math.min(savedCoBan, tongCoBan));
+        }
+
+        int tongTrungBinh = dsTrungBinh.size();
+        int hoanThanhTrungBinh = 0;
+        for (HocLieu hl : dsTrungBinh) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhTrungBinh++;
+            }
+        }
+        String keyTb = (tenLinhVuc + "_Trung bình_hoan_thanh").toLowerCase(Locale.ROOT).replace(" ", "_");
+        int savedTrungBinh = prefsTienDo.getInt(keyTb, -1);
+        if (savedTrungBinh >= 0) {
+            hoanThanhTrungBinh = Math.max(hoanThanhTrungBinh, Math.min(savedTrungBinh, tongTrungBinh));
+        }
+
+        int tongNangCao = dsNangCao.size();
+        int hoanThanhNangCao = 0;
+        for (HocLieu hl : dsNangCao) {
+            if (hl.getId() != null && dsHoanThanh.contains(hl.getId().trim())) {
+                hoanThanhNangCao++;
+            }
+        }
+        String keyNc = (tenLinhVuc + "_Nâng cao_hoan_thanh").toLowerCase(Locale.ROOT).replace(" ", "_");
+        int savedNangCao = prefsTienDo.getInt(keyNc, -1);
+        if (savedNangCao >= 0) {
+            hoanThanhNangCao = Math.max(hoanThanhNangCao, Math.min(savedNangCao, tongNangCao));
+        }
+
+        int daHoanThanh = hoanThanhCoBan + hoanThanhTrungBinh + hoanThanhNangCao;
+        int tongHocLieu = tongCoBan + tongTrungBinh + tongNangCao;
+        if (tongHocLieu <= 0) {
+            return 0;
+        }
+        return Math.round((daHoanThanh * 100f) / tongHocLieu);
+    }
+
+    private void capNhatThongKeTuan() {
+        Application app = getApplication();
+        if (app instanceof EduTierApp) {
+            ((EduTierApp) app).flushSessionTime();
+        }
+
+        long[] giayTheoNgay = ThongKeThoiGianHelper.layThoiGianTuanNayGiay(this);
+        long tongGiay = 0L;
+        long maxGiay = 0L;
+        for (long g : giayTheoNgay) {
+            tongGiay += g;
+            if (g > maxGiay) maxGiay = g;
+        }
+
+        if (tvTongThongKe != null) {
+            tvTongThongKe.setText(ThongKeThoiGianHelper.dinhDangTongThoiGian(tongGiay));
+        }
+
+        if (barTuan == null || lblTuan == null) return;
+        int homNay = ThongKeThoiGianHelper.layChiSoHomNay();
+        long mocThamChieu = Math.max(maxGiay, 60L);
+
+        for (int i = 0; i < ThongKeThoiGianHelper.SO_NGAY_TRONG_TUAN; i++) {
+            View bar = barTuan[i];
+            TextView lbl = lblTuan[i];
+            long giay = giayTheoNgay[i];
+
+            if (bar != null) {
+                int chieuCaoDp;
+                int mauBar;
+                if (giay <= 0L) {
+                    chieuCaoDp = 4;
+                    mauBar = ContextCompat.getColor(this, R.color.chart_bar_inactive);
+                } else {
+                    chieuCaoDp = Math.max(8, Math.round(4f + (giay * 76f / mocThamChieu)));
+                    mauBar = ContextCompat.getColor(this, i == homNay ? R.color.primary : R.color.primary_muted);
+                }
+                ViewGroup.LayoutParams lp = bar.getLayoutParams();
+                int chieuCaoPx = dpToPx(chieuCaoDp);
+                if (lp != null && lp.height != chieuCaoPx) {
+                    lp.height = chieuCaoPx;
+                    bar.setLayoutParams(lp);
+                }
+                bar.setBackgroundTintList(ColorStateList.valueOf(mauBar));
+            }
+
+            if (lbl != null) {
+                boolean laHomNay = (i == homNay);
+                lbl.setTextColor(ContextCompat.getColor(this, laHomNay ? R.color.primary : R.color.text_secondary));
+                lbl.setTypeface(null, laHomNay ? Typeface.BOLD : Typeface.NORMAL);
+            }
+        }
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     private void capNhatBadgeThongBao() {
@@ -331,9 +543,14 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (cardTiepTucHoc != null) {
-            cardTiepTucHoc.setOnClickListener(v ->
-                    DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, maHocLieuTiepTuc)
-            );
+            cardTiepTucHoc.setOnClickListener(v -> {
+                if (maHocLieuTiepTuc != null && !maHocLieuTiepTuc.trim().isEmpty()) {
+                    DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, maHocLieuTiepTuc);
+                } else {
+                    Toast.makeText(MainActivity.this, "Hãy chọn một học liệu để bắt đầu học", Toast.LENGTH_SHORT).show();
+                    DieuHuongManHinh.moDanhSachTheoCheDo(MainActivity.this, DieuHuongManHinh.CHE_DO_TAT_CA, vaiTro);
+                }
+            });
         }
     }
 
@@ -434,29 +651,6 @@ public class MainActivity extends AppCompatActivity {
         );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         return adapter;
-    }
-
-    private void thietLapSpinnerBoLoc() {
-        spnBoLoc = findViewById(R.id.spnBoLoc);
-        if (spnBoLoc == null) return;
-
-        String[] dsBoLoc = new String[]{"Tất cả lĩnh vực", "CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
-        spnBoLoc.setAdapter(taoSpinnerAdapter(dsBoLoc));
-
-        spnBoLoc.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) return;
-
-                String linhVuc = dsBoLoc[position];
-                spnBoLoc.setSelection(0, false);
-                DieuHuongManHinh.moChonMucDo(MainActivity.this, linhVuc, vaiTro);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
     }
 
     private void thietLapSpinnerDinhDang() {

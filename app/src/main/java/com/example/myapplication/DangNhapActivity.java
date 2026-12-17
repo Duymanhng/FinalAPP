@@ -6,13 +6,13 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.util.ChuoiHocHelper;
 import com.google.android.material.button.MaterialButton;
 
 public class DangNhapActivity extends Activity {
@@ -75,15 +75,15 @@ public class DangNhapActivity extends Activity {
                     }
                     hoTen = tk.getHoTen() != null && !tk.getHoTen().isEmpty() ? tk.getHoTen() : email;
                     vaiTroKetQua = tk.getVaiTro() != null && !tk.getVaiTro().isEmpty() ? tk.getVaiTro() : vaitro;
-                    lop = tk.getLop() != null ? tk.getLop() : "K74 - Chính quy";
-                    truong = tk.getTruong() != null ? tk.getTruong() : "Công nghệ thông tin";
+                    lop = tk.getLop() != null ? tk.getLop() : "";
+                    truong = tk.getTruong() != null ? tk.getTruong() : "";
                 } else {
                     SharedPreferences oldPrefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
                     hoTen = oldPrefs.getString("HO_TEN", "");
                     if (hoTen.trim().isEmpty()) hoTen = email;
                     vaiTroKetQua = vaitro;
-                    lop = "K74 - Chính quy";
-                    truong = "Công nghệ thông tin";
+                    lop = "";
+                    truong = "";
                     TaiKhoan moi = new TaiKhoan(userId, hoTen, email, matKhau, vaiTroKetQua, lop, truong);
                     DatabaseHelper.getInstance(this).luuTaiKhoan(moi);
                     DongBoFirebase.dayTaiKhoanLenMay(this, moi);
@@ -98,6 +98,8 @@ public class DangNhapActivity extends Activity {
                         .putString("KHOA_HOC", lop)
                         .putString("CHUYEN_NGANH", truong)
                         .apply();
+
+                ChuoiHocHelper.ghiNhanDangNhap(this);
 
                 Intent intent = new Intent(DangNhapActivity.this, MainActivity.class);
                 intent.putExtra("VAI_TRO", vaiTroKetQua);
@@ -114,9 +116,14 @@ public class DangNhapActivity extends Activity {
             startActivity(intent);
         });
 
-        nutquenmatkhau.setOnClickListener(v ->
-                Toast.makeText(this, "Chức năng quên mật khẩu", Toast.LENGTH_SHORT).show()
-        );
+        nutquenmatkhau.setOnClickListener(v -> {
+            Intent intent = new Intent(DangNhapActivity.this, QuenMatKhauActivity.class);
+            String emailHienTai = onhapemail.getText().toString().trim();
+            if (!emailHienTai.isEmpty()) {
+                intent.putExtra("EMAIL", emailHienTai);
+            }
+            startActivity(intent);
+        });
     }
 
     private void capnhattab(boolean chonSinhVien) {

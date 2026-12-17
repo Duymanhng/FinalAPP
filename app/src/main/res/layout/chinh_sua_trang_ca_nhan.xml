@@ -270,7 +270,6 @@
                     android:maxLines="1"
                     android:paddingHorizontal="14dp"
                     android:singleLine="true"
-                    android:text="0912 345 678"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
@@ -320,14 +319,13 @@
                             android:layout_height="48dp"
                             android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input_field"
-                            android:backgroundTint="@color/neutral_soft"
-                            android:enabled="false"
-                            android:focusable="false"
+                            android:hint="VD: 24110189"
+                            android:inputType="text"
                             android:maxLines="1"
                             android:paddingHorizontal="14dp"
                             android:singleLine="true"
-                            android:text="24110189"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
                             android:textSize="14sp" />
                     </LinearLayout>
 
@@ -357,8 +355,8 @@
                             android:maxLines="1"
                             android:paddingHorizontal="14dp"
                             android:singleLine="true"
-                            android:text="K24 · Chính quy"
                             android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
                             android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -389,9 +387,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
+                        android:hint="Chọn chuyên ngành"
                         android:maxLines="1"
-                        android:text="Công nghệ thông tin"
                         android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
                         android:textSize="14sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/iconChuyenNganh"
@@ -412,6 +411,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/khungMucTieuHocTap"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
@@ -538,52 +538,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:layout_marginBottom="8dp"
-                android:text="Đổi mật khẩu (tùy chọn)"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_card_rounded"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <EditText
-                    android:id="@+id/edtMatKhauMoi"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_input_field"
-                    android:hint="Mật khẩu mới (để trống nếu không đổi)"
-                    android:inputType="textPassword"
-                    android:maxLines="1"
-                    android:paddingHorizontal="14dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_secondary"
-                    android:textSize="14sp" />
-
-                <EditText
-                    android:id="@+id/edtXacNhanMatKhau"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_input_field"
-                    android:hint="Nhập lại mật khẩu mới"
-                    android:inputType="textPassword"
-                    android:maxLines="1"
-                    android:paddingHorizontal="14dp"
-                    android:singleLine="true"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_secondary"
-                    android:textSize="14sp" />
-            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
