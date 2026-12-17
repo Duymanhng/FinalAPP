@@ -102,7 +102,8 @@ public class MainActivity extends AppCompatActivity {
         email = nonNull(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
         hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
 
-        if ("QUAN_TRI".equalsIgnoreCase(vaiTro)) {
+        boolean cheDoXemUser = getIntent().getBooleanExtra("CHE_DO_XEM_USER", false);
+        if ("QUAN_TRI".equalsIgnoreCase(vaiTro) && !cheDoXemUser) {
             Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
             adminIntent.putExtra("VAI_TRO", vaiTro);
             adminIntent.putExtra("EMAIL", email);
@@ -693,12 +694,25 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
+        if ("QUAN_TRI".equalsIgnoreCase(vaiTro)) {
+            menu.add(Menu.NONE, 9999, 0, "Quay lại Quản trị viên");
+        }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+        if (id == 9999) {
+            Intent intent = new Intent(MainActivity.this, QuanTriVienActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("HO_TEN", hoTen);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+            return true;
+        }
         if (id == R.id.menu_bao_cao_tien_do) {
             Toast.makeText(this, "Báo cáo tiến độ", Toast.LENGTH_SHORT).show();
             return true;

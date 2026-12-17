@@ -18,8 +18,10 @@ import com.example.myapplication.R;
 import com.example.myapplication.model.HocLieu;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 public class HocLieuAdapter extends BaseAdapter {
 
@@ -34,6 +36,7 @@ public class HocLieuAdapter extends BaseAdapter {
     private final LayoutInflater inflater;
     private final List<HocLieu> danhSachHocLieu;
     private boolean laQuanTri;
+    private Set<String> dsIdCuaToi = new HashSet<>();
     private OnHocLieuActionListener listener;
 
     public HocLieuAdapter(
@@ -51,6 +54,11 @@ public class HocLieuAdapter extends BaseAdapter {
 
     public void setLaQuanTri(boolean laQuanTri) {
         this.laQuanTri = laQuanTri;
+        notifyDataSetChanged();
+    }
+
+    public void setDsIdCuaToi(Set<String> dsIdCuaToi) {
+        this.dsIdCuaToi = dsIdCuaToi != null ? new HashSet<>(dsIdCuaToi) : new HashSet<>();
         notifyDataSetChanged();
     }
 
@@ -110,8 +118,9 @@ public class HocLieuAdapter extends BaseAdapter {
         capNhatTheoTheLoai(holder, item.getTheLoai());
         capNhatTrangThaiYeuThich(holder, item.isYeuThich());
 
-        // Ẩn/hiện nút Chỉnh sửa & Xóa theo phân quyền
-        holder.khungHanhDongAdmin.setVisibility(laQuanTri ? View.VISIBLE : View.GONE);
+        // Ẩn/hiện nút Chỉnh sửa & Xóa theo phân quyền (Admin hoặc học liệu do chính học sinh tạo)
+        boolean laCuaToi = item.getId() != null && dsIdCuaToi.contains(item.getId().trim());
+        holder.khungHanhDongAdmin.setVisibility((laQuanTri || laCuaToi) ? View.VISIBLE : View.GONE);
 
         convertView.setOnClickListener(v -> {
             if (listener != null) {

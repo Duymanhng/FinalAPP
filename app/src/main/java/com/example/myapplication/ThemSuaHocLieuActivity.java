@@ -1,7 +1,11 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -9,6 +13,8 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -19,9 +25,14 @@ import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class ThemSuaHocLieuActivity extends AppCompatActivity {
+
+    public static final String PREFS_HOC_LIEU_CA_NHAN = "EDUTIER_USER_CREATED_MATERIALS";
+    public static final String KEY_PREFIX_OWNED = "OWNED_IDS_";
 
     private static final String[] DS_LINH_VUC = {"CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
     private static final String[] DS_MUC_DO = {"Cơ bản", "Trung bình", "Nâng cao"};
@@ -39,6 +50,28 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
     private TextView btnLoaiBaiGiang;
     private EditText edtDuongDan;
     private EditText edtMoTa;
+
+    private final ActivityResultLauncher<String[]> boChonFileLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                try {
+                    getContentResolver().takePersistableUriPermission(
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    );
+                } catch (Exception ignored) {
+                }
+                if (edtDuongDan != null) {
+                    edtDuongDan.setText(uri.toString());
+                }
+                if (edtTenHocLieu != null && edtTenHocLieu.getText().toString().trim().isEmpty()) {
+                    String tenFile = layTenFileTuUri(uri);
+                    if (!tenFile.isEmpty()) {
+                        edtTenHocLieu.setText(tenFile);
+                    }
+                }
+                Toast.makeText(this, "Đã chọn file từ thiết bị!", Toast.LENGTH_SHORT).show();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -131,6 +164,11 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         btnLoaiVideo.setOnClickListener(v -> capNhatTabTheLoai("Video"));
         btnLoaiBaiGiang.setOnClickListener(v -> capNhatTabTheLoai("Bài giảng"));
 
+        MaterialButton btnChonFile = findViewById(R.id.nutchonfile);
+        if (btnChonFile != null) {
+            btnChonFile.setOnClickListener(v -> boChonFileLauncher.launch(new String[]{"*/*"}));
+        }
+
         MaterialButton btnHuy = findViewById(R.id.nuthuy);
         btnHuy.setOnClickListener(v -> finish());
 
@@ -194,6 +232,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
                     moTa
             );
             db.themHocLieu(ketQua);
+            luuQuyenSoHuuHocLieu(idMoi);
         }
         DongBoFirebase.dayHocLieuLenMay(this, ketQua);
 
@@ -215,5 +254,42 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         DongBoFirebase.xoaHocLieuTrenMay(this, hocLieuHienTai.getId());
         Toast.makeText(this, "Đã xóa học liệu", Toast.LENGTH_SHORT).show();
         finish();
+    }
+
+    private String layTenFileTuUri(Uri uri) {
+        String result = "";
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) {
+                    result = cursor.getString(idx);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (result == null || result.trim().isEmpty()) {
+            String path = uri.getLastPathSegment();
+            result = path != null ? path : "";
+        }
+        int dotIdx = result.lastIndexOf('.');
+        if (dotIdx > 0) {
+            result = result.substring(0, dotIdx);
+        }
+        return result.trim();
+    }
+
+    private void luuQuyenSoHuuHocLieu(String hocLieuId) {
+        if (hocLieuId == null || hocLieuId.trim().isEmpty()) return;
+        String userId = DongBoFirebase.layUserIdHienTai(this);
+        SharedPreferences prefs = getSharedPreferences(PREFS_HOC_LIEU_CA_NHAN, MODE_PRIVATE);
+        Set<String> ids = new HashSet<>(prefs.getStringSet(KEY_PREFIX_OWNED + userId, new HashSet<>()));
+        ids.add(hocLieuId.trim());
+        prefs.edit().putStringSet(KEY_PREFIX_OWNED + userId, ids).apply();
+    }
+
+    public static Set<String> layDanhSachIdCuaToi(android.content.Context context, String userId) {
+        if (context == null || userId == null) return new HashSet<>();
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_HOC_LIEU_CA_NHAN, MODE_PRIVATE);
+        return new HashSet<>(prefs.getStringSet(KEY_PREFIX_OWNED + userId, new HashSet<>()));
     }
 }
