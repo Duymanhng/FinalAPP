@@ -32,13 +32,17 @@ import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.model.TaiKhoan;
-import com.example.myapplication.model.ThongBao;
 import com.example.myapplication.model.TienDoCaNhan;
 import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.XuLyAnhDaiDien;
 
 import java.util.List;
 import java.util.Locale;
+
+import com.example.myapplication.util.PomodoroDialog;
+import androidx.appcompat.app.AlertDialog;
+
+import com.example.myapplication.util.BaoCaoTienDoHelper;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -506,10 +510,10 @@ public class MainActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.menu_bao_cao_tien_do) {
-            Toast.makeText(this, "Báo cáo tiến độ", Toast.LENGTH_SHORT).show();
+            guiEmailBaoCaoTienDo();
             return true;
         } else if (id == R.id.menu_dong_ho_pomodoro) {
-            Toast.makeText(this, "Đồng hồ Pomodoro", Toast.LENGTH_SHORT).show();
+            moDongHoPomodoro();
             return true;
         } else if (id == R.id.menu_huong_dan_su_dung) {
             Toast.makeText(this, "Hướng dẫn sử dụng", Toast.LENGTH_SHORT).show();
@@ -517,7 +521,37 @@ public class MainActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
+    private void moDongHoPomodoro() {
+        String tieuDe = "Học liệu EduTier";
+        if (db != null && maHocLieuTiepTuc != null && !maHocLieuTiepTuc.trim().isEmpty()) {
+            HocLieu hl = db.layHocLieuTheoId(maHocLieuTiepTuc.trim());
+            if (hl != null && hl.getTieuDe() != null && !hl.getTieuDe().trim().isEmpty()) {
+                tieuDe = hl.getTieuDe().trim();
+            }
+        }
+        PomodoroDialog dialog = new PomodoroDialog(this, maHocLieuTiepTuc, tieuDe, null);
+        dialog.hienThiMenuDieuKhien(this);
+    }
 
+    private void guiEmailBaoCaoTienDo() {
+        if (db == null) {
+            Toast.makeText(this, "Chưa tải được dữ liệu tiến độ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String userId = DongBoFirebase.layUserIdHienTai(this);
+        BaoCaoTienDoHelper.BaoCaoTienDo baoCao = BaoCaoTienDoHelper.tongHopBaoCao(
+                this, db, userId, hoTen, email
+        );
+
+        new AlertDialog.Builder(this)
+                .setTitle("Xem trước báo cáo tiến độ")
+                .setMessage(baoCao.noiDung)
+                .setPositiveButton("Gửi qua Email", (dialog, which) ->
+                        BaoCaoTienDoHelper.moUngDungEmail(this, email, baoCao))
+                .setNegativeButton("Đóng", null)
+                .show();
+    }
     public static String mapKeyDinhDang(String label) {
         if (label == null) return KEY_DINH_DANG_ALL;
         switch (label.trim()) {
