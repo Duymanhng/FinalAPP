@@ -31,7 +31,6 @@ import com.example.myapplication.util.PomodoroDialog;
 import com.example.myapplication.util.TtsHelper;
 import com.google.android.material.button.MaterialButton;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -50,9 +49,6 @@ import java.util.Date;
 import android.content.ActivityNotFoundException;
 import android.provider.CalendarContract;
 
-import com.example.myapplication.database.DongBoFirebase;
-import com.example.myapplication.database.DatabaseHelper;
-import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.util.BaoCaoTienDoHelper;
 
 public class ChiTietHocLieuActivity extends AppCompatActivity {
