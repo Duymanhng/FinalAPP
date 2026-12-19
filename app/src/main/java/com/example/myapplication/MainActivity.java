@@ -103,13 +103,16 @@ public class MainActivity extends AppCompatActivity {
         hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
 
         if ("QUAN_TRI".equalsIgnoreCase(vaiTro)) {
-            Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
-            adminIntent.putExtra("VAI_TRO", vaiTro);
-            adminIntent.putExtra("EMAIL", email);
-            adminIntent.putExtra("HO_TEN", hoTen);
-            startActivity(adminIntent);
-            finish();
-            return;
+            boolean moTuAdmin = getIntent().getBooleanExtra("MO_TU_ADMIN", false) || getIntent().getBooleanExtra("XEM_NHU_SINH_VIEN", false);
+            if (!moTuAdmin) {
+                Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
+                adminIntent.putExtra("VAI_TRO", vaiTro);
+                adminIntent.putExtra("EMAIL", email);
+                adminIntent.putExtra("HO_TEN", hoTen);
+                startActivity(adminIntent);
+                finish();
+                return;
+            }
         }
 
         setContentView(R.layout.activity_main);
@@ -161,6 +164,11 @@ public class MainActivity extends AppCompatActivity {
         }
         hienThiThongTinNguoiDung();
         capNhatTrangThaiTab(0);
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+        }
         capNhatDuLieuTrangChu();
         capNhatThongKeTuan();
         handlerThongKe.removeCallbacks(runnableCapNhatThongKe);
@@ -597,6 +605,15 @@ public class MainActivity extends AppCompatActivity {
                 DieuHuongManHinh.moDanhSachTheoCheDo(
                         MainActivity.this, DieuHuongManHinh.CHE_DO_DA_LUU, vaiTro
                 );
+            });
+        }
+
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+            mucQuayLaiAdmin.setOnClickListener(v -> {
+                DieuHuongManHinh.moQuanTriVien(MainActivity.this, vaiTro, email, hoTen);
             });
         }
     }
