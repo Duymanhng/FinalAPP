@@ -208,19 +208,34 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     private void capNhatTieuDeManHinh() {
         if (DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)) {
-            if (tvTieuDePhu != null) tvTieuDePhu.setText("Danh sách yêu thích");
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText("");
+                tvTieuDePhu.setVisibility(View.GONE);
+            }
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Học liệu đã lưu");
         } else if (DieuHuongManHinh.CHE_DO_TAT_CA.equals(cheDoDanhSach)) {
-            if (tvTieuDePhu != null) tvTieuDePhu.setText("Tất cả lĩnh vực");
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText("");
+                tvTieuDePhu.setVisibility(View.GONE);
+            }
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tài liệu đọc");
         } else if (DieuHuongManHinh.CHE_DO_TIM_KIEM.equals(cheDoDanhSach)) {
-            if (tvTieuDePhu != null) tvTieuDePhu.setText("Kết quả tìm kiếm");
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText("Kết quả tìm kiếm");
+                tvTieuDePhu.setVisibility(View.VISIBLE);
+            }
             if (tvTieuDeManHinh != null) tvTieuDeManHinh.setText("Tìm học liệu");
         } else if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
             String phu = linhVuc + (!linhVuc.isEmpty() && !mucDo.isEmpty() ? " · " : "") + mucDo;
-            if (tvTieuDePhu != null) tvTieuDePhu.setText(phu);
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText(phu);
+                tvTieuDePhu.setVisibility(View.VISIBLE);
+            }
         } else {
-            if (tvTieuDePhu != null) tvTieuDePhu.setText("Tất cả lĩnh vực");
+            if (tvTieuDePhu != null) {
+                tvTieuDePhu.setText("");
+                tvTieuDePhu.setVisibility(View.GONE);
+            }
         }
     }
 

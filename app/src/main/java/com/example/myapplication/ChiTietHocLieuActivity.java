@@ -237,11 +237,16 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private void hienThiThongTin() {
         String tieuDe = nonNull(hocLieu.getTieuDe(), "Chi tiết học liệu");
         String theLoai = nonNull(hocLieu.getTheLoai(), "PDF");
-        String moTa = nonNull(hocLieu.getMoTa(), "Nội dung học liệu đang được chuẩn bị.");
 
         tvTieuDe.setText(tieuDe);
-        tvNhanLoaiFile.setText(theLoai + " · WebView");
-        tvNoiDungTomTatAi.setText(moTa);
+        if (tvNhanLoaiFile != null) {
+            tvNhanLoaiFile.setText(theLoai + " · WebView");
+            tvNhanLoaiFile.setVisibility(View.GONE);
+        }
+        if (tvNoiDungTomTatAi != null) {
+            tvNoiDungTomTatAi.setText("");
+            tvNoiDungTomTatAi.setVisibility(View.GONE);
+        }
 
         TienDoCaNhan td = db.layTienDo(userId, hocLieu.getId());
         if (td != null) {
@@ -442,7 +447,10 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             public void onSuccess(String resultText) {
                 if (isFinishing() || isDestroyed()) return;
                 datTrangThaiDangXuLyAi(false, null);
-                tvNoiDungTomTatAi.setText(dinhDangVanBanAi(resultText));
+                if (tvNoiDungTomTatAi != null) {
+                    tvNoiDungTomTatAi.setText(dinhDangVanBanAi(resultText));
+                    tvNoiDungTomTatAi.setVisibility(View.VISIBLE);
+                }
             }
 
             @Override
@@ -450,7 +458,10 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 datTrangThaiDangXuLyAi(false, null);
                 String thongBao = dinhDangVanBanAi(errorMessage);
-                tvNoiDungTomTatAi.setText(thongBao);
+                if (tvNoiDungTomTatAi != null) {
+                    tvNoiDungTomTatAi.setText(thongBao);
+                    tvNoiDungTomTatAi.setVisibility(View.VISIBLE);
+                }
 
                 Toast.makeText(ChiTietHocLieuActivity.this, thongBao, Toast.LENGTH_LONG).show();
             }
@@ -484,7 +495,12 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("5 câu trắc nghiệm từ Gemini")
                 .setMessage(noiDungCauHoi)
-                .setPositiveButton("Đưa vào khung AI", (dialog, which) -> tvNoiDungTomTatAi.setText(noiDungCauHoi))
+                .setPositiveButton("Đưa vào khung AI", (dialog, which) -> {
+                    if (tvNoiDungTomTatAi != null) {
+                        tvNoiDungTomTatAi.setText(noiDungCauHoi);
+                        tvNoiDungTomTatAi.setVisibility(View.VISIBLE);
+                    }
+                })
                 .setNegativeButton("Đóng", null)
                 .show();
     }
@@ -527,8 +543,9 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private void datTrangThaiDangXuLyAi(boolean dangChay, String thongBaoTam) {
         btnTomTatAi.setEnabled(!dangChay);
         btnTracNghiemAi.setEnabled(!dangChay);
-        if (dangChay && thongBaoTam != null) {
+        if (dangChay && thongBaoTam != null && tvNoiDungTomTatAi != null) {
             tvNoiDungTomTatAi.setText(thongBaoTam);
+            tvNoiDungTomTatAi.setVisibility(View.VISIBLE);
         }
     }
 

@@ -12,12 +12,15 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarMain"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/bg_screen"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/home_header_start"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:title="" />
+        app:popupTheme="@style/ThemeOverlay.Material3.Light"
+        app:title="@string/app_name"
+        app:titleTextColor="@color/text_white" />
 
     <ScrollView
         android:id="@+id/scrollHome"
@@ -34,172 +37,37 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="20dp"
             android:paddingBottom="24dp">
 
-            <FrameLayout
-                android:id="@+id/btnAvatar"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:clickable="true"
-                android:contentDescription="Mở thông tin cá nhân"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackgroundBorderless"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:cardBackgroundColor="@color/primary"
-                    app:cardCornerRadius="23dp"
-                    app:cardElevation="0dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_margin="2dp"
-                        app:cardBackgroundColor="@color/primary_soft"
-                        app:cardCornerRadius="21dp"
-                        app:cardElevation="0dp">
-
-                        <TextView
-                            android:id="@+id/tvAvatarChuCai"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:text="M"
-                            android:textColor="@color/primary"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:id="@+id/imgAvatar"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@null"
-                            android:scaleType="centerCrop" />
-                    </androidx.cardview.widget.CardView>
-                </androidx.cardview.widget.CardView>
-
-                <androidx.cardview.widget.CardView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:layout_gravity="bottom|end"
-                    app:cardBackgroundColor="@color/bg_screen"
-                    app:cardCornerRadius="6dp"
-                    app:cardElevation="0dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_margin="2dp"
-                        app:cardBackgroundColor="#10B981"
-                        app:cardCornerRadius="4dp"
-                        app:cardElevation="0dp" />
-                </androidx.cardview.widget.CardView>
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/tvloichao"
+            <!-- Royal blue header backdrop inspired by homepage.png -->
+            <View
+                android:id="@+id/bgHeaderBlue"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/greeting_evening"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                app:layout_constraintBottom_toTopOf="@id/tvten"
-                app:layout_constraintEnd_toStartOf="@id/cardThongBao"
-                app:layout_constraintStart_toEndOf="@id/btnAvatar"
-                app:layout_constraintTop_toTopOf="@id/btnAvatar"
-                app:layout_constraintVertical_chainStyle="packed" />
-
-            <TextView
-                android:id="@+id/tvten"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:ellipsize="end"
-                android:letterSpacing="-0.01"
-                android:maxLines="1"
-                android:text="@string/app_name"
-                android:textColor="@color/primary"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="@id/btnAvatar"
-                app:layout_constraintEnd_toStartOf="@id/cardThongBao"
-                app:layout_constraintStart_toEndOf="@id/btnAvatar"
-                app:layout_constraintTop_toBottomOf="@id/tvloichao" />
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardThongBao"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                app:cardBackgroundColor="#E6EAF2"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:layout_constraintBottom_toBottomOf="@id/btnAvatar"
+                android:layout_height="128dp"
+                android:background="@drawable/bg_home_header_blue"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/btnAvatar">
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_margin="1dp"
-                    app:cardBackgroundColor="@color/text_white"
-                    app:cardCornerRadius="21dp"
-                    app:cardElevation="0dp">
-
-                    <ImageButton
-                        android:id="@+id/btnthongbao"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Thông báo"
-                        android:padding="10dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_notifications"
-                        app:tint="@color/text_primary" />
-                </androidx.cardview.widget.CardView>
-            </androidx.cardview.widget.CardView>
-
-            <TextView
-                android:id="@+id/tvBadgeThongBao"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:background="@drawable/bg_rounded_12"
-                android:backgroundTint="@color/rose"
-                android:elevation="2dp"
-                android:gravity="center"
-                android:textColor="@color/text_white"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="@id/cardThongBao"
-                app:layout_constraintTop_toTopOf="@id/cardThongBao" />
-
+            <!-- Search bar + QR inside blue header -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layoutSearch"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginTop="18dp"
-                android:background="@drawable/bg_input_field"
+                android:layout_height="46dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_home_search_pill"
                 android:paddingStart="14dp"
-                android:paddingEnd="6dp"
-                app:layout_constraintEnd_toEndOf="parent"
+                android:paddingEnd="4dp"
+                app:layout_constraintEnd_toStartOf="@id/cardThongBao"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnAvatar">
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:id="@+id/ivtimkiem"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:contentDescription="@null"
                     android:src="@drawable/tk"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -213,6 +81,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_marginEnd="4dp"
                     android:background="@null"
+                    android:ellipsize="end"
                     android:hint="@string/search_materials_hint"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
@@ -230,35 +99,180 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Quét mã QR học liệu"
+                    android:contentDescription="@string/qr_scan_content_desc"
                     android:padding="8dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_qr_scanner"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:tint="#958592" />
+                    app:tint="@color/text_secondary" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <!-- Notification bell on blue header with red badge -->
+            <FrameLayout
+                android:id="@+id/cardThongBao"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="10dp"
+                app:layout_constraintBottom_toBottomOf="@id/layoutSearch"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/layoutSearch">
+
+                <ImageButton
+                    android:id="@+id/btnthongbao"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/notifications_content_desc"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_notifications"
+                    app:tint="@color/text_white" />
+
+                <TextView
+                    android:id="@+id/tvBadgeThongBao"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_rounded_12"
+                    android:backgroundTint="@color/rose"
+                    android:gravity="center"
+                    android:textColor="@color/text_white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="3"
+                    tools:visibility="visible" />
+            </FrameLayout>
+
+            <!-- Floating white greeting card bridging header and body -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cardGreeting"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_home_greeting_card"
+                android:elevation="3dp"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutSearch">
+
+                <FrameLayout
+                    android:id="@+id/btnAvatar"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_home_avatar_ring"
+                    android:clickable="true"
+                    android:contentDescription="@string/avatar_content_desc"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        app:cardBackgroundColor="@color/home_avatar_bg"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="0dp">
+
+                        <TextView
+                            android:id="@+id/tvAvatarChuCai"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="@string/avatar_default"
+                            android:textColor="@color/home_accent"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
+                            tools:text="M" />
+
+                        <ImageView
+                            android:id="@+id/imgAvatar"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop" />
+                    </androidx.cardview.widget.CardView>
+
+                    <View
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_home_online_dot" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvloichao"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/greeting_evening"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toTopOf="@id/tvten"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/btnAvatar"
+                    app:layout_constraintTop_toTopOf="@id/btnAvatar"
+                    app:layout_constraintVertical_chainStyle="packed" />
+
+                <TextView
+                    android:id="@+id/tvten"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/home_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    app:layout_constraintBottom_toBottomOf="@id/btnAvatar"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/btnAvatar"
+                    app:layout_constraintTop_toBottomOf="@id/tvloichao" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- Format filter spinner matching pill rounded corners -->
             <Spinner
                 android:id="@+id/spnDinhDang"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_input_field"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_input_pill"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layoutSearch" />
+                app:layout_constraintTop_toBottomOf="@id/cardGreeting" />
 
+            <!-- Hero Continue Learning card -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/thanhtiendo"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_featured_card"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_home_hero_card"
                 android:clickable="true"
+                android:elevation="2dp"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
                 android:paddingHorizontal="18dp"
@@ -285,9 +299,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="Chưa có học liệu đang học\nHãy chọn một học liệu để bắt đầu"
+                    android:text="@string/home_continue_empty"
                     android:textColor="@color/text_white"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -312,7 +326,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="0%"
+                    android:text="@string/home_percent_zero"
                     android:textColor="@color/text_white"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -321,11 +335,14 @@
                     app:layout_constraintTop_toBottomOf="@id/tvtieptuchoc" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <!-- Training fields header -->
             <TextView
                 android:id="@+id/tvlinhvucdt"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/training_fields"
                 android:textColor="@color/text_primary"
                 android:textSize="17sp"
@@ -338,19 +355,23 @@
                 android:id="@+id/tvtonglinhvuc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="4 lĩnh vực"
-                android:textColor="@color/text_secondary"
+                android:layout_marginEnd="16dp"
+                android:text="@string/home_fields_count"
+                android:textColor="@color/home_accent"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 app:layout_constraintBaseline_toBaselineOf="@id/tvlinhvucdt"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+            <!-- 2-column stacked card grid: prevents clipping on small screens -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/thecntt"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_marginTop="12dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_card_rounded"
+                android:background="@drawable/bg_home_greeting_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -362,45 +383,44 @@
 
                 <ImageView
                     android:id="@+id/imglogocntt"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_rounded_12"
-                    android:backgroundTint="@color/primary_soft"
+                    android:backgroundTint="@color/home_avatar_bg"
                     android:contentDescription="@null"
-                    android:padding="9dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_code"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/primary" />
+                    app:tint="@color/home_accent" />
 
                 <TextView
                     android:id="@+id/tvtieudecntt"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="CNTT"
+                    android:text="@string/home_field_cntt"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imglogocntt"
-                    app:layout_constraintTop_toTopOf="@id/imglogocntt" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/imglogocntt" />
 
                 <TextView
                     android:id="@+id/tvtonghlcntt"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="48 học liệu"
+                    android:text="@string/home_field_cntt_count"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imglogocntt"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvtieudecntt" />
 
                 <ProgressBar
@@ -408,11 +428,11 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="6dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
-                    android:progressTint="@color/primary"
+                    android:progressTint="@color/home_accent"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -424,7 +444,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:background="@drawable/bg_card_rounded"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_home_greeting_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -435,12 +456,12 @@
 
                 <ImageView
                     android:id="@+id/imgtoan"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_rounded_12"
                     android:backgroundTint="@color/amber_soft"
                     android:contentDescription="@null"
-                    android:padding="9dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_functions"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -450,30 +471,29 @@
                     android:id="@+id/tvtieudetoan"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Toán"
+                    android:text="@string/home_field_math"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgtoan"
-                    app:layout_constraintTop_toTopOf="@id/imgtoan" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/imgtoan" />
 
                 <TextView
                     android:id="@+id/tvCountMath"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="32 học liệu"
+                    android:text="@string/home_field_math_count"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgtoan"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvtieudetoan" />
 
                 <ProgressBar
@@ -481,7 +501,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="6dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
@@ -496,9 +516,10 @@
                 android:id="@+id/thengoaingu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_marginTop="12dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_card_rounded"
+                android:background="@drawable/bg_home_greeting_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -510,12 +531,12 @@
 
                 <ImageView
                     android:id="@+id/imgngoaingu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_rounded_12"
                     android:backgroundTint="@color/teal_soft"
                     android:contentDescription="@null"
-                    android:padding="9dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_langue"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -524,30 +545,29 @@
                     android:id="@+id/tvtieudengoaingu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Ngoại ngữ"
+                    android:text="@string/home_field_lang"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgngoaingu"
-                    app:layout_constraintTop_toTopOf="@id/imgngoaingu" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/imgngoaingu" />
 
                 <TextView
                     android:id="@+id/tvtonghlngoaingu"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="27 học liệu"
+                    android:text="@string/home_field_lang_count"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgngoaingu"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvtieudengoaingu" />
 
                 <ProgressBar
@@ -555,7 +575,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="6dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
@@ -571,7 +591,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:background="@drawable/bg_card_rounded"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_home_greeting_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
@@ -582,12 +603,12 @@
 
                 <ImageView
                     android:id="@+id/imgkinhte"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:background="@drawable/bg_rounded_12"
                     android:backgroundTint="@color/rose_soft"
                     android:contentDescription="@null"
-                    android:padding="9dp"
+                    android:padding="10dp"
                     android:src="@drawable/ic_bar_chart"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -597,30 +618,29 @@
                     android:id="@+id/tvtieudekinhte"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="10dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Kinh tế"
+                    android:text="@string/home_field_econ"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgkinhte"
-                    app:layout_constraintTop_toTopOf="@id/imgkinhte" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/imgkinhte" />
 
                 <TextView
                     android:id="@+id/tvtonghlkinhte"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="21 học liệu"
+                    android:text="@string/home_field_econ_count"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/imgkinhte"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvtieudekinhte" />
 
                 <ProgressBar
@@ -628,7 +648,7 @@
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="6dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="0"
                     android:progressDrawable="@drawable/progress_horizontal_primary"
@@ -639,12 +659,15 @@
                     app:layout_constraintTop_toBottomOf="@id/tvtonghlkinhte" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <!-- Weekly statistics card -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/thethongke"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
                 android:layout_marginTop="18dp"
-                android:background="@drawable/bg_card_rounded"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_home_greeting_card"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -667,7 +690,7 @@
                     android:id="@+id/cardWeeklyBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/primary_soft"
+                    app:cardBackgroundColor="@color/home_avatar_bg"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
                     app:layout_constraintBottom_toBottomOf="@id/tvtieudethongke"
@@ -680,8 +703,8 @@
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
-                        android:text="0 phút"
-                        android:textColor="@color/primary"
+                        android:text="@string/home_weekly_zero"
+                        android:textColor="@color/home_accent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </androidx.cardview.widget.CardView>
@@ -798,7 +821,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT2"
-                        app:layout_constraintStart_toStartOf="@id/barT2" />
+                        app:layout_constraintStart_toStartOf="@id/barT2"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblT3"
@@ -809,7 +833,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT3"
-                        app:layout_constraintStart_toStartOf="@id/barT3" />
+                        app:layout_constraintStart_toStartOf="@id/barT3"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblT4"
@@ -820,7 +845,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT4"
-                        app:layout_constraintStart_toStartOf="@id/barT4" />
+                        app:layout_constraintStart_toStartOf="@id/barT4"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblT5"
@@ -831,7 +857,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT5"
-                        app:layout_constraintStart_toStartOf="@id/barT5" />
+                        app:layout_constraintStart_toStartOf="@id/barT5"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblT6"
@@ -842,7 +869,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT6"
-                        app:layout_constraintStart_toStartOf="@id/barT6" />
+                        app:layout_constraintStart_toStartOf="@id/barT6"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblT7"
@@ -853,7 +881,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barT7"
-                        app:layout_constraintStart_toStartOf="@id/barT7" />
+                        app:layout_constraintStart_toStartOf="@id/barT7"
+                        tools:ignore="HardcodedText" />
 
                     <TextView
                         android:id="@+id/lblCN"
@@ -864,7 +893,8 @@
                         android:textSize="12sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="@id/barCN"
-                        app:layout_constraintStart_toStartOf="@id/barCN" />
+                        app:layout_constraintStart_toStartOf="@id/barCN"
+                        tools:ignore="HardcodedText" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -875,7 +905,7 @@
         android:id="@+id/dividerBottomNav"
         android:layout_width="0dp"
         android:layout_height="1dp"
-        android:background="#E8ECF4"
+        android:background="@color/home_border_subtle"
         app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -889,7 +919,7 @@
         android:elevation="8dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp"
+        android:paddingHorizontal="6dp"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -909,7 +939,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/pillTongQuan"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="30dp"
                 app:cardBackgroundColor="@color/primary_soft"
                 app:cardCornerRadius="15dp"
@@ -930,8 +960,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Trang chủ"
+                android:text="@string/nav_home"
                 android:textColor="@color/primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -950,7 +981,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/pillHocLieu"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="30dp"
                 app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="15dp"
@@ -971,8 +1002,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Tài liệu đọc"
+                android:text="@string/nav_materials"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -990,7 +1022,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/pillLichDoc"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="30dp"
                 app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="15dp"
@@ -1011,6 +1043,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/reading_schedule_title"
                 android:textColor="@color/text_secondary"
@@ -1030,7 +1063,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/pillDaLuu"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="30dp"
                 app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="15dp"
@@ -1051,6 +1084,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/nav_saved"
                 android:textColor="@color/text_secondary"
@@ -1071,7 +1105,7 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/pillQuayLaiAdmin"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="30dp"
                 app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="15dp"
@@ -1092,8 +1126,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Quản trị"
+                android:text="@string/nav_admin"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>

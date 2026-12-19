@@ -34,4 +34,14 @@
     <color name="rose_soft">#FCE7EC</color>
 
     <color name="neutral_soft">#F1F5F9</color>
+
+    <!-- Home Screen (aligned with homepage reference) -->
+    <color name="home_header_start">#0B4CC9</color>
+    <color name="home_header_end">#1565D8</color>
+    <color name="home_accent">#1565D8</color>
+    <color name="home_hero_start">#1565D8</color>
+    <color name="home_hero_end">#2563EB</color>
+    <color name="home_border_subtle">#E4EAF4</color>
+    <color name="home_avatar_bg">#EBF2FF</color>
+    <color name="home_online_dot">#10B981</color>
 </resources>
