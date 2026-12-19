@@ -2,6 +2,8 @@ package com.example.myapplication.util;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.view.MenuItem;
 
 import com.example.myapplication.ChiTietHocLieuActivity;
 import com.example.myapplication.ChinhSuaTrangCaNhanActivity;
@@ -10,9 +12,13 @@ import com.example.myapplication.DanhSachHocLieuActivity;
 import com.example.myapplication.LichDocActivity;
 import com.example.myapplication.MainActivity;
 import com.example.myapplication.MucDoActivity;
+import com.example.myapplication.QuanTriVienActivity;
+import com.example.myapplication.R;
 import com.example.myapplication.ThemSuaHocLieuActivity;
 import com.example.myapplication.TrangCaNhanActivity;
 import com.example.myapplication.model.HocLieu;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
 
 public final class DieuHuongManHinh {
 
@@ -31,6 +37,71 @@ public final class DieuHuongManHinh {
     public static final String CHE_DO_DA_LUU = "DA_LUU";
     public static final String CHE_DO_TIM_KIEM = "TIM_KIEM";
 
+    public static void moQuanTriVien(Context context) {
+        if (context == null) return;
+        SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+        String vaiTro = prefs.getString(EXTRA_VAI_TRO, "QUAN_TRI");
+        String email = prefs.getString(EXTRA_EMAIL, "");
+        String hoTen = prefs.getString(EXTRA_HO_TEN, "");
+        moQuanTriVien(context, vaiTro, email, hoTen);
+    }
+
+    public static void moQuanTriVien(Context context, String vaiTro, String email, String hoTen) {
+        if (context == null) return;
+        Intent intent = new Intent(context, QuanTriVienActivity.class);
+        intent.putExtra(EXTRA_VAI_TRO, vaiTro);
+        intent.putExtra(EXTRA_EMAIL, email);
+        intent.putExtra(EXTRA_HO_TEN, hoTen);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        context.startActivity(intent);
+    }
+
+    public static void capNhatHienThiNavAdmin(Context context, BottomNavigationView bottomNavigationView) {
+        if (context == null || bottomNavigationView == null) return;
+        SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+        String vaiTro = prefs.getString(EXTRA_VAI_TRO, "SINH_VIEN");
+        MenuItem itemAdmin = bottomNavigationView.getMenu().findItem(R.id.nav_quay_lai_admin);
+        if (itemAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            itemAdmin.setVisible(isQuanTri);
+        }
+        bottomNavigationView.setLabelVisibilityMode(NavigationBarView.LABEL_VISIBILITY_LABELED);
+    }
+
+    public static void setupBottomNavigationView(Context context, BottomNavigationView bottomNavigationView, int selectedItemId) {
+        if (context == null || bottomNavigationView == null) return;
+
+        capNhatHienThiNavAdmin(context, bottomNavigationView);
+
+        if (selectedItemId != 0) {
+            bottomNavigationView.setSelectedItemId(selectedItemId);
+        }
+
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_quay_lai_admin) {
+                moQuanTriVien(context);
+                return true;
+            } else if (itemId == R.id.nav_trang_chu) {
+                SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+                moTrangChu(context, prefs.getString(EXTRA_VAI_TRO, "SINH_VIEN"),
+                        prefs.getString(EXTRA_EMAIL, ""), prefs.getString(EXTRA_HO_TEN, ""));
+                return true;
+            } else if (itemId == R.id.nav_tai_lieu) {
+                SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+                moDanhSachTheoCheDo(context, CHE_DO_TAT_CA, prefs.getString(EXTRA_VAI_TRO, "SINH_VIEN"));
+                return true;
+            } else if (itemId == R.id.nav_lich_doc) {
+                moLichDoc(context);
+                return true;
+            } else if (itemId == R.id.nav_da_luu) {
+                SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+                moDanhSachTheoCheDo(context, CHE_DO_DA_LUU, prefs.getString(EXTRA_VAI_TRO, "SINH_VIEN"));
+                return true;
+            }
+            return false;
+        });
+    }
     public static void moTrangChu(Context context, String vaiTro, String email, String hoTen) {
         if (context == null) return;
         Intent intent = new Intent(context, MainActivity.class);
@@ -96,8 +167,16 @@ public final class DieuHuongManHinh {
     }
 
     public static void moLichDoc(Context context) {
+        moLichDoc(context, null);
+    }
+
+    public static void moLichDoc(Context context, HocLieu hocLieu) {
         if (context == null) return;
-        context.startActivity(new Intent(context, LichDocActivity.class));
+        Intent intent = new Intent(context, LichDocActivity.class);
+        if (hocLieu != null) {
+            intent.putExtra(EXTRA_HOC_LIEU, hocLieu);
+        }
+        context.startActivity(intent);
     }
 
     public static void moTrangCaNhan(Context context, String vaiTro, String email, String hoTen) {
