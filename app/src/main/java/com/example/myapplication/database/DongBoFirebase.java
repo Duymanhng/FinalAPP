@@ -329,23 +329,30 @@ public class DongBoFirebase {
     }
 
     public static void dongBoLichDocVeMay(Context context, String userId, Runnable khiHoanTat) {
-        if (context == null || userId == null || userId.trim().isEmpty()) return;
+        if (context == null || userId == null || userId.trim().isEmpty()) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
         DatabaseHelper db = DatabaseHelper.getInstance(context.getApplicationContext());
         layNode(NODE_LICH_DOC).child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    int dem = 0;
-                    for (DataSnapshot child : snapshot.getChildren()) {
-                        LichDoc ld = child.getValue(LichDoc.class);
-                        if (ld != null) {
-                            if (ld.getId() == null) ld.setId(child.getKey());
-                            if (ld.getUserId() == null) ld.setUserId(userId);
-                            db.luuLichDocTuMayChu(ld);
-                            dem++;
+                try {
+                    if (snapshot.exists()) {
+                        int dem = 0;
+                        for (DataSnapshot child : snapshot.getChildren()) {
+                            LichDoc ld = child.getValue(LichDoc.class);
+                            if (ld != null) {
+                                if (ld.getId() == null) ld.setId(child.getKey());
+                                if (ld.getUserId() == null) ld.setUserId(userId);
+                                db.luuLichDocTuMayChu(ld);
+                                dem++;
+                            }
                         }
+                        Log.d(TAG, "Da dong bo " + dem + " lich doc cho " + userId);
                     }
-                    Log.d(TAG, "Da dong bo " + dem + " lich doc cho " + userId);
+                } catch (Exception e) {
+                    Log.e(TAG, "Loi dong bo lich doc: " + e.getMessage());
                 }
                 if (khiHoanTat != null) khiHoanTat.run();
             }

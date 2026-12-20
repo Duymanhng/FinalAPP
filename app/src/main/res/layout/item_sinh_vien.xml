@@ -32,6 +32,15 @@
             android:textColor="@color/teal"
             android:textSize="17sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/imgAvatarSv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/avatar"
+            android:visibility="gone" />
     </androidx.cardview.widget.CardView>
 
     <TextView

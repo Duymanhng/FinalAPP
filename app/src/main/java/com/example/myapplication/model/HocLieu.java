@@ -104,8 +104,20 @@ public class HocLieu implements Serializable {
         return thoiLuongHoacSoTrang;
     }
 
-    public void setThoiLuongHoacSoTrang(String thoiLuongHoacSoTrang) {
-        this.thoiLuongHoacSoTrang = thoiLuongHoacSoTrang;
+    public void setThoiLuongHoacSoTrang(Object thoiLuongHoacSoTrang) {
+        if (thoiLuongHoacSoTrang == null) {
+            this.thoiLuongHoacSoTrang = null;
+        } else if (thoiLuongHoacSoTrang instanceof Number) {
+            Number num = (Number) thoiLuongHoacSoTrang;
+            double d = num.doubleValue();
+            if (d == Math.floor(d) && !Double.isInfinite(d) && !Double.isNaN(d)) {
+                this.thoiLuongHoacSoTrang = String.valueOf(num.longValue());
+            } else {
+                this.thoiLuongHoacSoTrang = String.valueOf(d);
+            }
+        } else {
+            this.thoiLuongHoacSoTrang = String.valueOf(thoiLuongHoacSoTrang);
+        }
     }
 
     public double getDiemDanhGia() {

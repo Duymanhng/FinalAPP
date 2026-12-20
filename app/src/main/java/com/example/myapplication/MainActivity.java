@@ -576,6 +576,19 @@ public class MainActivity extends AppCompatActivity {
         View mucHocLieu = findViewById(R.id.muchoclieu);
         View mucLichDoc = findViewById(R.id.muclichdoc);
         View mucDaLuu = findViewById(R.id.mucdaluu);
+        View mucCaNhan = findViewById(R.id.mucCaNhan);
+        View btnAvatarBottom = findViewById(R.id.btnAvatarBottom);
+        if (mucCaNhan != null) {
+            mucCaNhan.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MainActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        if (btnAvatarBottom != null) {
+            btnAvatarBottom.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MainActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        
 
         if (mucTongQuan != null) {
             mucTongQuan.setOnClickListener(v -> {

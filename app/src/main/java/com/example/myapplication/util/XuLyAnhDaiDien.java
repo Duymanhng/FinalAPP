@@ -9,6 +9,8 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.example.myapplication.R;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
@@ -65,11 +67,11 @@ public final class XuLyAnhDaiDien {
             }
         } else {
             if (img != null) {
-                img.setImageDrawable(null);
-                img.setVisibility(View.GONE);
+                img.setImageResource(R.drawable.avatar);
+                img.setVisibility(View.VISIBLE);
             }
             if (tvChuCai != null) {
-                tvChuCai.setVisibility(View.VISIBLE);
+                tvChuCai.setVisibility(View.GONE);
             }
         }
     }

@@ -10,6 +10,10 @@
         android:icon="@drawable/ic_description"
         android:title="Tài liệu đọc" />
     <item
+        android:id="@+id/nav_ca_nhan"
+        android:icon="@drawable/ic_person"
+        android:title="Cá nhân" />
+    <item
         android:id="@+id/nav_lich_doc"
         android:icon="@drawable/ic_calendar"
         android:title="Lịch đọc" />
