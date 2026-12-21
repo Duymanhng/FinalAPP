@@ -296,8 +296,7 @@ public class MucDoActivity extends AppCompatActivity {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         SharedPreferences prefsTienDo = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
         String currentUserId = DongBoFirebase.layUserIdHienTai(this);
-        SharedPreferences prefsDanhSach = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(this, currentUserId);
-        Set<String> dsHoanThanh = prefsDanhSach.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>());
+        Set<String> dsHoanThanh = BaoCaoTienDoHelper.layTapMaHoanThanhTheoUser(this, currentUserId);
 
         List<HocLieu> dsCoBan = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Cơ bản");
         List<HocLieu> dsTrungBinh = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Trung bình");

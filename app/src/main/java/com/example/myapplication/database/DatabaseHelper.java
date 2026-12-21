@@ -250,9 +250,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void luuHocLieuTuMayChu(HocLieu hl) {
         if (hl == null || hl.getId() == null || hl.getId().trim().isEmpty()) return;
+        hl.setId(hl.getId().trim());
+        if (hl.getTieuDe() == null) {
+            hl.setTieuDe("");
+        }
         HocLieu cu = layHocLieuBaoGomDaXoa(hl.getId());
-        if (cu != null && cu.getCapNhatLuc() > hl.getCapNhatLuc() && hl.getCapNhatLuc() > 0) {
-            return;
+        if (cu != null) {
+            boolean cuLaDuLieuMauRongLink = (cu.getDuongDan() == null || cu.getDuongDan().trim().isEmpty())
+                    && hl.getDuongDan() != null && !hl.getDuongDan().trim().isEmpty();
+            if (!cuLaDuLieuMauRongLink) {
+                if (cu.getDaDongBo() == 0 && (hl.getCapNhatLuc() <= 0 || cu.getCapNhatLuc() > hl.getCapNhatLuc())) {
+                    return;
+                }
+                if (cu.getDaDongBo() == 1 && hl.getCapNhatLuc() > 0 && cu.getCapNhatLuc() > hl.getCapNhatLuc()) {
+                    return;
+                }
+            }
         }
         hl.setDaDongBo(1);
         getWritableDatabase().insertWithOnConflict(TABLE_HOC_LIEU, null, toValuesHocLieu(hl), SQLiteDatabase.CONFLICT_REPLACE);
@@ -292,13 +305,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         List<HocLieu> list = new ArrayList<>();
         StringBuilder q = new StringBuilder("SELECT * FROM " + TABLE_HOC_LIEU + " WHERE " + COL_DA_XOA + " = 0");
         List<String> args = new ArrayList<>();
-        if (linhVuc != null && !linhVuc.isEmpty() && !linhVuc.equalsIgnoreCase("Tất cả")) {
-            q.append(" AND ").append(COL_LINH_VUC).append(" = ?");
-            args.add(linhVuc);
+        if (linhVuc != null && !linhVuc.trim().isEmpty() && !linhVuc.trim().equalsIgnoreCase("Tất cả")) {
+            String lv = linhVuc.trim();
+            if (lv.equalsIgnoreCase("Toán") || lv.equalsIgnoreCase("Toán học") || lv.equalsIgnoreCase("Toán ứng dụng")) {
+                q.append(" AND (TRIM(").append(COL_LINH_VUC).append(") = ? OR TRIM(")
+                        .append(COL_LINH_VUC).append(") = ? OR TRIM(")
+                        .append(COL_LINH_VUC).append(") = ?)");
+                args.add("Toán");
+                args.add("Toán học");
+                args.add("Toán ứng dụng");
+            } else {
+                q.append(" AND TRIM(").append(COL_LINH_VUC).append(") = ?");
+                args.add(lv);
+            }
         }
-        if (mucDo != null && !mucDo.isEmpty() && !mucDo.equalsIgnoreCase("Tất cả")) {
-            q.append(" AND ").append(COL_MUC_DO).append(" = ?");
-            args.add(mucDo);
+        if (mucDo != null && !mucDo.trim().isEmpty() && !mucDo.trim().equalsIgnoreCase("Tất cả")) {
+            q.append(" AND TRIM(").append(COL_MUC_DO).append(") = ?");
+            args.add(mucDo.trim());
         }
         try (Cursor c = getReadableDatabase().rawQuery(q.toString(), args.toArray(new String[0]))) {
             while (c.moveToNext()) list.add(cursorToHocLieu(c));
@@ -582,7 +605,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         List<LichDoc> list = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(
                 "SELECT * FROM " + TABLE_LICH_DOC + " WHERE " + COL_DA_DONG_BO + " = 0", null)) {
-            while (c.moveToNext()) list.add(cursorToLichDoc(c));
+            while (c.moveToNext()) {
+                LichDoc ld = cursorToLichDoc(c);
+                if (ld != null) list.add(ld);
+            }
         }
         return list;
     }
