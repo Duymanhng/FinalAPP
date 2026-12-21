@@ -86,4 +86,26 @@
     <string name="so_buoi_doc">%d buổi đọc</string>
     <string name="profile_change_password">Đổi mật khẩu</string>
     <string name="profile_change_password_subtitle">Xác thực email bằng mã 4 chữ số</string>
+
+    <!-- Home Screen -->
+    <string name="avatar_default">M</string>
+    <string name="avatar_content_desc">Mở thông tin cá nhân</string>
+    <string name="notifications_content_desc">Thông báo</string>
+    <string name="qr_scan_content_desc">Quét mã QR học liệu</string>
+    <string name="home_subtitle">Sẵn sàng cho buổi học hôm nay</string>
+    <string name="home_continue_empty">Chưa có học liệu đang học\nHãy chọn một học liệu để bắt đầu</string>
+    <string name="home_fields_count">4 lĩnh vực</string>
+    <string name="home_percent_zero">0%</string>
+    <string name="home_weekly_zero">0 phút</string>
+    <string name="home_field_cntt">CNTT</string>
+    <string name="home_field_cntt_count">48 học liệu</string>
+    <string name="home_field_math">Toán</string>
+    <string name="home_field_math_count">32 học liệu</string>
+    <string name="home_field_lang">Ngoại ngữ</string>
+    <string name="home_field_lang_count">27 học liệu</string>
+    <string name="home_field_econ">Kinh tế</string>
+    <string name="home_field_econ_count">21 học liệu</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_materials">Tài liệu đọc</string>
+    <string name="nav_admin">Quản trị</string>
 </resources>

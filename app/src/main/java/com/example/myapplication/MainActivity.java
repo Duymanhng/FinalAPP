@@ -102,8 +102,10 @@ public class MainActivity extends AppCompatActivity {
         email = nonNull(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
         hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
 
-        boolean cheDoXemUser = getIntent().getBooleanExtra("CHE_DO_XEM_USER", false);
-        if ("QUAN_TRI".equalsIgnoreCase(vaiTro) && !cheDoXemUser) {
+        boolean xemNhuHocVien = getIntent().getBooleanExtra("CHE_DO_XEM_USER", false)
+                || getIntent().getBooleanExtra("MO_TU_ADMIN", false)
+                || getIntent().getBooleanExtra("XEM_NHU_SINH_VIEN", false);
+        if ("QUAN_TRI".equalsIgnoreCase(vaiTro) && !xemNhuHocVien) {
             Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
             adminIntent.putExtra("VAI_TRO", vaiTro);
             adminIntent.putExtra("EMAIL", email);
@@ -162,6 +164,11 @@ public class MainActivity extends AppCompatActivity {
         }
         hienThiThongTinNguoiDung();
         capNhatTrangThaiTab(0);
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+        }
         capNhatDuLieuTrangChu();
         capNhatThongKeTuan();
         handlerThongKe.removeCallbacks(runnableCapNhatThongKe);
@@ -569,6 +576,19 @@ public class MainActivity extends AppCompatActivity {
         View mucHocLieu = findViewById(R.id.muchoclieu);
         View mucLichDoc = findViewById(R.id.muclichdoc);
         View mucDaLuu = findViewById(R.id.mucdaluu);
+        View mucCaNhan = findViewById(R.id.mucCaNhan);
+        View btnAvatarBottom = findViewById(R.id.btnAvatarBottom);
+        if (mucCaNhan != null) {
+            mucCaNhan.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MainActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        if (btnAvatarBottom != null) {
+            btnAvatarBottom.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MainActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        
 
         if (mucTongQuan != null) {
             mucTongQuan.setOnClickListener(v -> {
@@ -598,6 +618,15 @@ public class MainActivity extends AppCompatActivity {
                 DieuHuongManHinh.moDanhSachTheoCheDo(
                         MainActivity.this, DieuHuongManHinh.CHE_DO_DA_LUU, vaiTro
                 );
+            });
+        }
+
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+            mucQuayLaiAdmin.setOnClickListener(v -> {
+                DieuHuongManHinh.moQuanTriVien(MainActivity.this, vaiTro, email, hoTen);
             });
         }
     }

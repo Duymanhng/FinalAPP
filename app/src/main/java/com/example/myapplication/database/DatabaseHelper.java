@@ -509,17 +509,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private LichDoc cursorToLichDoc(Cursor c) {
-        LichDoc ld = new LichDoc();
-        ld.setId(c.getString(c.getColumnIndexOrThrow(COL_ID)));
-        ld.setUserId(c.getString(c.getColumnIndexOrThrow(COL_USER_ID)));
-        ld.setHocLieuId(c.getString(c.getColumnIndexOrThrow(COL_HOC_LIEU_ID)));
-        ld.setTieuDe(c.getString(c.getColumnIndexOrThrow(COL_TIEU_DE)));
-        ld.setThoiGianNhac(c.getString(c.getColumnIndexOrThrow(COL_THOI_GIAN_NHAC)));
-        ld.setDaHoanThanh(c.getInt(c.getColumnIndexOrThrow(COL_DA_HOAN_THANH)) == 1);
-        ld.setCapNhatLuc(c.getLong(c.getColumnIndexOrThrow(COL_CAP_NHAT_LUC)));
-        ld.setDaDongBo(c.getInt(c.getColumnIndexOrThrow(COL_DA_DONG_BO)));
-        ld.setDaXoa(c.getInt(c.getColumnIndexOrThrow(COL_DA_XOA)));
-        return ld;
+        if (c == null) return null;
+        try {
+            LichDoc ld = new LichDoc();
+            ld.setId(c.getString(c.getColumnIndexOrThrow(COL_ID)));
+            ld.setUserId(c.getString(c.getColumnIndexOrThrow(COL_USER_ID)));
+            ld.setHocLieuId(c.getString(c.getColumnIndexOrThrow(COL_HOC_LIEU_ID)));
+            ld.setTieuDe(c.getString(c.getColumnIndexOrThrow(COL_TIEU_DE)));
+            ld.setThoiGianNhac(c.getString(c.getColumnIndexOrThrow(COL_THOI_GIAN_NHAC)));
+            ld.setDaHoanThanh(c.getInt(c.getColumnIndexOrThrow(COL_DA_HOAN_THANH)) == 1);
+            ld.setCapNhatLuc(c.getLong(c.getColumnIndexOrThrow(COL_CAP_NHAT_LUC)));
+            ld.setDaDongBo(c.getInt(c.getColumnIndexOrThrow(COL_DA_DONG_BO)));
+            ld.setDaXoa(c.getInt(c.getColumnIndexOrThrow(COL_DA_XOA)));
+            return ld;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     public long luuLichDoc(LichDoc ld) {
@@ -560,7 +566,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try (Cursor c = getReadableDatabase().rawQuery(
                 "SELECT * FROM " + TABLE_LICH_DOC + " WHERE " + COL_USER_ID + " = ? AND " + COL_DA_XOA + " = 0 ORDER BY " + COL_CAP_NHAT_LUC + " DESC",
                 new String[]{userId})) {
-            while (c.moveToNext()) list.add(cursorToLichDoc(c));
+            if (c != null) {
+                while (c.moveToNext()) {
+                    LichDoc ld = cursorToLichDoc(c);
+                    if (ld != null) list.add(ld);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return list;
     }

@@ -47,6 +47,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
     private TextView tvChuyenNganh;
     private TextView tvKhoaHoc;
     private TextView tvSoDienThoai;
+    private TextView tvSubtitleNhacHoc;
 
     private String hoTen = "";
     private String email = "";
@@ -124,9 +125,18 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             });
         }
 
-        findViewById(R.id.rowThongBaoCaNhan).setOnClickListener(v ->
-                Toast.makeText(this, "Đã bật nhắc học lúc 20:00 mỗi tối", Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.rowThongBaoCaNhan).setOnClickListener(v -> {
+            Intent intent = new Intent(TrangCaNhanActivity.this, ChinhSuaTrangCaNhanActivity.class);
+            intent.putExtra("VAI_TRO", vaiTro);
+            intent.putExtra("HO_TEN", hoTen);
+            intent.putExtra("EMAIL", email);
+            intent.putExtra("MA_SINH_VIEN", maSinhVien);
+            intent.putExtra("CHUYEN_NGANH", chuyenNganh);
+            intent.putExtra("KHOA_HOC", khoaHoc);
+            intent.putExtra("SO_DIEN_THOAI", soDienThoai);
+            intent.putExtra("SCROLL_TO_NHAC_HOC", true);
+            chinhSuaLauncher.launch(intent);
+        });
 
         findViewById(R.id.rowTaiLieuDaLuu).setOnClickListener(v -> {
             DieuHuongManHinh.moDanhSachTheoCheDo(TrangCaNhanActivity.this, DieuHuongManHinh.CHE_DO_DA_LUU, vaiTro);
@@ -180,6 +190,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         tvChuyenNganh = findViewById(R.id.tvChuyenNganh);
         tvKhoaHoc = findViewById(R.id.tvKhoaHoc);
         tvSoDienThoai = findViewById(R.id.tvSoDienThoai);
+        tvSubtitleNhacHoc = findViewById(R.id.tvSubtitleNhacHoc);
     }
 
     private void hienThiThongTin() {
@@ -254,7 +265,23 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             tvSoTaiLieuDaLuu.setText(soLuongDaLuu + " tài liệu đã đánh dấu");
         }
 
-        int mucTieuGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        int mucTieuGio = 7;
+        try {
+            mucTieuGio = Math.round(prefs.getFloat("MUC_TIEU_TUAN_GIO", 7f));
+        } catch (ClassCastException e) {
+            mucTieuGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        }
+
+        boolean nhacHocBatTat = prefs.getBoolean("NHAC_HOC_BAT_TAT", true);
+        int gioNhacHoc = prefs.getInt("GIO_NHAC_HOC", 20);
+        if (tvSubtitleNhacHoc != null) {
+            if (nhacHocBatTat) {
+                tvSubtitleNhacHoc.setVisibility(View.VISIBLE);
+                tvSubtitleNhacHoc.setText(String.format(Locale.ROOT, "Nhắc lịch đọc lúc %02d:00 mỗi ngày", gioNhacHoc));
+            } else {
+                tvSubtitleNhacHoc.setVisibility(View.GONE);
+            }
+        }
         long mucTieuTuanGiay = mucTieuGio * 3600L;
         int phanTramMucTieu = (int) Math.min(100, Math.max(0, Math.round((tongGiayTuan * 100f) / mucTieuTuanGiay)));
         String daHocStr = ThongKeThoiGianHelper.dinhDangTongThoiGian(tongGiayTuan);
