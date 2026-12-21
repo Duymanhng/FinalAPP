@@ -32,7 +32,6 @@ import com.example.myapplication.util.PomodoroDialog;
 import com.example.myapplication.util.TtsHelper;
 import com.google.android.material.button.MaterialButton;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -43,11 +42,15 @@ import androidx.activity.result.contract.ActivityResultContracts;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.graphics.Typeface;
 import com.example.myapplication.util.LichOnTapManager;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+
+import android.content.ActivityNotFoundException;
+import android.provider.CalendarContract;
+
+import com.example.myapplication.util.BaoCaoTienDoHelper;
 
 public class ChiTietHocLieuActivity extends AppCompatActivity {
 
@@ -119,7 +122,6 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     private boolean daChamDiemBaiLam = false;
     private boolean dangXuLyAi = false;
     private LichOnTapManager lichOnTapManager;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -379,9 +381,9 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
             return false;
         }
-        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
-        Set<String> dsMaHoanThanh = prefs.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, null);
-        return dsMaHoanThanh != null && dsMaHoanThanh.contains(hocLieu.getId().trim());
+        String currentUserId = DongBoFirebase.layUserIdHienTai(this);
+        Set<String> dsMaHoanThanh = BaoCaoTienDoHelper.layTapMaHoanThanhTheoUser(this, currentUserId);
+        return dsMaHoanThanh.contains(hocLieu.getId().trim());
     }
 
     private void capNhatNhanNutHoanThanh() {
@@ -457,11 +459,13 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         View nutPomodoro = findViewById(R.id.nutpomodoro);
         if (nutPomodoro != null) {
             nutPomodoro.setOnClickListener(v -> batDauHoacChuyenTrangThaiPomodoro());
-            nutPomodoro.setOnLongClickListener(v -> {
+        }
+        View nutMenuPomodoro = findViewById(R.id.nutmenupomodoro);
+        if (nutMenuPomodoro != null) {
+            nutMenuPomodoro.setOnClickListener(v -> {
                 if (pomodoroDialog != null) {
                     pomodoroDialog.hienThiMenuDieuKhien(ChiTietHocLieuActivity.this);
                 }
-                return true;
             });
         }
 
@@ -491,11 +495,12 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
             return;
         }
 
+        userId = DongBoFirebase.layUserIdHienTai(this);
         String linhVuc = nonNull(hocLieu.getLinhVuc(), "CNTT").trim();
         String mucDo = nonNull(hocLieu.getMucDo(), "Trung bình").trim();
 
         int[] macDinh = layMacDinhMucDo(linhVuc, mucDo);
-        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
+        SharedPreferences prefs = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(this, userId);
         String prefix = (linhVuc + "_" + mucDo).toLowerCase(Locale.ROOT).replace(" ", "_");
 
         int tongSoBai = prefs.getInt(prefix + "_tong", macDinh[1]);
@@ -504,9 +509,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
                 tongSoBai
         );
 
-        Set<String> dsMaHoanThanh = new HashSet<>(
-                prefs.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>())
-        );
+        Set<String> dsMaHoanThanh = BaoCaoTienDoHelper.layTapMaHoanThanhTheoUser(this, userId);
         boolean daHoanThanh = dsMaHoanThanh.contains(hocLieu.getId().trim());
 
         DanhSachHocLieuActivity.chuyenTrangThaiHoanThanhHocLieu(
@@ -1138,25 +1141,38 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         String thoiGianDinhDang = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
                 .format(new Date(thoiGianOnTapMillis));
 
-        if (trangThai == LichOnTapManager.LOAI_BAO_THUC_CHINH_XAC) {
-            Toast.makeText(
-                    this,
-                    "Đã đặt lịch ôn tập \"" + tieuDe + "\" lúc " + thoiGianDinhDang,
-                    Toast.LENGTH_SHORT
-            ).show();
-        } else if (trangThai == LichOnTapManager.LOAI_BAO_THUC_KHONG_CHINH_XAC) {
-            Toast.makeText(
-                    this,
-                    "Đã đặt lịch ôn tập \"" + tieuDe + "\" lúc " + thoiGianDinhDang
-                            + " (chế độ báo thức linh hoạt)",
-                    Toast.LENGTH_LONG
-            ).show();
+        if (trangThai == LichOnTapManager.LOAI_BAO_THUC_CHINH_XAC
+                || trangThai == LichOnTapManager.LOAI_BAO_THUC_KHONG_CHINH_XAC) {
+            String ghiChuCheDo = (trangThai == LichOnTapManager.LOAI_BAO_THUC_KHONG_CHINH_XAC)
+                    ? "\n(Lưu ý: chế độ báo thức linh hoạt)"
+                    : "";
+            new AlertDialog.Builder(this)
+                    .setTitle("Đã đặt lịch ôn tập")
+                    .setMessage("Đã hẹn nhắc ôn tập \"" + tieuDe + "\" lúc " + thoiGianDinhDang + "." + ghiChuCheDo)
+                    .setPositiveButton("Thêm vào Google Calendar", (dialog, which) ->
+                            themLichOnTapVaoCalendar(tieuDe, moTa, thoiGianOnTapMillis))
+                    .setNegativeButton("Đóng", null)
+                    .show();
         } else {
             Toast.makeText(
                     this,
                     "Không thể đặt lịch ôn tập. Vui lòng kiểm tra lại thời gian.",
                     Toast.LENGTH_SHORT
             ).show();
+        }
+    }
+
+    private void themLichOnTapVaoCalendar(String tieuDe, String moTa, long batDauMillis) {
+        Intent intent = new Intent(Intent.ACTION_INSERT)
+                .setData(CalendarContract.Events.CONTENT_URI)
+                .putExtra(CalendarContract.Events.TITLE, "Ôn tập: " + tieuDe)
+                .putExtra(CalendarContract.Events.DESCRIPTION, moTa.isEmpty() ? "Lịch ôn tập học liệu EduTier" : moTa)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, batDauMillis)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, batDauMillis + 30 * 60 * 1000L);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "Không tìm thấy ứng dụng Lịch", Toast.LENGTH_SHORT).show();
         }
     }
 

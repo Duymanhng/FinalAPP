@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import com.example.myapplication.util.BaoCaoTienDoHelper;
+
 public class MucDoActivity extends AppCompatActivity {
 
     private static final String PREFS_TIEN_DO_APP = "edutier_tien_do_hoc_lieu";
@@ -293,7 +295,8 @@ public class MucDoActivity extends AppCompatActivity {
     private void hienThiTienDoTheoLinhVuc(String tenLinhVuc) {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         SharedPreferences prefsTienDo = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
-        SharedPreferences prefsDanhSach = getSharedPreferences(DanhSachHocLieuActivity.PREFS_TIEN_DO, MODE_PRIVATE);
+        String currentUserId = DongBoFirebase.layUserIdHienTai(this);
+        SharedPreferences prefsDanhSach = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(this, currentUserId);
         Set<String> dsHoanThanh = prefsDanhSach.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>());
 
         List<HocLieu> dsCoBan = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Cơ bản");
@@ -456,9 +459,8 @@ public class MucDoActivity extends AppCompatActivity {
         String prefix = (linhVuc.trim() + "_" + mucDo.trim())
                 .toLowerCase(java.util.Locale.ROOT)
                 .replace(" ", "_");
-        android.content.SharedPreferences prefs = context.getSharedPreferences(
-                PREFS_TIEN_DO_APP, android.content.Context.MODE_PRIVATE
-        );
+        String currentUserId = DongBoFirebase.layUserIdHienTai(context);
+        SharedPreferences prefs = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(context, currentUserId);
         int tongHopLe = Math.max(0, tongHocLieu);
         int hoanThanhHopLe = Math.max(0, Math.min(hoanThanh, tongHopLe));
 

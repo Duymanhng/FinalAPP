@@ -6,6 +6,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -295,19 +296,8 @@ public class PomodoroDialog {
                 .putString(key("state"), trangThai)
                 .apply();
     }
-
     public void hienThiMenuDieuKhien(Context uiContext) {
-        String actionChinh;
-        if (STATE_RUNNING.equals(trangThai)) {
-            actionChinh = "Tạm dừng phiên";
-        } else if (STATE_PAUSED.equals(trangThai)) {
-            actionChinh = "Tiếp tục phiên";
-        } else {
-            actionChinh = "Bắt đầu phiên";
-        }
-
         String[] actions = {
-                actionChinh,
                 "Đặt lại thời gian",
                 "Đặt thời lượng (5 / 10 / 15 / 25 / Tùy chỉnh phút)",
                 "Thêm lịch học vào Calendar",
@@ -319,18 +309,15 @@ public class PomodoroDialog {
                 .setItems(actions, (dialog, which) -> {
                     switch (which) {
                         case 0:
-                            toggle(uiContext);
-                            break;
-                        case 1:
                             reset(uiContext);
                             break;
-                        case 2:
+                        case 1:
                             hienThiChonThoiLuong(uiContext);
                             break;
-                        case 3:
+                        case 2:
                             themVaoCalendar(uiContext);
                             break;
-                        case 4:
+                        case 3:
                             guiEmailPhienHoc(uiContext);
                             break;
                         default:
@@ -671,10 +658,16 @@ public class PomodoroDialog {
         long triggerAtElapsed = SystemClock.elapsedRealtime() + Math.max(0L, delayMs);
         PendingIntent pendingIntent = taoAlarmPendingIntent(ctx, hocLieuId, tieuDe, thoiLuongMs, sessionId, requestCode);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
+            } else {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
         } else {
-            alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
+            alarmManager.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAtElapsed, pendingIntent);
         }
     }
 
@@ -751,9 +744,9 @@ public class PomodoroDialog {
                 .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, batDau)
                 .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, ketThuc);
 
-        if (intent.resolveActivity(uiContext.getPackageManager()) != null) {
+        try {
             uiContext.startActivity(intent);
-        } else {
+        } catch (ActivityNotFoundException e) {
             Toast.makeText(uiContext, "Không tìm thấy ứng dụng Lịch", Toast.LENGTH_SHORT).show();
         }
     }
@@ -769,15 +762,15 @@ public class PomodoroDialog {
         intent.putExtra(Intent.EXTRA_SUBJECT, "Phiên học Pomodoro: " + tieuDeHocLieu);
         intent.putExtra(Intent.EXTRA_TEXT, moTaTrangThai + " cho học liệu: " + tieuDeHocLieu);
 
-        if (intent.resolveActivity(uiContext.getPackageManager()) != null) {
+        try {
             uiContext.startActivity(intent);
-        } else {
+        } catch (ActivityNotFoundException e) {
             Toast.makeText(uiContext, "Không tìm thấy ứng dụng Email", Toast.LENGTH_SHORT).show();
         }
     }
 
     public static String formatTime(long millis) {
-        long tongGiay = Math.max(0L, millis / 1000L);
+        long tongGiay = Math.max(0L, (millis + 999L) / 1000L);
         long phut = tongGiay / 60L;
         long giay = tongGiay % 60L;
         return String.format(Locale.US, "%02d:%02d", phut, giay);

@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import com.example.myapplication.util.BaoCaoTienDoHelper;
+
 public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     public static final String PREFS_TIEN_DO = "edutier_tien_do_hoc_lieu";
@@ -451,9 +453,14 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             return;
         }
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_TIEN_DO, MODE_PRIVATE);
+        String currentUserId = (userId != null && !userId.trim().isEmpty())
+                ? userId.trim()
+                : DongBoFirebase.layUserIdHienTai(this);
+
+        SharedPreferences prefs = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(this, currentUserId);
+        String keyHoanThanh = BaoCaoTienDoHelper.layKeyHoanThanhTheoUser(currentUserId);
         Set<String> dsMaHoanThanh = new HashSet<>(
-                prefs.getStringSet(KEY_DS_HOAN_THANH, new HashSet<>())
+                prefs.getStringSet(keyHoanThanh, Collections.emptySet())
         );
 
         int tongSoBai = 0;
@@ -494,9 +501,11 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             return;
         }
 
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_TIEN_DO, Context.MODE_PRIVATE);
+        String currentUserId = DongBoFirebase.layUserIdHienTai(context);
+        SharedPreferences prefs = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(context, currentUserId);
+        String keyHoanThanh = BaoCaoTienDoHelper.layKeyHoanThanhTheoUser(currentUserId);
         Set<String> dsMaHoanThanh = new HashSet<>(
-                prefs.getStringSet(KEY_DS_HOAN_THANH, new HashSet<>())
+                prefs.getStringSet(keyHoanThanh, Collections.emptySet())
         );
 
         String ma = hocLieu.getId().trim();
@@ -513,7 +522,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
             Toast.makeText(context, "Đã đánh dấu hoàn thành học liệu", Toast.LENGTH_SHORT).show();
         }
 
-        prefs.edit().putStringSet(KEY_DS_HOAN_THANH, dsMaHoanThanh).apply();
+        prefs.edit().putStringSet(keyHoanThanh, new HashSet<>(dsMaHoanThanh)).apply();
 
         if (hocLieu.getLinhVuc() != null && !hocLieu.getLinhVuc().trim().isEmpty()
                 && hocLieu.getMucDo() != null && !hocLieu.getMucDo().trim().isEmpty()
