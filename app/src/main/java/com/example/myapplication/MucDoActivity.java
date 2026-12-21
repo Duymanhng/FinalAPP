@@ -2,21 +2,32 @@ package com.example.myapplication;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.util.DieuHuongManHinh;
+import com.example.myapplication.util.XuLyAnhDaiDien;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+
+import com.example.myapplication.util.BaoCaoTienDoHelper;
 
 public class MucDoActivity extends AppCompatActivity {
 
@@ -34,24 +45,35 @@ public class MucDoActivity extends AppCompatActivity {
     private View khungThongBaoLenCap;
     private TextView trangThaiNangCao, phanTramNangCao, moTaNangCao;
 
+    private CardView pillTongQuan, pillHocLieu, pillLichDoc, pillDaLuu;
+    private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
+    private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.muc_do_hoc);
 
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
         Intent intent = getIntent();
         if (intent != null) {
             String extraVaiTro = intent.getStringExtra(DieuHuongManHinh.EXTRA_VAI_TRO);
             if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
                 vaiTro = extraVaiTro.trim();
+            } else {
+                vaiTro = prefs.getString("VAI_TRO", "SINH_VIEN");
             }
             String extraEmail = intent.getStringExtra(DieuHuongManHinh.EXTRA_EMAIL);
-            if (extraEmail != null) {
+            if (extraEmail != null && !extraEmail.trim().isEmpty()) {
                 email = extraEmail.trim();
+            } else {
+                email = prefs.getString("EMAIL", "");
             }
             String extraHoTen = intent.getStringExtra(DieuHuongManHinh.EXTRA_HO_TEN);
-            if (extraHoTen != null) {
+            if (extraHoTen != null && !extraHoTen.trim().isEmpty()) {
                 hoTen = extraHoTen.trim();
+            } else {
+                hoTen = prefs.getString("HO_TEN", "");
             }
             String extraLinhVuc = intent.getStringExtra(DieuHuongManHinh.EXTRA_LINH_VUC);
             if (extraLinhVuc != null && !extraLinhVuc.trim().isEmpty()) {
@@ -65,11 +87,22 @@ public class MucDoActivity extends AppCompatActivity {
         }
 
         anhXaViewTienDo();
+        anhXaBottomNav();
+        hienThiThongTinNguoiDung();
         hienThiTienDoTheoLinhVuc(linhVuc);
+        thietLapThanhDieuHuongDuoi();
+        capNhatTrangThaiTab(1);
 
         ImageButton btnQuayLai = findViewById(R.id.nutquaylai);
         if (btnQuayLai != null) {
             btnQuayLai.setOnClickListener(v -> finish());
+        }
+
+        View cardProfileTop = findViewById(R.id.cardProfileTop);
+        if (cardProfileTop != null) {
+            cardProfileTop.setOnClickListener(v ->
+                    DieuHuongManHinh.moTrangCaNhan(MucDoActivity.this, vaiTro, email, hoTen)
+            );
         }
 
         View theCoBan = findViewById(R.id.thecoban);
@@ -91,7 +124,145 @@ public class MucDoActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String savedHoTen = prefs.getString("HO_TEN", "");
+        String savedEmail = prefs.getString("EMAIL", "");
+        if (!savedHoTen.trim().isEmpty()) {
+            hoTen = savedHoTen.trim();
+        }
+        if (!savedEmail.trim().isEmpty()) {
+            email = savedEmail.trim();
+        }
+        hienThiThongTinNguoiDung();
         hienThiTienDoTheoLinhVuc(linhVuc);
+        capNhatTrangThaiTab(1);
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void hienThiThongTinNguoiDung() {
+        ImageView imgAvatarTop = findViewById(R.id.imgAvatarTop);
+        TextView tvAvatarChuCaiTop = findViewById(R.id.tvAvatarChuCaiTop);
+        if (tvAvatarChuCaiTop != null) {
+            String nameToUse = hoTen != null && !hoTen.trim().isEmpty() ? hoTen.trim() : email;
+            if (nameToUse == null || nameToUse.trim().isEmpty()) {
+                nameToUse = "M";
+            }
+            String avatarChar = nameToUse.substring(0, 1).toUpperCase(Locale.ROOT);
+            tvAvatarChuCaiTop.setText(avatarChar);
+        }
+        String anhDaiDien = "";
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        if (db != null) {
+            TaiKhoan tk = db.layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
+            if (tk != null && tk.getAnhDaiDien() != null) {
+                anhDaiDien = tk.getAnhDaiDien();
+            }
+        }
+        XuLyAnhDaiDien.hienThiAvatar(imgAvatarTop, tvAvatarChuCaiTop, anhDaiDien);
+    }
+
+    private void anhXaBottomNav() {
+        pillTongQuan = findViewById(R.id.pillTongQuan);
+        pillHocLieu = findViewById(R.id.pillHocLieu);
+        pillLichDoc = findViewById(R.id.pillLichDoc);
+        pillDaLuu = findViewById(R.id.pillDaLuu);
+
+        iconTongQuan = findViewById(R.id.icontongquan);
+        iconHocLieu = findViewById(R.id.iconhoclieu);
+        iconLichDoc = findViewById(R.id.iconlichdoc);
+        iconDaLuu = findViewById(R.id.icondaluu);
+
+        chuTongQuan = findViewById(R.id.chutongquan);
+        chuHocLieu = findViewById(R.id.chuhoclieu);
+        chuLichDoc = findViewById(R.id.chulichdoc);
+        chuDaLuu = findViewById(R.id.chudaluu);
+    }
+
+    private void thietLapThanhDieuHuongDuoi() {
+        View mucTongQuan = findViewById(R.id.muctongquan);
+        View mucHocLieu = findViewById(R.id.muchoclieu);
+        View mucCaNhan = findViewById(R.id.mucCaNhan);
+        View btnAvatarBottom = findViewById(R.id.btnAvatarBottom);
+        View mucLichDoc = findViewById(R.id.muclichdoc);
+        View mucDaLuu = findViewById(R.id.mucdaluu);
+
+        if (mucTongQuan != null) {
+            mucTongQuan.setOnClickListener(v -> {
+                capNhatTrangThaiTab(0);
+                DieuHuongManHinh.moTrangChu(MucDoActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        if (mucHocLieu != null) {
+            mucHocLieu.setOnClickListener(v -> {
+                capNhatTrangThaiTab(1);
+                DieuHuongManHinh.moDanhSachTheoCheDo(
+                        MucDoActivity.this, DieuHuongManHinh.CHE_DO_TAT_CA, vaiTro
+                );
+            });
+        }
+        if (mucCaNhan != null) {
+            mucCaNhan.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MucDoActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        if (btnAvatarBottom != null) {
+            btnAvatarBottom.setOnClickListener(v -> {
+                DieuHuongManHinh.moTrangCaNhan(MucDoActivity.this, vaiTro, email, hoTen);
+            });
+        }
+        if (mucLichDoc != null) {
+            mucLichDoc.setOnClickListener(v -> {
+                capNhatTrangThaiTab(2);
+                DieuHuongManHinh.moLichDoc(MucDoActivity.this);
+            });
+        }
+        if (mucDaLuu != null) {
+            mucDaLuu.setOnClickListener(v -> {
+                capNhatTrangThaiTab(3);
+                DieuHuongManHinh.moDanhSachTheoCheDo(
+                        MucDoActivity.this, DieuHuongManHinh.CHE_DO_DA_LUU, vaiTro
+                );
+            });
+        }
+
+        View mucQuayLaiAdmin = findViewById(R.id.nav_quay_lai_admin);
+        if (mucQuayLaiAdmin != null) {
+            boolean isQuanTri = "QUAN_TRI".equalsIgnoreCase(vaiTro);
+            mucQuayLaiAdmin.setVisibility(isQuanTri ? View.VISIBLE : View.GONE);
+            mucQuayLaiAdmin.setOnClickListener(v -> {
+                DieuHuongManHinh.moQuanTriVien(MucDoActivity.this, vaiTro, email, hoTen);
+            });
+        }
+    }
+
+    private void capNhatTrangThaiTab(int viTriTab) {
+        capNhatMotTab(pillTongQuan, iconTongQuan, chuTongQuan, viTriTab == 0);
+        capNhatMotTab(pillHocLieu, iconHocLieu, chuHocLieu, viTriTab == 1);
+        capNhatMotTab(pillLichDoc, iconLichDoc, chuLichDoc, viTriTab == 2);
+        capNhatMotTab(pillDaLuu, iconDaLuu, chuDaLuu, viTriTab == 3);
+    }
+
+    private void capNhatMotTab(CardView pill, ImageView icon, TextView text, boolean dangChon) {
+        int activeColor = ContextCompat.getColor(this, R.color.primary);
+        int activeSoftColor = ContextCompat.getColor(this, R.color.primary_soft);
+        int inactiveColor = ContextCompat.getColor(this, R.color.text_secondary);
+        int transparentColor = ContextCompat.getColor(this, android.R.color.transparent);
+
+        if (pill != null) {
+            pill.setCardBackgroundColor(dangChon ? activeSoftColor : transparentColor);
+        }
+        if (icon != null) {
+            ImageViewCompat.setImageTintList(
+                    icon, ColorStateList.valueOf(dangChon ? activeColor : inactiveColor)
+            );
+        }
+        if (text != null) {
+            text.setTextColor(dangChon ? activeColor : inactiveColor);
+        }
     }
 
     private void moDanhSachTheoMucDo(String mucDo) {
@@ -124,8 +295,8 @@ public class MucDoActivity extends AppCompatActivity {
     private void hienThiTienDoTheoLinhVuc(String tenLinhVuc) {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         SharedPreferences prefsTienDo = getSharedPreferences(PREFS_TIEN_DO_APP, MODE_PRIVATE);
-        SharedPreferences prefsDanhSach = getSharedPreferences(DanhSachHocLieuActivity.PREFS_TIEN_DO, MODE_PRIVATE);
-        Set<String> dsHoanThanh = prefsDanhSach.getStringSet(DanhSachHocLieuActivity.KEY_DS_HOAN_THANH, new HashSet<>());
+        String currentUserId = DongBoFirebase.layUserIdHienTai(this);
+        Set<String> dsHoanThanh = BaoCaoTienDoHelper.layTapMaHoanThanhTheoUser(this, currentUserId);
 
         List<HocLieu> dsCoBan = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Cơ bản");
         List<HocLieu> dsTrungBinh = db.layDanhSachTheoLinhVucVaMucDo(tenLinhVuc, "Trung bình");
@@ -287,9 +458,8 @@ public class MucDoActivity extends AppCompatActivity {
         String prefix = (linhVuc.trim() + "_" + mucDo.trim())
                 .toLowerCase(java.util.Locale.ROOT)
                 .replace(" ", "_");
-        android.content.SharedPreferences prefs = context.getSharedPreferences(
-                PREFS_TIEN_DO_APP, android.content.Context.MODE_PRIVATE
-        );
+        String currentUserId = DongBoFirebase.layUserIdHienTai(context);
+        SharedPreferences prefs = BaoCaoTienDoHelper.layPrefsHoanThanhTheoUser(context, currentUserId);
         int tongHopLe = Math.max(0, tongHocLieu);
         int hoanThanhHopLe = Math.max(0, Math.min(hoanThanh, tongHopLe));
 

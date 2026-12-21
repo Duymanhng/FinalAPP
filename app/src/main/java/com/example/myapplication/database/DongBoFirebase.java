@@ -23,6 +23,7 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class DongBoFirebase {
 
@@ -261,6 +262,14 @@ public class DongBoFirebase {
         DatabaseHelper db = DatabaseHelper.getInstance(appContext);
         String userId = layUserIdHienTai(appContext);
 
+        boolean coUser = !"khach".equals(userId);
+        AtomicInteger demConLai = new AtomicInteger(coUser ? 4 : 2);
+        Runnable baoXongMotLuong = () -> {
+            if (demConLai.decrementAndGet() == 0 && khiHoanTat != null) {
+                khiHoanTat.run();
+            }
+        };
+
         layNode(NODE_HOC_LIEU).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -273,28 +282,37 @@ public class DongBoFirebase {
                 } else {
                     int dem = 0;
                     for (DataSnapshot child : snapshot.getChildren()) {
-                        HocLieu hl = child.getValue(HocLieu.class);
-                        if (hl != null && hl.getId() != null && !hl.getId().trim().isEmpty()) {
-                            db.luuHocLieuTuMayChu(hl);
-                            dem++;
+                        try {
+                            HocLieu hl = child.getValue(HocLieu.class);
+                            if (hl != null) {
+                                if (hl.getId() == null || hl.getId().trim().isEmpty()) {
+                                    hl.setId(child.getKey());
+                                }
+                                if (hl.getId() != null && !hl.getId().trim().isEmpty()) {
+                                    db.luuHocLieuTuMayChu(hl);
+                                    dem++;
+                                }
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Bo qua hoc lieu loi du lieu [" + child.getKey() + "]: " + e.getMessage());
                         }
                     }
                     Log.d(TAG, "Da dong bo " + dem + " hoc lieu tu Firebase ve SQLite");
                 }
-                if (khiHoanTat != null) khiHoanTat.run();
+                baoXongMotLuong.run();
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 Log.e(TAG, "Loi dong bo hoc lieu: " + error.getMessage());
-                if (khiHoanTat != null) khiHoanTat.run();
+                baoXongMotLuong.run();
             }
         });
 
-        dongBoThongBaoVeMay(appContext, khiHoanTat);
-        if (!"khach".equals(userId)) {
-            dongBoTienDoVeMay(appContext, userId, khiHoanTat);
-            dongBoLichDocVeMay(appContext, userId, khiHoanTat);
+        dongBoThongBaoVeMay(appContext, baoXongMotLuong);
+        if (coUser) {
+            dongBoTienDoVeMay(appContext, userId, baoXongMotLuong);
+            dongBoLichDocVeMay(appContext, userId, baoXongMotLuong);
         }
     }
 
@@ -329,23 +347,30 @@ public class DongBoFirebase {
     }
 
     public static void dongBoLichDocVeMay(Context context, String userId, Runnable khiHoanTat) {
-        if (context == null || userId == null || userId.trim().isEmpty()) return;
+        if (context == null || userId == null || userId.trim().isEmpty()) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
         DatabaseHelper db = DatabaseHelper.getInstance(context.getApplicationContext());
         layNode(NODE_LICH_DOC).child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    int dem = 0;
-                    for (DataSnapshot child : snapshot.getChildren()) {
-                        LichDoc ld = child.getValue(LichDoc.class);
-                        if (ld != null) {
-                            if (ld.getId() == null) ld.setId(child.getKey());
-                            if (ld.getUserId() == null) ld.setUserId(userId);
-                            db.luuLichDocTuMayChu(ld);
-                            dem++;
+                try {
+                    if (snapshot.exists()) {
+                        int dem = 0;
+                        for (DataSnapshot child : snapshot.getChildren()) {
+                            LichDoc ld = child.getValue(LichDoc.class);
+                            if (ld != null) {
+                                if (ld.getId() == null) ld.setId(child.getKey());
+                                if (ld.getUserId() == null) ld.setUserId(userId);
+                                db.luuLichDocTuMayChu(ld);
+                                dem++;
+                            }
                         }
+                        Log.d(TAG, "Da dong bo " + dem + " lich doc cho " + userId);
                     }
-                    Log.d(TAG, "Da dong bo " + dem + " lich doc cho " + userId);
+                } catch (Exception e) {
+                    Log.e(TAG, "Loi dong bo lich doc: " + e.getMessage());
                 }
                 if (khiHoanTat != null) khiHoanTat.run();
             }

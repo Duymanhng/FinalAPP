@@ -46,6 +46,18 @@ public class QuanTriVienActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        ImageButton btnMoHocVien = findViewById(R.id.nutmohocvien);
+        if (btnMoHocVien != null) {
+            btnMoHocVien.setOnClickListener(v -> {
+                Intent intent = new Intent(QuanTriVienActivity.this, MainActivity.class);
+                intent.putExtra("VAI_TRO", vaiTro);
+                intent.putExtra("EMAIL", email);
+                intent.putExtra("HO_TEN", hoTen);
+                intent.putExtra("MO_TU_ADMIN", true);
+                startActivity(intent);
+            });
+        }
+
         findViewById(R.id.nutquanlyhoclieu).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
         findViewById(R.id.nutxemtatca).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
 

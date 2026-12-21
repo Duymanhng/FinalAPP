@@ -7,12 +7,14 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
@@ -32,9 +34,17 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     private TextView tvAvatarChuCai;
     private ImageView imgAvatarCaNhan;
     private TextView tvChuyenNganhChon;
+    private TextView tvGiaTriMucTieu;
+    private SeekBar seekBarMucTieu;
     private TextView[] chipMucTieus;
+    private TextView tvGiaTriGioNhac;
+    private SeekBar seekBarGioNhac;
+    private SwitchCompat swNhacHoc;
+    private TextView[] chipGioNhacs;
     private String anhDaiDienBase64 = "";
-    private int mucTieuTuanGio = 7;
+    private float mucTieuTuanGio = 7.0f;
+    private int gioNhacHoc = 20;
+    private boolean nhacHocBatTat = true;
 
     private final ActivityResultLauncher<String> chonAnhLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
@@ -61,12 +71,24 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         tvAvatarChuCai = findViewById(R.id.tvAvatarChuCai);
         imgAvatarCaNhan = findViewById(R.id.imgAvatarCaNhan);
         tvChuyenNganhChon = findViewById(R.id.tvChuyenNganhChon);
+        tvGiaTriMucTieu = findViewById(R.id.tvGiaTriMucTieu);
+        seekBarMucTieu = findViewById(R.id.seekBarMucTieu);
+        tvGiaTriGioNhac = findViewById(R.id.tvGiaTriGioNhac);
+        seekBarGioNhac = findViewById(R.id.seekBarGioNhac);
+        swNhacHoc = findViewById(R.id.swNhacHoc);
 
         chipMucTieus = new TextView[]{
                 findViewById(R.id.chipMucTieu3h),
                 findViewById(R.id.chipMucTieu5h),
                 findViewById(R.id.chipMucTieu7h),
                 findViewById(R.id.chipMucTieu10h)
+        };
+
+        chipGioNhacs = new TextView[]{
+                findViewById(R.id.chipGioNhac07h),
+                findViewById(R.id.chipGioNhac12h),
+                findViewById(R.id.chipGioNhac18h),
+                findViewById(R.id.chipGioNhac20h)
         };
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
@@ -115,16 +137,77 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             menu.show();
         });
 
-        for (TextView chip : chipMucTieus) {
-            chip.setOnClickListener(v -> chonMucTieu(chip));
+        findViewById(R.id.chipMucTieu3h).setOnClickListener(v -> capNhatMucTieuTuDo(3.0f, true));
+        findViewById(R.id.chipMucTieu5h).setOnClickListener(v -> capNhatMucTieuTuDo(5.0f, true));
+        findViewById(R.id.chipMucTieu7h).setOnClickListener(v -> capNhatMucTieuTuDo(7.0f, true));
+        findViewById(R.id.chipMucTieu10h).setOnClickListener(v -> capNhatMucTieuTuDo(10.0f, true));
+
+        findViewById(R.id.chipGioNhac07h).setOnClickListener(v -> capNhatGioNhacTuDo(7, true));
+        findViewById(R.id.chipGioNhac12h).setOnClickListener(v -> capNhatGioNhacTuDo(12, true));
+        findViewById(R.id.chipGioNhac18h).setOnClickListener(v -> capNhatGioNhacTuDo(18, true));
+        findViewById(R.id.chipGioNhac20h).setOnClickListener(v -> capNhatGioNhacTuDo(20, true));
+
+        if (seekBarGioNhac != null) {
+            seekBarGioNhac.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        int gio = progress + 1;
+                        capNhatGioNhacTuDo(gio, false);
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar seekBar) {}
+
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
         }
 
-        mucTieuTuanGio = prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
-        hienThiMucTieuChon(mucTieuTuanGio);
+        if (seekBarMucTieu != null) {
+            seekBarMucTieu.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        float gio = 1.0f + progress * 0.5f;
+                        capNhatMucTieuTuDo(gio, false);
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar seekBar) {}
+
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+        }
+
+        try {
+            mucTieuTuanGio = prefs.getFloat("MUC_TIEU_TUAN_GIO", 7.0f);
+        } catch (ClassCastException e) {
+            mucTieuTuanGio = (float) prefs.getInt("MUC_TIEU_TUAN_GIO", 7);
+        }
+        capNhatMucTieuTuDo(mucTieuTuanGio, true);
+
+        gioNhacHoc = prefs.getInt("GIO_NHAC_HOC", 20);
+        nhacHocBatTat = prefs.getBoolean("NHAC_HOC_BAT_TAT", true);
+        capNhatGioNhacTuDo(gioNhacHoc, true);
+        if (swNhacHoc != null) {
+            swNhacHoc.setChecked(nhacHocBatTat);
+        }
 
         if (getIntent().getBooleanExtra("SCROLL_TO_MUC_TIEU", false)) {
             android.widget.ScrollView scrollView = findViewById(R.id.scrollChinhSua);
             View targetView = findViewById(R.id.khungMucTieuHocTap);
+            if (scrollView != null && targetView != null) {
+                scrollView.post(() -> scrollView.smoothScrollTo(0, targetView.getTop()));
+            }
+        }
+
+        if (getIntent().getBooleanExtra("SCROLL_TO_NHAC_HOC", false)) {
+            android.widget.ScrollView scrollView = findViewById(R.id.scrollChinhSua);
+            View targetView = findViewById(R.id.khungThongBaoNhacHoc);
             if (scrollView != null && targetView != null) {
                 scrollView.post(() -> scrollView.smoothScrollTo(0, targetView.getTop()));
             }
@@ -167,6 +250,8 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             db.luuTaiKhoan(tk);
             DongBoFirebase.dayTaiKhoanLenMay(this, tk);
 
+            nhacHocBatTat = swNhacHoc != null && swNhacHoc.isChecked();
+
             prefs.edit()
                     .putString("USER_ID", userId)
                     .putString("HO_TEN", tenMoi)
@@ -175,7 +260,10 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                     .putString("SO_DIEN_THOAI", sdtMoi)
                     .putString("KHOA_HOC", khoaHocMoi)
                     .putString("CHUYEN_NGANH", chuyenNganhMoi)
-                    .putInt("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
+                    .putFloat("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
+                    .putInt("GIO_NHAC_HOC", gioNhacHoc)
+                    .putBoolean("NHAC_HOC_BAT_TAT", nhacHocBatTat)
+                    .putBoolean("DA_CHINH_MUC_TIEU_TUAN", true)
                     .apply();
 
             Intent resultIntent = new Intent();
@@ -192,14 +280,27 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         });
     }
 
-    private void chonMucTieu(TextView chipDuocChon) {
-        if (chipDuocChon == findViewById(R.id.chipMucTieu3h)) mucTieuTuanGio = 3;
-        else if (chipDuocChon == findViewById(R.id.chipMucTieu5h)) mucTieuTuanGio = 5;
-        else if (chipDuocChon == findViewById(R.id.chipMucTieu7h)) mucTieuTuanGio = 7;
-        else if (chipDuocChon == findViewById(R.id.chipMucTieu10h)) mucTieuTuanGio = 10;
+    private void capNhatMucTieuTuDo(float gio, boolean updateSeekBar) {
+        if (gio < 1.0f) gio = 1.0f;
+        if (gio > 20.0f) gio = 20.0f;
+        mucTieuTuanGio = gio;
+        if (tvGiaTriMucTieu != null) {
+            String text = String.format(Locale.ROOT, "%.1f giờ", gio).replace(".0", "");
+            tvGiaTriMucTieu.setText(text);
+        }
+        if (updateSeekBar && seekBarMucTieu != null) {
+            int progress = Math.round((gio - 1.0f) / 0.5f);
+            seekBarMucTieu.setProgress(progress);
+        }
+
+        TextView matchingChip = null;
+        if (gio == 3.0f) matchingChip = findViewById(R.id.chipMucTieu3h);
+        else if (gio == 5.0f) matchingChip = findViewById(R.id.chipMucTieu5h);
+        else if (gio == 7.0f) matchingChip = findViewById(R.id.chipMucTieu7h);
+        else if (gio == 10.0f) matchingChip = findViewById(R.id.chipMucTieu10h);
 
         for (TextView chip : chipMucTieus) {
-            boolean dangChon = chip == chipDuocChon;
+            boolean dangChon = chip == matchingChip;
             chip.setBackgroundResource(dangChon ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
             chip.setTextColor(ContextCompat.getColor(
                     this,
@@ -208,13 +309,34 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         }
     }
 
-    private void hienThiMucTieuChon(int gio) {
-        TextView targetChip = findViewById(R.id.chipMucTieu7h);
-        if (gio == 3) targetChip = findViewById(R.id.chipMucTieu3h);
-        else if (gio == 5) targetChip = findViewById(R.id.chipMucTieu5h);
-        else if (gio == 7) targetChip = findViewById(R.id.chipMucTieu7h);
-        else if (gio == 10) targetChip = findViewById(R.id.chipMucTieu10h);
-        chonMucTieu(targetChip);
+    private void capNhatGioNhacTuDo(int gio, boolean updateSeekBar) {
+        if (gio < 1) gio = 1;
+        if (gio > 24) gio = 24;
+        gioNhacHoc = gio;
+        if (tvGiaTriGioNhac != null) {
+            tvGiaTriGioNhac.setText(String.format(Locale.ROOT, "%02d:00", gio));
+        }
+        if (updateSeekBar && seekBarGioNhac != null) {
+            seekBarGioNhac.setProgress(gio - 1);
+        }
+
+        TextView matchingChip = null;
+        if (gio == 7) matchingChip = findViewById(R.id.chipGioNhac07h);
+        else if (gio == 12) matchingChip = findViewById(R.id.chipGioNhac12h);
+        else if (gio == 18) matchingChip = findViewById(R.id.chipGioNhac18h);
+        else if (gio == 20) matchingChip = findViewById(R.id.chipGioNhac20h);
+
+        if (chipGioNhacs != null) {
+            for (TextView chip : chipGioNhacs) {
+                if (chip == null) continue;
+                boolean dangChon = chip == matchingChip;
+                chip.setBackgroundResource(dangChon ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
+                chip.setTextColor(ContextCompat.getColor(
+                        this,
+                        dangChon ? R.color.primary : R.color.text_body
+                ));
+            }
+        }
     }
 
     private static String nonEmpty(String value, String fallback) {

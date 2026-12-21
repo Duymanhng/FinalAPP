@@ -15,11 +15,11 @@
 
     <ImageButton
         android:id="@+id/nutquaylai"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_icon_button"
         android:contentDescription="Quay lại"
-        android:padding="10dp"
+        android:padding="13dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_chevron_left"
         app:layout_constraintStart_toStartOf="parent"
@@ -45,11 +45,11 @@
 
     <ImageButton
         android:id="@+id/nutyeuthich"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_icon_button"
         android:contentDescription="Đánh dấu yêu thích"
-        android:padding="9dp"
+        android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_heart_filled"
         app:layout_constraintEnd_toEndOf="parent"
@@ -61,10 +61,10 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="10dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="8dp"
         android:background="@drawable/bg_card_rounded"
-        android:padding="12dp"
-        app:layout_constraintBottom_toTopOf="@id/nutpomodoro"
+        android:padding="10dp"
+        app:layout_constraintBottom_toTopOf="@id/nuthoanthanh"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/nutquaylai">
@@ -73,16 +73,7 @@
             android:id="@+id/nhanloaifile"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_rounded_12"
-            android:backgroundTint="@color/primary_soft"
-            android:paddingStart="8dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="3dp"
-            android:text="PDF · WebView"
-            android:textColor="@color/primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -90,21 +81,19 @@
             android:id="@+id/trinhduyetnoidung"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/nhanloaifile" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/khungcho"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/nhanloaifile">
+            app:layout_constraintTop_toTopOf="parent">
 
             <View
                 android:id="@+id/dongcho1"
@@ -168,42 +157,75 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/nuthoanthanh"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginBottom="8dp"
+        android:ellipsize="end"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:maxLines="1"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:text="Đánh dấu hoàn thành"
+        android:textAllCaps="false"
+        android:textColor="@color/primary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/primary_soft"
+        app:cornerRadius="19dp"
+        app:elevation="0dp"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintBottom_toTopOf="@id/nutpomodoro"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nutpomodoro"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginEnd="5dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/bg_featured_card"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        app:layout_constraintBottom_toTopOf="@id/nuthoanthanh"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="6dp"
+        app:layout_constraintBottom_toTopOf="@id/nuttrinhduyet"
         app:layout_constraintEnd_toStartOf="@id/nutdocto"
-        app:layout_constraintHorizontal_weight="1.3"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent">
 
         <ImageView
             android:id="@+id/icondongho"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_timer"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/thoigianpomodoro"
+            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/text_white" />
 
         <TextView
             android:id="@+id/thoigianpomodoro"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="05:00"
             android:textColor="@color/text_white"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/nhanpomodoro"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/nutmenupomodoro"
             app:layout_constraintStart_toEndOf="@id/icondongho"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_chainStyle="packed" />
@@ -212,21 +234,42 @@
             android:id="@+id/nhanpomodoro"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Pomodoro 5 phút"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="1dp"
+            android:layout_marginEnd="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Pomodoro 5 phút · Sẵn sàng"
             android:textColor="@color/primary_muted"
-            android:textSize="11sp"
+            android:textSize="10sp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/nutmenupomodoro"
             app:layout_constraintStart_toEndOf="@id/icondongho"
             app:layout_constraintTop_toBottomOf="@id/thoigianpomodoro" />
+
+        <ImageButton
+            android:id="@+id/nutmenupomodoro"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Tùy chọn Pomodoro"
+            android:padding="3dp"
+            android:scaleType="centerInside"
+            android:src="@android:drawable/ic_menu_more"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/text_white" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nutdocto"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginStart="5dp"
         android:background="@drawable/bg_card_rounded"
+        android:clickable="true"
+        android:focusable="true"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -251,8 +294,8 @@
             android:id="@+id/chudocto"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="Đọc to"
+            android:layout_marginStart="8dp"
+            android:text="Đọc"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -262,37 +305,17 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/nuthoanthanh"
-        android:layout_width="0dp"
-        android:layout_height="40dp"
-        android:layout_marginBottom="8dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:text="Đánh dấu hoàn thành"
-        android:textAllCaps="false"
-        android:textColor="@color/primary"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:backgroundTint="@color/primary_soft"
-        app:cornerRadius="10dp"
-        app:elevation="0dp"
-        app:layout_constraintBottom_toTopOf="@id/nuttrinhduyet"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <!-- Hàng 4 nút tiện ích cân đối (đã xóa Gọi GV) -->
+    <!-- Hàng 4 nút tiện ích dạng icon gọn gàng -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nuttrinhduyet"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginEnd="4dp"
         android:layout_marginBottom="10dp"
         android:background="@drawable/bg_icon_button"
         android:clickable="true"
+        android:contentDescription="Trình duyệt"
         android:focusable="true"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="6dp"
         app:layout_constraintBottom_toTopOf="@id/khungtrolyai"
         app:layout_constraintEnd_toStartOf="@id/nutemail"
         app:layout_constraintHorizontal_chainStyle="spread"
@@ -300,164 +323,125 @@
 
         <ImageView
             android:id="@+id/icontrinhduyet"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_langue"
-            app:layout_constraintBottom_toTopOf="@id/chutrinhduyet"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
             app:tint="@color/primary" />
 
         <TextView
             android:id="@+id/chutrinhduyet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Trình duyệt"
-            android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/icontrinhduyet" />
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nutemail"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginHorizontal="4dp"
         android:background="@drawable/bg_icon_button"
         android:clickable="true"
+        android:contentDescription="Email"
         android:focusable="true"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="6dp"
         app:layout_constraintEnd_toStartOf="@id/nutlichon"
         app:layout_constraintStart_toEndOf="@id/nuttrinhduyet"
         app:layout_constraintTop_toTopOf="@id/nuttrinhduyet">
 
         <ImageView
             android:id="@+id/iconemail"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_email"
-            app:layout_constraintBottom_toTopOf="@id/chuemail"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
             app:tint="@color/amber" />
 
         <TextView
             android:id="@+id/chuemail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Email"
-            android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iconemail" />
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nutlichon"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginHorizontal="4dp"
         android:background="@drawable/bg_icon_button"
         android:clickable="true"
+        android:contentDescription="Lịch ôn"
         android:focusable="true"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="6dp"
         app:layout_constraintEnd_toStartOf="@id/nutmaqr"
         app:layout_constraintStart_toEndOf="@id/nutemail"
         app:layout_constraintTop_toTopOf="@id/nuttrinhduyet">
 
         <ImageView
             android:id="@+id/iconlichon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_calendar"
-            app:layout_constraintBottom_toTopOf="@id/chulichon"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
             app:tint="@color/rose" />
 
         <TextView
             android:id="@+id/chulichon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Lịch ôn"
-            android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iconlichon" />
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/nutmaqr"
         android:layout_width="0dp"
-        android:layout_height="56dp"
+        android:layout_height="48dp"
         android:layout_marginStart="4dp"
         android:background="@drawable/bg_icon_button"
         android:clickable="true"
+        android:contentDescription="Mã QR"
         android:focusable="true"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="6dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/nutlichon"
         app:layout_constraintTop_toTopOf="@id/nuttrinhduyet">
 
         <ImageView
             android:id="@+id/iconmaqr"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_qr_code"
-            app:layout_constraintBottom_toTopOf="@id/chumaqr"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
             app:tint="@color/text_primary" />
 
         <TextView
             android:id="@+id/chumaqr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Mã QR"
-            android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/iconmaqr" />
+            app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -532,35 +516,41 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/nuttomtatai"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="5dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
+                        android:maxLines="2"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:text="Tóm tắt nội dung"
                         android:textAllCaps="false"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         app:backgroundTint="@color/primary_soft"
-                        app:cornerRadius="10dp"
+                        app:cornerRadius="12dp"
                         app:elevation="0dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/nuttracnghiemai"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
+                        android:maxLines="2"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:text="Tạo 5 câu trắc nghiệm"
                         android:textAllCaps="false"
                         android:textColor="@color/text_white"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         app:backgroundTint="@color/primary"
-                        app:cornerRadius="10dp"
+                        app:cornerRadius="12dp"
                         app:elevation="0dp" />
                 </LinearLayout>
 

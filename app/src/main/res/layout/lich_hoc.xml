@@ -25,240 +25,90 @@
         app:tint="@color/text_primary" />
 
     <TextView
-        android:id="@+id/thangnam"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="20dp"
-        android:text="Tháng 11, 2026"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/nutquaylai"
-        app:layout_constraintTop_toTopOf="@id/nutquaylai" />
-
-    <TextView
         android:id="@+id/tieudemanhinh"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="20dp"
+        android:layout_marginStart="12dp"
         android:text="@string/reading_schedule_title"
         android:textColor="@color/text_primary"
         android:textSize="22sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/nutquaylai"
         app:layout_constraintStart_toEndOf="@id/nutquaylai"
-        app:layout_constraintTop_toBottomOf="@id/thangnam" />
+        app:layout_constraintTop_toTopOf="@id/nutquaylai" />
 
-    <TextView
-        android:id="@+id/nhanthu2"
+    <ImageButton
+        android:id="@+id/nutThangTruoc"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_icon_button"
+        android:contentDescription="Tháng trước"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_chevron_left"
+        app:layout_constraintBottom_toBottomOf="@id/nutquaylai"
+        app:layout_constraintStart_toEndOf="@id/tieudemanhinh"
+        app:layout_constraintTop_toTopOf="@id/nutquaylai"
+        app:tint="@color/text_primary" />
+
+    <ImageButton
+        android:id="@+id/nutThangSau"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_icon_button"
+        android:contentDescription="Tháng sau"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_chevron_right"
+        app:layout_constraintBottom_toBottomOf="@id/nutquaylai"
+        app:layout_constraintStart_toEndOf="@id/nutThangTruoc"
+        app:layout_constraintTop_toTopOf="@id/nutquaylai"
+        app:tint="@color/text_primary" />
+
+        <LinearLayout
+        android:id="@+id/layoutTuanHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginEnd="3dp"
-        android:gravity="center"
-        android:text="T2"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toStartOf="@id/nhanthu3"
-        app:layout_constraintHorizontal_chainStyle="spread"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tieudemanhinh" />
-
-    <TextView
-        android:id="@+id/nhanthu3"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="3dp"
-        android:gravity="center"
-        android:text="T3"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
-        app:layout_constraintEnd_toStartOf="@id/nhanthu4"
-        app:layout_constraintStart_toEndOf="@id/nhanthu2" />
-
-    <TextView
-        android:id="@+id/nhanthu4"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="3dp"
-        android:gravity="center"
-        android:text="T4"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
-        app:layout_constraintEnd_toStartOf="@id/nhanthu5"
-        app:layout_constraintStart_toEndOf="@id/nhanthu3" />
-
-    <TextView
-        android:id="@+id/nhanthu5"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="3dp"
-        android:gravity="center"
-        android:text="T5"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
-        app:layout_constraintEnd_toStartOf="@id/nhanthu6"
-        app:layout_constraintStart_toEndOf="@id/nhanthu4" />
-
-    <TextView
-        android:id="@+id/nhanthu6"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="3dp"
-        android:gravity="center"
-        android:text="T6"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
-        app:layout_constraintEnd_toStartOf="@id/nhanthu7"
-        app:layout_constraintStart_toEndOf="@id/nhanthu5" />
-
-    <TextView
-        android:id="@+id/nhanthu7"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="3dp"
-        android:gravity="center"
-        android:text="T7"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
-        app:layout_constraintEnd_toStartOf="@id/nhanchunhat"
-        app:layout_constraintStart_toEndOf="@id/nhanthu6" />
-
-    <TextView
-        android:id="@+id/nhanchunhat"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="3dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="20dp"
-        android:gravity="center"
-        android:text="CN"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/nhanthu2"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/nhanthu7" />
-
-    <TextView
-        android:id="@+id/ngay23"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tieudemanhinh">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T2" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T3" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T4" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T5" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T6" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T7" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="CN" android:textColor="@color/text_secondary" android:textSize="12sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerLichThang"
         android:layout_width="0dp"
-        android:layout_height="46dp"
+        android:layout_height="240dp"
+        android:layout_marginStart="20dp"
         android:layout_marginTop="8dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="23"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu2"
-        app:layout_constraintStart_toStartOf="@id/nhanthu2"
-        app:layout_constraintTop_toBottomOf="@id/nhanthu2" />
+        android:layout_marginEnd="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutTuanHeader" />
 
     <TextView
-        android:id="@+id/ngay24"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="24"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu3"
-        app:layout_constraintStart_toStartOf="@id/nhanthu3"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/ngay25"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="25"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu4"
-        app:layout_constraintStart_toStartOf="@id/nhanthu4"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/ngay26"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="26"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu5"
-        app:layout_constraintStart_toStartOf="@id/nhanthu5"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/ngay27"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="27"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu6"
-        app:layout_constraintStart_toStartOf="@id/nhanthu6"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/ngay28"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_icon_button"
-        android:gravity="center"
-        android:text="28"
-        android:textColor="@color/text_primary"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanthu7"
-        app:layout_constraintStart_toStartOf="@id/nhanthu7"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/ngay29"
-        android:layout_width="0dp"
-        android:layout_height="46dp"
-        android:background="@drawable/bg_rounded_12"
-        android:backgroundTint="@color/primary"
-        android:gravity="center"
-        android:text="29"
-        android:textColor="@color/text_white"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@id/nhanchunhat"
-        app:layout_constraintStart_toStartOf="@id/nhanchunhat"
-        app:layout_constraintTop_toTopOf="@id/ngay23" />
-
-    <TextView
-        android:id="@+id/tieudelichsaptoi"
-        android:layout_width="0dp"
+        android:id="@+id/tieudelichsap"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:text="@string/upcoming_schedule"
         android:textColor="@color/text_primary"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toStartOf="@id/sobuoidoc"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ngay23" />
+        app:layout_constraintTop_toBottomOf="@id/viewPagerLichThang" />
 
     <TextView
         android:id="@+id/sobuoidoc"
@@ -268,7 +118,7 @@
         android:text="3 buổi đọc"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
-        app:layout_constraintBaseline_toBaselineOf="@id/tieudelichsaptoi"
+        app:layout_constraintBaseline_toBaselineOf="@id/tieudelichsap"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -283,8 +133,10 @@
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toTopOf="@id/khungChonHocLieu"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tieudelichsaptoi"
+        app:layout_constraintTop_toBottomOf="@id/tieudelichsap"
+        app:layout_constraintVertical_bias="1.0"
         tools:itemCount="3"
         tools:listitem="@layout/item_lich_doc" />
 

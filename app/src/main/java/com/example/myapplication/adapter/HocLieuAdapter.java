@@ -154,27 +154,33 @@ public class HocLieuAdapter extends BaseAdapter {
         String key = loaiChuan.toLowerCase(Locale.ROOT);
 
         int iconRes;
+        int bannerRes;
         int accentColorRes;
         int softBgColorRes;
 
         if (key.contains("video")) {
             iconRes = R.drawable.ic_video;
+            bannerRes = R.drawable.bg_hoc_lieu_banner_video;
             accentColorRes = R.color.rose;
             softBgColorRes = R.color.rose_soft;
         } else if (key.contains("slide") || key.contains("bài giảng") || key.contains("bai giang")) {
             iconRes = R.drawable.ic_slide;
+            bannerRes = R.drawable.bg_hoc_lieu_banner_slide;
             accentColorRes = R.color.amber;
             softBgColorRes = R.color.amber_soft;
         } else if (key.contains("đề thi") || key.contains("de thi") || key.contains("quiz")) {
             iconRes = R.drawable.ic_quiz;
+            bannerRes = R.drawable.bg_hoc_lieu_banner_quiz;
             accentColorRes = R.color.primary;
             softBgColorRes = R.color.primary_soft;
         } else if (key.contains("mã nguồn") || key.contains("ma nguon") || key.contains("code")) {
             iconRes = R.drawable.ic_code;
+            bannerRes = R.drawable.bg_hoc_lieu_banner_code;
             accentColorRes = R.color.teal;
             softBgColorRes = R.color.teal_soft;
         } else {
             iconRes = R.drawable.ic_description;
+            bannerRes = R.drawable.bg_hoc_lieu_banner_default;
             accentColorRes = R.color.primary;
             softBgColorRes = R.color.primary_soft;
         }
@@ -182,9 +188,13 @@ public class HocLieuAdapter extends BaseAdapter {
         int accentColor = ContextCompat.getColor(context, accentColorRes);
         int softBgColor = ContextCompat.getColor(context, softBgColorRes);
 
+        if (holder.anhMinhHoa != null) {
+            holder.anhMinhHoa.setImageResource(bannerRes);
+        }
+
         holder.iconLoaiHocLieu.setImageResource(iconRes);
         ImageViewCompat.setImageTintList(holder.iconLoaiHocLieu, ColorStateList.valueOf(accentColor));
-        holder.iconLoaiHocLieu.setBackgroundTintList(ColorStateList.valueOf(softBgColor));
+        holder.iconLoaiHocLieu.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.bg_card)));
 
         holder.tvNhanLoai.setText(loaiChuan);
         holder.tvNhanLoai.setTextColor(accentColor);
@@ -212,6 +222,7 @@ public class HocLieuAdapter extends BaseAdapter {
     }
 
     static class ViewHolder {
+        final ImageView anhMinhHoa;
         final ImageView iconLoaiHocLieu;
         final TextView tvTieuDe;
         final TextView tvNhanLoai;
@@ -224,6 +235,7 @@ public class HocLieuAdapter extends BaseAdapter {
         final ImageButton btnXoa;
 
         ViewHolder(View itemView) {
+            anhMinhHoa = itemView.findViewById(R.id.anhminhhoahoclieu);
             iconLoaiHocLieu = itemView.findViewById(R.id.iconloaihoclieu);
             tvTieuDe = itemView.findViewById(R.id.tieudehoclieu);
             tvNhanLoai = itemView.findViewById(R.id.nhanloai);

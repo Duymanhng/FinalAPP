@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/nav_trang_chu"
+        android:icon="@drawable/ic_home"
+        android:title="Trang chủ" />
+    <item
+        android:id="@+id/nav_tai_lieu"
+        android:icon="@drawable/ic_description"
+        android:title="Tài liệu đọc" />
+    <item
+        android:id="@+id/nav_ca_nhan"
+        android:icon="@drawable/ic_person"
+        android:title="Cá nhân" />
+    <item
+        android:id="@+id/nav_lich_doc"
+        android:icon="@drawable/ic_calendar"
+        android:title="Lịch đọc" />
+    <item
+        android:id="@+id/nav_da_luu"
+        android:icon="@drawable/ic_bookmark"
+        android:title="Đã lưu" />
+    <item
+        android:id="@+id/nav_quay_lai_admin"
+        android:icon="@drawable/ic_menu"
+        android:title="Quản trị"
+        android:visible="false" />
+</menu>
