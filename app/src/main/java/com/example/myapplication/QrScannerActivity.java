@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -13,6 +14,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.journeyapps.barcodescanner.BarcodeCallback;
 import com.journeyapps.barcodescanner.BarcodeResult;
@@ -36,6 +40,7 @@ public class QrScannerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.qr_scanner_activity);
+        apDungWindowInsets();
 
         barcodeView = findViewById(R.id.barcodeView);
         ImageButton btnBack1 = findViewById(R.id.btnBack1);
@@ -58,6 +63,22 @@ public class QrScannerActivity extends AppCompatActivity {
         }
 
         kiemTraQuyenVaQuet();
+    }
+
+    private void apDungWindowInsets() {
+        View root = findViewById(R.id.qrRoot);
+        if (root == null) return;
+        final int pLeft = root.getPaddingLeft();
+        final int pTop = root.getPaddingTop();
+        final int pRight = root.getPaddingRight();
+        final int pBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(pLeft + bars.left, pTop + bars.top, pRight + bars.right, pBottom + Math.max(bars.bottom, ime.bottom));
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 
     private void kiemTraQuyenVaQuet() {

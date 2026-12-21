@@ -16,6 +16,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication.adapter.HocLieuAdapter;
 import com.example.myapplication.database.DatabaseHelper;
@@ -77,6 +80,7 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.danh_sach_hoc_lieu);
+        apDungWindowInsets();
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -372,10 +376,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         List<HocLieu> ketQua = new ArrayList<>();
 
         for (HocLieu hl : danhSachGoc) {
-            boolean khopLinhVuc = linhVuc.isEmpty()
-                    || (hl.getLinhVuc() != null && hl.getLinhVuc().equalsIgnoreCase(linhVuc));
+            boolean khopLinhVuc = linhVuc.isEmpty() || khopLinhVuc(hl.getLinhVuc(), linhVuc);
             boolean khopMucDo = mucDo.isEmpty()
-                    || (hl.getMucDo() != null && hl.getMucDo().equalsIgnoreCase(mucDo));
+                    || (hl.getMucDo() != null && hl.getMucDo().trim().equalsIgnoreCase(mucDo.trim()));
             boolean khopDaLuu = !DieuHuongManHinh.CHE_DO_DA_LUU.equals(cheDoDanhSach)
                     || hl.isYeuThich();
             boolean khopLoai = khopTheLoai(hl.getTheLoai(), theLoaiDangChon);
@@ -412,6 +415,36 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         if (tvChuThichSoLuong != null) {
             tvChuThichSoLuong.setText(moTa.toString());
         }
+    }
+
+    private void apDungWindowInsets() {
+        View root = findViewById(R.id.danhSachRoot);
+        if (root == null) return;
+        final int pLeft = root.getPaddingLeft();
+        final int pTop = root.getPaddingTop();
+        final int pRight = root.getPaddingRight();
+        final int pBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(pLeft + bars.left, pTop + bars.top, pRight + bars.right, pBottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
+    private boolean khopLinhVuc(String itemLv, String targetLv) {
+        if (targetLv == null || targetLv.trim().isEmpty()) return true;
+        if (itemLv == null) return false;
+        String item = itemLv.trim();
+        String target = targetLv.trim();
+        if (item.equalsIgnoreCase(target)) return true;
+        return laNhomToan(item) && laNhomToan(target);
+    }
+
+    private boolean laNhomToan(String lv) {
+        return "Toán".equalsIgnoreCase(lv)
+                || "Toán học".equalsIgnoreCase(lv)
+                || "Toán ứng dụng".equalsIgnoreCase(lv);
     }
 
     private boolean khopTheLoai(String theLoaiItem, String boLoc) {
@@ -467,10 +500,9 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
         int soBaiDaHoanThanh = 0;
 
         for (HocLieu hl : danhSachGoc) {
-            boolean khopLv = hl.getLinhVuc() != null
-                    && hl.getLinhVuc().equalsIgnoreCase(targetLinhVuc.trim());
+            boolean khopLv = khopLinhVuc(hl.getLinhVuc(), targetLinhVuc);
             boolean khopMd = hl.getMucDo() != null
-                    && hl.getMucDo().equalsIgnoreCase(targetMucDo.trim());
+                    && hl.getMucDo().trim().equalsIgnoreCase(targetMucDo.trim());
             if (khopLv && khopMd) {
                 tongSoBai++;
                 if (hl.getId() != null && dsMaHoanThanh.contains(hl.getId().trim())) {

@@ -13,6 +13,9 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.ImageViewCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
@@ -53,6 +56,7 @@ public class MucDoActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.muc_do_hoc);
+        apDungWindowInsets();
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
         Intent intent = getIntent();
@@ -290,6 +294,21 @@ public class MucDoActivity extends AppCompatActivity {
         thanhTienDoNangCao = findViewById(R.id.thanhtiendonangcao);
         phanTramNangCao = findViewById(R.id.phantramnangcao);
         moTaNangCao = findViewById(R.id.motanangcao);
+    }
+
+    private void apDungWindowInsets() {
+        View root = findViewById(R.id.mucDoRoot);
+        if (root == null) return;
+        final int pLeft = root.getPaddingLeft();
+        final int pTop = root.getPaddingTop();
+        final int pRight = root.getPaddingRight();
+        final int pBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(pLeft + bars.left, pTop + bars.top, pRight + bars.right, pBottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
     }
 
     private void hienThiTienDoTheoLinhVuc(String tenLinhVuc) {
