@@ -667,11 +667,10 @@ public class MainActivity extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     String qrContent = result.getData().getStringExtra("QR_RESULT");
                     if (qrContent != null && !qrContent.trim().isEmpty()) {
-                        String maHocLieu = qrContent.trim();
                         if (edtTimKiem != null) {
-                            edtTimKiem.setText(maHocLieu);
+                            edtTimKiem.setText(qrContent.trim());
                         }
-                        DieuHuongManHinh.moChiTietTheoMa(MainActivity.this, maHocLieu);
+                        DieuHuongManHinh.xuLyQuetQrVaMoHocLieu(MainActivity.this, qrContent);
                     }
                 }
             }

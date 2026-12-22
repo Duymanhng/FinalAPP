@@ -14,6 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -158,6 +159,19 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         Intent intent = getIntent();
         if (intent == null) return null;
 
+        Uri data = intent.getData();
+        if (data != null) {
+            String maTuUri = DieuHuongManHinh.parseMaHocLieuTuQr(data.toString());
+            if (maTuUri != null && !maTuUri.isEmpty()) {
+                HocLieu trongDb = db.layHocLieuTheoId(maTuUri);
+                if (trongDb != null) {
+                    return trongDb;
+                } else {
+                    return new HocLieu(maTuUri, "Học liệu " + maTuUri, "CNTT", "Cơ bản", "PDF", "", "", 0.0, false, "", "");
+                }
+            }
+        }
+
         HocLieu result;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             result = intent.getSerializableExtra(DieuHuongManHinh.EXTRA_HOC_LIEU, HocLieu.class);
@@ -178,7 +192,12 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         String maHocLieu = intent.getStringExtra(DieuHuongManHinh.EXTRA_MA_HOC_LIEU);
         if (maHocLieu != null && !maHocLieu.trim().isEmpty()) {
-            return db.layHocLieuTheoId(maHocLieu.trim());
+            HocLieu trongDb = db.layHocLieuTheoId(maHocLieu.trim());
+            if (trongDb != null) {
+                return trongDb;
+            } else {
+                return new HocLieu(maHocLieu.trim(), "Học liệu " + maHocLieu.trim(), "CNTT", "Cơ bản", "PDF", "", "", 0.0, false, "", "");
+            }
         }
         return null;
     }
@@ -477,9 +496,7 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
 
         findViewById(R.id.nutlichon).setOnClickListener(v -> moHopThoaiDatLichOnTap());
 
-        findViewById(R.id.nutmaqr).setOnClickListener(v ->
-                Toast.makeText(this, "Mã QR học liệu: " + nonNull(hocLieu.getId(), "0"), Toast.LENGTH_SHORT).show()
-        );
+        findViewById(R.id.nutmaqr).setOnClickListener(v -> hienThiMaQrHocLieu());
 
         btnTomTatAi.setOnClickListener(v -> goiTomTatGemini());
 
@@ -487,6 +504,66 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
         if (btnChamDiemAi != null) {
             btnChamDiemAi.setOnClickListener(v -> chamDiemBaiTracNghiem());
         }
+    }
+
+    private void hienThiMaQrHocLieu() {
+        if (hocLieu == null || hocLieu.getId() == null || hocLieu.getId().trim().isEmpty()) {
+            Toast.makeText(this, "Không xác định được mã học liệu để tạo QR", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String maId = hocLieu.getId().trim();
+        String payload = "edutier://hoclieu/" + maId;
+        String tieuDe = nonNull(hocLieu.getTieuDe(), "Học liệu");
+
+        android.graphics.Bitmap qrBitmap = null;
+        try {
+            com.journeyapps.barcodescanner.BarcodeEncoder barcodeEncoder = new com.journeyapps.barcodescanner.BarcodeEncoder();
+            qrBitmap = barcodeEncoder.encodeBitmap(payload, com.google.zxing.BarcodeFormat.QR_CODE, 500, 500);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        if (qrBitmap == null) {
+            Toast.makeText(this, "Không thể tạo mã QR", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_qr_hoc_lieu, null);
+        TextView tvSubTitle = dialogView.findViewById(R.id.tvQrDialogSubTitle);
+        ImageView ivQr = dialogView.findViewById(R.id.ivQrCode);
+        TextView tvPayload = dialogView.findViewById(R.id.tvQrDialogPayload);
+        MaterialButton btnSaoChep = dialogView.findViewById(R.id.btnSaoChepQr);
+        MaterialButton btnDong = dialogView.findViewById(R.id.btnDongQr);
+
+        if (tvSubTitle != null) tvSubTitle.setText(tieuDe);
+        if (ivQr != null) ivQr.setImageBitmap(qrBitmap);
+        if (tvPayload != null) tvPayload.setText(payload);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+
+        if (btnSaoChep != null) {
+            btnSaoChep.setOnClickListener(v -> {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (clipboard != null) {
+                    android.content.ClipData clip = android.content.ClipData.newPlainText("Mã QR Học Liệu", payload);
+                    clipboard.setPrimaryClip(clip);
+                    Toast.makeText(this, "Đã sao chép mã/link QR vào bộ nhớ tạm", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        if (btnDong != null) {
+            btnDong.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        dialog.show();
     }
 
     public void chuyenTrangThaiHoanThanhCuaHocLieuHienTai() {
