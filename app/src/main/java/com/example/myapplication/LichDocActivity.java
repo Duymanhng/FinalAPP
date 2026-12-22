@@ -3,6 +3,7 @@ package com.example.myapplication;
 import android.app.DatePickerDialog;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,9 +17,13 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
@@ -29,8 +34,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
-
-import androidx.viewpager2.widget.ViewPager2;
 
 public class LichDocActivity extends AppCompatActivity {
 
@@ -53,6 +56,7 @@ public class LichDocActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.lich_hoc);
+        apDungWindowInsets();
 
         db = DatabaseHelper.getInstance(this);
         userId = DongBoFirebase.layUserIdHienTai(this);
@@ -102,7 +106,7 @@ public class LichDocActivity extends AppCompatActivity {
                 Calendar monthCal = thangAdapter.danhSachThang.get(position);
                 Calendar homNayCal = Calendar.getInstance();
                 boolean isCurrentMonth = (monthCal.get(Calendar.YEAR) == homNayCal.get(Calendar.YEAR) &&
-                                          monthCal.get(Calendar.MONTH) == homNayCal.get(Calendar.MONTH));
+                        monthCal.get(Calendar.MONTH) == homNayCal.get(Calendar.MONTH));
                 if (isCurrentMonth) {
                     ngayDangChon = dinhDangNgay.format(homNayCal.getTime());
                 } else {
@@ -110,8 +114,9 @@ public class LichDocActivity extends AppCompatActivity {
                     firstDay.set(Calendar.DAY_OF_MONTH, 1);
                     ngayDangChon = dinhDangNgay.format(firstDay.getTime());
                 }
+                xemTatCa = false;
                 apDungLocNgay();
-                thangAdapter.notifyDataSetChanged();
+                thangAdapter.capNhatTrang(position);
             }
         });
 
@@ -119,6 +124,9 @@ public class LichDocActivity extends AppCompatActivity {
             tvSoBuoiDoc.setOnClickListener(v -> {
                 xemTatCa = !xemTatCa;
                 apDungLocNgay();
+                if (thangAdapter != null) {
+                    thangAdapter.capNhatTrang(viewPagerLichThang.getCurrentItem());
+                }
             });
         }
 
@@ -132,6 +140,21 @@ public class LichDocActivity extends AppCompatActivity {
         }));
     }
 
+    private void apDungWindowInsets() {
+        View root = findViewById(R.id.lichDocRoot);
+        if (root == null) return;
+        final int pLeft = root.getPaddingLeft();
+        final int pTop = root.getPaddingTop();
+        final int pRight = root.getPaddingRight();
+        final int pBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(pLeft + bars.left, pTop + bars.top, pRight + bars.right, pBottom + bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
+
     private void taiDanhSach() {
         danhSachGoc.clear();
         List<LichDoc> ds = db.layLichDocTheoUser(userId);
@@ -139,8 +162,8 @@ public class LichDocActivity extends AppCompatActivity {
             danhSachGoc.addAll(ds);
         }
         apDungLocNgay();
-        if (thangAdapter != null) {
-            thangAdapter.notifyDataSetChanged();
+        if (thangAdapter != null && viewPagerLichThang != null) {
+            thangAdapter.capNhatTrang(viewPagerLichThang.getCurrentItem());
         }
     }
 
@@ -237,6 +260,7 @@ public class LichDocActivity extends AppCompatActivity {
 
     private class LichThangAdapter extends RecyclerView.Adapter<LichThangAdapter.MonthVH> {
         final List<Calendar> danhSachThang = new ArrayList<>();
+        private final SparseArray<NgayThangAdapter> dayAdapters = new SparseArray<>();
 
         public LichThangAdapter() {
             Calendar cal = Calendar.getInstance();
@@ -244,6 +268,13 @@ public class LichDocActivity extends AppCompatActivity {
             for (int i = 0; i < 13; i++) {
                 danhSachThang.add((Calendar) cal.clone());
                 cal.add(Calendar.MONTH, 1);
+            }
+        }
+
+        void capNhatTrang(int position) {
+            NgayThangAdapter dayAdapter = dayAdapters.get(position);
+            if (dayAdapter != null) {
+                dayAdapter.notifyDataSetChanged();
             }
         }
 
@@ -292,8 +323,12 @@ public class LichDocActivity extends AppCompatActivity {
                 ngayTrongThang.add(dayC);
             }
 
-            holder.rvNgayTrongThang.setLayoutManager(new GridLayoutManager(LichDocActivity.this, 7));
+            if (holder.rvNgayTrongThang.getLayoutManager() == null) {
+                holder.rvNgayTrongThang.setLayoutManager(new GridLayoutManager(LichDocActivity.this, 7));
+            }
+            holder.rvNgayTrongThang.setItemAnimator(null);
             NgayThangAdapter dayAdapter = new NgayThangAdapter(ngayTrongThang);
+            dayAdapters.put(position, dayAdapter);
             holder.rvNgayTrongThang.setAdapter(dayAdapter);
         }
 
@@ -305,9 +340,22 @@ public class LichDocActivity extends AppCompatActivity {
 
     private class NgayThangAdapter extends RecyclerView.Adapter<NgayThangAdapter.DayVH> {
         private final List<Calendar> ngayList;
+        private int selectedPos = RecyclerView.NO_POSITION;
 
         public NgayThangAdapter(List<Calendar> ngayList) {
             this.ngayList = ngayList;
+            this.selectedPos = timViTriNgay(ngayDangChon);
+        }
+
+        private int timViTriNgay(String dateStr) {
+            if (dateStr == null || dateStr.isEmpty()) return RecyclerView.NO_POSITION;
+            for (int i = 0; i < ngayList.size(); i++) {
+                Calendar c = ngayList.get(i);
+                if (c != null && dateStr.equals(dinhDangNgay.format(c.getTime()))) {
+                    return i;
+                }
+            }
+            return RecyclerView.NO_POSITION;
         }
 
         class DayVH extends RecyclerView.ViewHolder {
@@ -335,17 +383,26 @@ public class LichDocActivity extends AppCompatActivity {
                 holder.tvNgayThang.setText("");
                 holder.tvNgayThang.setVisibility(View.INVISIBLE);
                 holder.dotLichDoc.setVisibility(View.GONE);
+                holder.itemView.setSelected(false);
+                holder.itemView.setClickable(false);
                 holder.itemView.setOnClickListener(null);
+                holder.itemView.setOnLongClickListener(null);
                 return;
             }
 
+            holder.itemView.setClickable(true);
             holder.tvNgayThang.setVisibility(View.VISIBLE);
             int dayNum = cal.get(Calendar.DAY_OF_MONTH);
             holder.tvNgayThang.setText(String.valueOf(dayNum));
 
             String dateStr = dinhDangNgay.format(cal.getTime());
             boolean isSelected = !xemTatCa && ngayDangChon.equals(dateStr);
+            if (isSelected) {
+                selectedPos = holder.getAdapterPosition();
+            }
             boolean isToday = dinhDangNgay.format(Calendar.getInstance().getTime()).equals(dateStr);
+
+            holder.itemView.setSelected(isSelected);
 
             int mauChinh = ContextCompat.getColor(LichDocActivity.this, R.color.primary);
             int mauTrang = ContextCompat.getColor(LichDocActivity.this, R.color.text_white);
@@ -376,12 +433,17 @@ public class LichDocActivity extends AppCompatActivity {
             holder.dotLichDoc.setVisibility(hasSched ? View.VISIBLE : View.GONE);
 
             holder.itemView.setOnClickListener(v -> {
+                int newPos = holder.getAdapterPosition();
+                if (newPos == RecyclerView.NO_POSITION) return;
+                int oldPos = selectedPos != RecyclerView.NO_POSITION ? selectedPos : timViTriNgay(ngayDangChon);
                 xemTatCa = false;
                 ngayDangChon = dateStr;
-                apDungLocNgay();
-                if (thangAdapter != null) {
-                    thangAdapter.notifyDataSetChanged();
+                selectedPos = newPos;
+                if (oldPos != RecyclerView.NO_POSITION && oldPos != newPos) {
+                    notifyItemChanged(oldPos);
                 }
+                notifyItemChanged(newPos);
+                apDungLocNgay();
             });
 
             holder.itemView.setOnLongClickListener(v -> {
@@ -474,4 +536,3 @@ public class LichDocActivity extends AppCompatActivity {
         }
     }
 }
-
