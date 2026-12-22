@@ -14,6 +14,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.util.DieuHuongManHinh;
 import com.journeyapps.barcodescanner.BarcodeCallback;
 import com.journeyapps.barcodescanner.BarcodeResult;
 import com.journeyapps.barcodescanner.DecoratedBarcodeView;
@@ -21,7 +25,7 @@ import com.journeyapps.barcodescanner.DecoratedBarcodeView;
 public class QrScannerActivity extends AppCompatActivity {
 
     private DecoratedBarcodeView barcodeView;
-    private boolean daQuetXong = false;
+    private boolean daXuLyKetQua = false;
 
     private final ActivityResultLauncher<String> requestCameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
@@ -53,7 +57,7 @@ public class QrScannerActivity extends AppCompatActivity {
                     Toast.makeText(this, "Vui lòng nhập hoặc quét mã QR", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                traKetQuaVeMain(code);
+                moHocLieuTuMaQr(code);
             });
         }
 
@@ -75,12 +79,10 @@ public class QrScannerActivity extends AppCompatActivity {
         barcodeView.decodeContinuous(new BarcodeCallback() {
             @Override
             public void barcodeResult(BarcodeResult result) {
-                if (daQuetXong || result.getText() == null || result.getText().isEmpty()) {
+                if (daXuLyKetQua || result.getText() == null || result.getText().isEmpty()) {
                     return;
                 }
-                daQuetXong = true;
-                barcodeView.pause();
-                traKetQuaVeMain(result.getText());
+                moHocLieuTuMaQr(result.getText());
             }
         });
 
@@ -90,17 +92,61 @@ public class QrScannerActivity extends AppCompatActivity {
         }
     }
 
-    private void traKetQuaVeMain(String code) {
-        Intent resultIntent = new Intent();
-        resultIntent.putExtra("QR_RESULT", code);
-        setResult(RESULT_OK, resultIntent);
-        finish();
+    private void moHocLieuTuMaQr(String rawInput) {
+        if (daXuLyKetQua) return;
+        if (rawInput == null || rawInput.trim().isEmpty()) {
+            Toast.makeText(this, "Vui lòng nhập hoặc quét mã QR hợp lệ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String maHocLieu = DieuHuongManHinh.trichXuatMaHocLieu(rawInput);
+        if (maHocLieu == null || maHocLieu.isEmpty()) {
+            Toast.makeText(this, "Không thể trích xuất mã học liệu từ: " + rawInput, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        daXuLyKetQua = true;
+        if (barcodeView != null) {
+            barcodeView.pause();
+        }
+
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        HocLieu hocLieu = db.layHocLieuTheoId(maHocLieu);
+
+        if (hocLieu != null) {
+            DieuHuongManHinh.moChiTietHocLieu(this, hocLieu);
+            finish();
+        } else {
+            // Chưa có local, thử đồng bộ/kiểm tra nguồn dữ liệu hiện có
+            db.chenDuLieuMauNeuRong();
+            hocLieu = db.layHocLieuTheoId(maHocLieu);
+            if (hocLieu != null) {
+                DieuHuongManHinh.moChiTietHocLieu(this, hocLieu);
+                finish();
+            } else {
+                DongBoFirebase.dongBoDuLieuVeMay(this, () -> {
+                    runOnUiThread(() -> {
+                        HocLieu sauDongBo = db.layHocLieuTheoId(maHocLieu);
+                        if (sauDongBo != null) {
+                            DieuHuongManHinh.moChiTietHocLieu(this, sauDongBo);
+                            finish();
+                        } else {
+                            Toast.makeText(this, "Không tìm thấy học liệu: " + maHocLieu, Toast.LENGTH_LONG).show();
+                            daXuLyKetQua = false;
+                            if (barcodeView != null && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                                barcodeView.resume();
+                            }
+                        }
+                    });
+                });
+            }
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (barcodeView != null && !daQuetXong
+        if (barcodeView != null && !daXuLyKetQua
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 == PackageManager.PERMISSION_GRANTED) {
             barcodeView.resume();

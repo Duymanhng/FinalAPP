@@ -3,6 +3,7 @@ package com.example.myapplication.util;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.view.MenuItem;
 
 import com.example.myapplication.ChiTietHocLieuActivity;
@@ -164,6 +165,93 @@ public final class DieuHuongManHinh {
         Intent intent = new Intent(context, ChiTietHocLieuActivity.class);
         intent.putExtra(EXTRA_MA_HOC_LIEU, maHocLieu.trim());
         context.startActivity(intent);
+    }
+
+    public static String trichXuatMaHocLieu(String rawQr) {
+        if (rawQr == null || rawQr.trim().isEmpty()) return null;
+        String trimmed = rawQr.trim();
+        try {
+            Uri uri = Uri.parse(trimmed);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            String path = uri.getPath();
+
+            if ("edutier".equalsIgnoreCase(scheme)) {
+                if ("hoclieu".equalsIgnoreCase(host) && path != null) {
+                    String segments = path.replaceAll("^/+", "");
+                    if (!segments.isEmpty()) {
+                        String[] parts = segments.split("/");
+                        if (parts.length > 0 && !parts[0].trim().isEmpty()) {
+                            return parts[0].trim();
+                        }
+                    }
+                }
+                if (host != null && !host.equalsIgnoreCase("hoclieu") && !host.trim().isEmpty()) {
+                    return host.trim();
+                }
+            }
+
+            if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                if (path != null && !path.trim().isEmpty()) {
+                    String cleanPath = path.replaceAll("^/+", "");
+                    String[] segments = cleanPath.split("/");
+                    for (int i = 0; i < segments.length; i++) {
+                        if ("hoclieu".equalsIgnoreCase(segments[i]) && i + 1 < segments.length) {
+                            String sub = segments[i + 1].trim();
+                            if (!sub.isEmpty()) return sub;
+                        }
+                    }
+                }
+            }
+
+            String idParam = uri.getQueryParameter("id");
+            if (idParam != null && !idParam.trim().isEmpty()) {
+                return idParam.trim();
+            }
+            String maHocLieuParam = uri.getQueryParameter("maHocLieu");
+            if (maHocLieuParam != null && !maHocLieuParam.trim().isEmpty()) {
+                return maHocLieuParam.trim();
+            }
+            String maParam = uri.getQueryParameter("ma");
+            if (maParam != null && !maParam.trim().isEmpty()) {
+                return maParam.trim();
+            }
+
+            if (path != null && !path.trim().isEmpty()) {
+                String cleanPath = path.replaceAll("^/+", "");
+                String[] segments = cleanPath.split("/");
+                if (segments.length > 0) {
+                    String last = segments[segments.length - 1].trim();
+                    if (!last.isEmpty() && !last.equalsIgnoreCase("hoclieu")) {
+                        return last;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return trimmed;
+    }
+
+    public static String parseMaHocLieuTuQr(String qrContent) {
+        return trichXuatMaHocLieu(qrContent);
+    }
+
+    public static void xuLyQuetQrVaMoHocLieu(Context context, String qrContent) {
+        if (context == null) return;
+        String maHocLieu = parseMaHocLieuTuQr(qrContent);
+        if (maHocLieu == null || maHocLieu.isEmpty()) {
+            android.widget.Toast.makeText(context, "Mã QR không hợp lệ", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        com.example.myapplication.database.DatabaseHelper db = com.example.myapplication.database.DatabaseHelper.getInstance(context);
+        HocLieu hocLieu = db.layHocLieuTheoId(maHocLieu);
+        if (hocLieu != null) {
+            moChiTietHocLieu(context, hocLieu);
+        } else {
+            android.widget.Toast.makeText(context, "Không tìm thấy học liệu trong CSDL: " + maHocLieu, android.widget.Toast.LENGTH_SHORT).show();
+            moChiTietTheoMa(context, maHocLieu);
+        }
     }
 
     public static void moLichDoc(Context context) {

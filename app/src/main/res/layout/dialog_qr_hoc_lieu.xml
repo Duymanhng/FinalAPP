@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_card_rounded"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvQrDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Mã QR Học Liệu"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#1D5CE6"
+        android:gravity="center"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvQrDialogSubTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tiêu đề học liệu"
+        android:textSize="14sp"
+        android:textColor="#334155"
+        android:gravity="center"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:layout_marginBottom="16dp" />
+
+    <ImageView
+        android:id="@+id/ivQrCode"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center"
+        android:contentDescription="Mã QR học liệu"
+        android:scaleType="fitCenter"
+        android:background="#FFFFFF"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:id="@+id/tvQrDialogPayload"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="edutier://hoclieu/HL01"
+        android:textSize="12sp"
+        android:textColor="#64748B"
+        android:gravity="center"
+        android:singleLine="true"
+        android:ellipsize="middle"
+        android:layout_marginBottom="20dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="2">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaoChepQr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Sao chép"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#1D5CE6"
+            app:backgroundTint="#1D5CE6" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDongQr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Đóng"
+            android:textColor="#1D5CE6"
+            android:backgroundTint="#EBF0FF"
+            app:backgroundTint="#EBF0FF" />
+
+    </LinearLayout>
+
+</LinearLayout>
