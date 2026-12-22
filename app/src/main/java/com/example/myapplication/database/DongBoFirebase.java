@@ -236,12 +236,16 @@ public class DongBoFirebase {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    TaiKhoan tk = snapshot.getValue(TaiKhoan.class);
-                    if (tk != null && tk.getDaXoa() == 0) {
-                        if (tk.getId() == null || tk.getId().isEmpty()) tk.setId(uid);
-                        db.luuTaiKhoanTuMayChu(tk);
-                        callback.onKetQua(tk);
-                        return;
+                    try {
+                        TaiKhoan tk = snapshot.getValue(TaiKhoan.class);
+                        if (tk != null && tk.getDaXoa() == 0) {
+                            if (tk.getId() == null || tk.getId().isEmpty()) tk.setId(uid);
+                            db.luuTaiKhoanTuMayChu(tk);
+                            callback.onKetQua(tk);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Loi parse tai khoan key=" + snapshot.getKey() + ": " + e.getMessage());
                     }
                 }
                 callback.onKetQua(db.layTaiKhoanTheoEmail(email));
