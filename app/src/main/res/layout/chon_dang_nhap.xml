@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:fillViewport="true"
+    tools:context=".ChonDangNhapActivity">
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="24dp">
+<ImageView
+    android:id="@+id/logoungdung"
+    android:layout_width="72dp"
+    android:layout_height="72dp"
+    android:layout_marginTop="32dp"
+    android:src="@drawable/logo1"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent" />
+<TextView
+    android:id="@+id/tieudelogin"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="20dp"
+    android:gravity="center"
+    android:text="Đăng nhập hoặc tạo tài khoản EduTier"
+    android:textColor="#111827"
+    android:textSize="22sp"
+    android:textStyle="bold"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/logoungdung" />
+<TextView
+    android:id="@+id/motalogin"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:gravity="center"
+    android:text="Chọn phương thức đăng nhập hoặc tạo tài khoản."
+    android:textColor="#6B7280"
+    android:textSize="14sp"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/tieudelogin" />
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/nutfacebook"
+    android:layout_width="0dp"
+    android:layout_height="52dp"
+    android:layout_marginTop="32dp"
+    android:text="Tiếp tục với Facebook"
+    android:textAllCaps="false"
+    android:textColor="#FFFFFF"
+    android:textSize="15sp"
+    android:textStyle="bold"
+    app:backgroundTint="#1877F2"
+    app:cornerRadius="26dp"
+    app:icon="@android:drawable/ic_menu_share"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/motalogin" />
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/nutgoogle"
+    android:layout_width="0dp"
+    android:layout_height="52dp"
+    android:layout_marginTop="12dp"
+    android:text="Tiếp tục với Google"
+    android:textAllCaps="false"
+    android:textColor="#FFFFFF"
+    android:textSize="15sp"
+    android:textStyle="bold"
+    app:backgroundTint="#EA4335"
+    app:cornerRadius="26dp"
+    app:icon="@android:drawable/ic_menu_compass"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/nutfacebook" />
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/nutemail"
+    android:layout_width="0dp"
+    android:layout_height="52dp"
+    android:layout_marginTop="12dp"
+    android:text="Tiếp tục với Email"
+    android:textAllCaps="false"
+    android:textColor="#FFFFFF"
+    android:textSize="15sp"
+    android:textStyle="bold"
+    app:backgroundTint="#60A5FA"
+    app:cornerRadius="26dp"
+    app:icon="@android:drawable/ic_menu_send"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/nutgoogle" />
+<LinearLayout
+    android:id="@+id/khungdangkyemail"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="24dp"
+    android:gravity="center"
+    android:orientation="horizontal"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/nutemail">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Đăng ký tài khoản bằng Email "
+        android:textColor="#6B7280"
+        android:textSize="14sp" />
+    <TextView
+        android:id="@+id/nuttataydangky"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="4dp"
+        android:text="tại đây"
+        android:textColor="#1262D5"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</LinearLayout>
+<TextView
+    android:id="@+id/dieukhoanthongbao"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="32dp"
+    android:gravity="center"
+    android:text="Bằng cách tiếp tục, bạn đồng ý với Điều khoản dịch vụ."
+    android:textColor="#9CA3AF"
+    android:textSize="12sp"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@id/khungdangkyemail"
+    app:layout_constraintVertical_bias="1.0" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

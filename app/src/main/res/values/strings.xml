@@ -108,4 +108,5 @@
     <string name="nav_home">Trang chủ</string>
     <string name="nav_materials">Tài liệu đọc</string>
     <string name="nav_admin">Quản trị</string>
+    <string name="slide_to_start">Vuốt để bắt đầu</string>
 </resources>

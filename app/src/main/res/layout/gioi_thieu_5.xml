@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:orientation="vertical"
+    android:padding="24dp"
+    tools:context=".GioiThieu5Activity">
+
+    <ImageView
+        android:id="@+id/ivIntroImage"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_gravity="center"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:src="@drawable/_4_gt_learnai"
+        android:contentDescription="Giới thiệu Kho học liệu &amp; Lịch học" />
+
+    <!-- Khu vực điều hướng dưới cùng -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="16dp">
+
+        <!-- Chỉ báo trang (4 chấm tròn/pill) -->
+        <LinearLayout
+            android:id="@+id/layoutIndicators"
+            android:layout_width="wrap_content"
+            android:layout_height="6dp"
+            android:layout_centerInParent="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Chấm 1 -->
+            <View
+                android:layout_width="8dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/indicator_inactive_bg" />
+
+            <!-- Chấm 2 -->
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/indicator_inactive_bg" />
+
+            <!-- Chấm 3 -->
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/indicator_inactive_bg" />
+
+            <!-- Chấm 4 (đang chọn) -->
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/indicator_active_bg" />
+        </LinearLayout>
+
+        <!-- Nút mũi tên tiếp theo ở góc dưới bên phải -->
+        <ImageView
+            android:id="@+id/btnNextArrow"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/slider_thumb_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="14dp"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="#FFFFFF"
+            android:contentDescription="Nút tiếp theo"
+            android:elevation="4dp" />
+
+    </RelativeLayout>
+
+</LinearLayout>
