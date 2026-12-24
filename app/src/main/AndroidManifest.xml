@@ -58,12 +58,31 @@
             android:windowSoftInputMode="adjustResize">
         </activity>
         <activity
-            android:name=".DangNhapActivity"
+            android:name=".SloganActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity
+            android:name=".GioiThieu2Activity"
+            android:exported="false" />
+        <activity
+            android:name=".GioiThieu3Activity"
+            android:exported="false" />
+        <activity
+            android:name=".GioiThieu4Activity"
+            android:exported="false" />
+        <activity
+            android:name=".GioiThieu5Activity"
+            android:exported="false" />
+        <activity
+            android:name=".ChonDangNhapActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DangNhapActivity"
+            android:exported="false">
         </activity>
         <activity
             android:name=".DangKyActivity"

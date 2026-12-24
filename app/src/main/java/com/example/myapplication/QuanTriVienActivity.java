@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -40,7 +41,15 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
         btnDangXuat.setOnClickListener(v -> {
-            getSharedPreferences("USER_PREFS", MODE_PRIVATE).edit().clear().apply();
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            prefs.edit()
+                    .remove("VAI_TRO")
+                    .remove("EMAIL")
+                    .remove("HO_TEN")
+                    .remove("USER_ID")
+                    .remove("KHOA_HOC")
+                    .remove("CHUYEN_NGANH")
+                    .apply();
             Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
