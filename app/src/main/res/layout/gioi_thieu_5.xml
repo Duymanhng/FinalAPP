@@ -39,7 +39,7 @@
             <!-- Chấm 1 -->
             <View
                 android:layout_width="8dp"
-                android:layout_height="match_parent"
+                android:layout_height="8dp"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/indicator_inactive_bg" />
 
@@ -60,7 +60,8 @@
             <!-- Chấm 4 (đang chọn) -->
             <View
                 android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/indicator_active_bg" />
         </LinearLayout>
 

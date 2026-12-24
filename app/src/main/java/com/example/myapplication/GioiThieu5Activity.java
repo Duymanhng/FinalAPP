@@ -32,6 +32,10 @@ public class GioiThieu5Activity extends Activity {
     }
 
     private void navigateToNext() {
+        getSharedPreferences("USER_PREFS", MODE_PRIVATE)
+                .edit()
+                .putBoolean("onboarding_completed", true)
+                .apply();
         Intent intent = new Intent(GioiThieu5Activity.this, ChonDangNhapActivity.class);
         startActivity(intent);
     }

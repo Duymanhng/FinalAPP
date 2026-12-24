@@ -15,6 +15,10 @@ public class ChonDangNhapActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getSharedPreferences("USER_PREFS", MODE_PRIVATE)
+                .edit()
+                .putBoolean("onboarding_completed", true)
+                .apply();
         setContentView(R.layout.chon_dang_nhap);
 
         nutfacebook = findViewById(R.id.nutfacebook);

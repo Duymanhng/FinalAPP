@@ -295,6 +295,15 @@ public final class DieuHuongManHinh {
 
     public static void dangXuat(Context context) {
         if (context == null) return;
+        SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+        prefs.edit()
+                .remove("VAI_TRO")
+                .remove("EMAIL")
+                .remove("HO_TEN")
+                .remove("USER_ID")
+                .remove("KHOA_HOC")
+                .remove("CHUYEN_NGANH")
+                .apply();
         Intent intent = new Intent(context, DangNhapActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);

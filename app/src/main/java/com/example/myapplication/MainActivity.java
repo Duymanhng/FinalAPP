@@ -74,7 +74,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
     private TextView tvTiepTucHoc, tvPhanTram, tvTongHlCntt, tvCountMath, tvTongHlNgoaiNgu, tvTongHlKinhTe;
     private ProgressBar pbTienDo;
-    private ProgressBar pbCntt, pbToan, pbNgoaiNgu, pbKinhTe;
     private TextView tvBadgeThongBao, tvTongThongKe;
     private View[] barTuan;
     private TextView[] lblTuan;
@@ -237,10 +236,6 @@ public class MainActivity extends AppCompatActivity {
 
         tvTiepTucHoc = findViewById(R.id.tvtieptuchoc);
         pbTienDo = findViewById(R.id.tiendo);
-        pbCntt = findViewById(R.id.tiendocntt);
-        pbToan = findViewById(R.id.progressMath);
-        pbNgoaiNgu = findViewById(R.id.progressLanguage);
-        pbKinhTe = findViewById(R.id.progressEconomy);
         tvPhanTram = findViewById(R.id.tvphantram);
         tvTongHlCntt = findViewById(R.id.tvtonghlcntt);
         tvCountMath = findViewById(R.id.tvCountMath);
@@ -277,10 +272,6 @@ public class MainActivity extends AppCompatActivity {
             maHocLieuTiepTuc = "";
             if (tvTiepTucHoc != null) tvTiepTucHoc.setText("Chưa có học liệu đang học\nHãy chọn một học liệu để bắt đầu");
             if (pbTienDo != null) pbTienDo.setProgress(0);
-            if (pbCntt != null) pbCntt.setProgress(0);
-            if (pbToan != null) pbToan.setProgress(0);
-            if (pbNgoaiNgu != null) pbNgoaiNgu.setProgress(0);
-            if (pbKinhTe != null) pbKinhTe.setProgress(0);
             if (tvPhanTram != null) tvPhanTram.setText("0%");
             if (tvTongHlCntt != null) tvTongHlCntt.setText("Đang tải...");
             if (tvCountMath != null) tvCountMath.setText("Đang tải...");
@@ -317,10 +308,7 @@ public class MainActivity extends AppCompatActivity {
         int ptNgoaiNgu = tinhPhanTramLinhVuc("Ngoại ngữ");
         int ptKinhTe = tinhPhanTramLinhVuc("Kinh tế");
 
-        if (pbCntt != null) pbCntt.setProgress(ptCntt);
-        if (pbToan != null) pbToan.setProgress(ptToan);
-        if (pbNgoaiNgu != null) pbNgoaiNgu.setProgress(ptNgoaiNgu);
-        if (pbKinhTe != null) pbKinhTe.setProgress(ptKinhTe);
+
 
         String userId = DongBoFirebase.layUserIdHienTai(this);
         HocLieu tiepTuc = null;
