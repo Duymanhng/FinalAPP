@@ -748,6 +748,37 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
+    public List<ThongBao> layThongBaoChoNguoiDung(String email, String vaiTro) {
+        List<ThongBao> tatCa = layTatCaThongBao();
+        if (vaiTro != null && "QUAN_TRI".equalsIgnoreCase(vaiTro.trim())) {
+            return tatCa;
+        }
+        String emailChuan = email != null ? email.trim() : "";
+        List<ThongBao> ketQua = new ArrayList<>();
+        for (ThongBao tb : tatCa) {
+            String doiTuong = tb.getDoiTuongNhan() != null ? tb.getDoiTuongNhan().trim() : "";
+            if (doiTuong.isEmpty()
+                    || "Tất cả người dùng".equalsIgnoreCase(doiTuong)
+                    || "Tất cả sinh viên".equalsIgnoreCase(doiTuong)
+                    || "Sinh viên".equalsIgnoreCase(doiTuong)) {
+                ketQua.add(tb);
+                continue;
+            }
+            if ("Người dùng cụ thể".equalsIgnoreCase(doiTuong)) {
+                String emailNhan = tb.getEmailNhan() != null ? tb.getEmailNhan().trim() : "";
+                if (!emailChuan.isEmpty() && !emailNhan.isEmpty()) {
+                    for (String item : emailNhan.split(",")) {
+                        if (emailChuan.equalsIgnoreCase(item.trim())) {
+                            ketQua.add(tb);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return ketQua;
+    }
+
     public List<ThongBao> layThongBaoChuaDongBo() {
         List<ThongBao> list = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(
