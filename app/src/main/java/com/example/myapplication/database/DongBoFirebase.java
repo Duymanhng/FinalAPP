@@ -374,6 +374,122 @@ public class DongBoFirebase {
         }
     }
 
+    public static boolean laTaiKhoanSinhVien(TaiKhoan tk) {
+        if (tk == null || tk.getDaXoa() != 0) return false;
+        String vt = tk.getVaiTro();
+        return vt == null || vt.trim().isEmpty() || "SINH_VIEN".equalsIgnoreCase(vt.trim());
+    }
+
+    public static void dongBoDuLieuQuanTriVeMay(Context context, Runnable khiHoanTat) {
+        if (context == null) return;
+        Context appContext = context.getApplicationContext();
+        dangKyTheoDoiMang(appContext);
+
+        AtomicInteger demConLai = new AtomicInteger(4);
+        Runnable baoXongMotLuong = () -> {
+            if (demConLai.decrementAndGet() == 0 && khiHoanTat != null) {
+                khiHoanTat.run();
+            }
+        };
+
+        dongBoDuLieuVeMay(appContext, baoXongMotLuong);
+        dongBoTatCaTaiKhoanVeMay(appContext, baoXongMotLuong);
+        dongBoTatCaTienDoVeMay(appContext, baoXongMotLuong);
+        dongBoTatCaLichDocVeMay(appContext, baoXongMotLuong);
+    }
+
+    public static void dongBoTatCaTienDoVeMay(Context context, Runnable khiHoanTat) {
+        if (context == null) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
+        DatabaseHelper db = DatabaseHelper.getInstance(context.getApplicationContext());
+        layNode(NODE_TIEN_DO).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    int dem = 0;
+                    for (DataSnapshot userSnap : snapshot.getChildren()) {
+                        String uid = userSnap.getKey();
+                        for (DataSnapshot itemSnap : userSnap.getChildren()) {
+                            try {
+                                TienDoCaNhan td = itemSnap.getValue(TienDoCaNhan.class);
+                                if (td != null) {
+                                    if (td.getUserId() == null || td.getUserId().trim().isEmpty()) {
+                                        td.setUserId(uid);
+                                    }
+                                    if (td.getHocLieuId() == null || td.getHocLieuId().trim().isEmpty()) {
+                                        td.setHocLieuId(itemSnap.getKey());
+                                    }
+                                    if (td.getUserId() != null && td.getHocLieuId() != null) {
+                                        db.luuTienDoTuMayChu(td);
+                                        dem++;
+                                    }
+                                }
+                            } catch (Exception e) {
+                                Log.e(TAG, "Bo qua tien do loi [" + uid + "/" + itemSnap.getKey() + "]: " + e.getMessage());
+                            }
+                        }
+                    }
+                    Log.d(TAG, "Da dong bo " + dem + " tien do tu Firebase ve SQLite");
+                }
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Loi dong bo tat ca tien do: " + error.getMessage());
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+        });
+    }
+
+    public static void dongBoTatCaLichDocVeMay(Context context, Runnable khiHoanTat) {
+        if (context == null) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
+        DatabaseHelper db = DatabaseHelper.getInstance(context.getApplicationContext());
+        layNode(NODE_LICH_DOC).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    int dem = 0;
+                    for (DataSnapshot userSnap : snapshot.getChildren()) {
+                        String uid = userSnap.getKey();
+                        for (DataSnapshot itemSnap : userSnap.getChildren()) {
+                            try {
+                                LichDoc ld = itemSnap.getValue(LichDoc.class);
+                                if (ld != null) {
+                                    if (ld.getUserId() == null || ld.getUserId().trim().isEmpty()) {
+                                        ld.setUserId(uid);
+                                    }
+                                    if (ld.getId() == null || ld.getId().trim().isEmpty()) {
+                                        ld.setId(itemSnap.getKey());
+                                    }
+                                    if (ld.getId() != null && ld.getUserId() != null) {
+                                        db.luuLichDocTuMayChu(ld);
+                                        dem++;
+                                    }
+                                }
+                            } catch (Exception e) {
+                                Log.e(TAG, "Bo qua lich doc loi [" + uid + "/" + itemSnap.getKey() + "]: " + e.getMessage());
+                            }
+                        }
+                    }
+                    Log.d(TAG, "Da dong bo " + dem + " lich doc tu Firebase ve SQLite");
+                }
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Loi dong bo tat ca lich doc: " + error.getMessage());
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+        });
+    }
+
     public static void dongBoTienDoVeMay(Context context, String userId, Runnable khiHoanTat) {
         if (context == null || userId == null || userId.trim().isEmpty()) return;
         DatabaseHelper db = DatabaseHelper.getInstance(context.getApplicationContext());

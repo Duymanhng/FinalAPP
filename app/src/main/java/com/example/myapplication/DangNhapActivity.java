@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
@@ -74,9 +75,31 @@ public class DangNhapActivity extends Activity {
                         return;
                     }
                     hoTen = tk.getHoTen() != null && !tk.getHoTen().isEmpty() ? tk.getHoTen() : email;
-                    vaiTroKetQua = tk.getVaiTro() != null && !tk.getVaiTro().isEmpty() ? tk.getVaiTro() : vaitro;
+                    vaiTroKetQua = tk.getVaiTro() != null && !tk.getVaiTro().isEmpty() ? tk.getVaiTro() : "SINH_VIEN";
                     lop = tk.getLop() != null ? tk.getLop() : "";
                     truong = tk.getTruong() != null ? tk.getTruong() : "";
+
+                    // Kiểm tra vai trò chặt chẽ: accountRole phải khớp tab đang chọn (vaitro)
+                    if (!vaiTroKetQua.equalsIgnoreCase(vaitro)) {
+                        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+                        prefs.edit()
+                                .remove("USER_ID")
+                                .remove("VAI_TRO")
+                                .remove("EMAIL")
+                                .remove("HO_TEN")
+                                .remove("KHOA_HOC")
+                                .remove("CHUYEN_NGANH")
+                                .apply();
+
+                        String tenTab = "QUAN_TRI".equalsIgnoreCase(vaitro) ? "Quản trị viên" : "Sinh viên";
+                        String tenRoleTk = "QUAN_TRI".equalsIgnoreCase(vaiTroKetQua) ? "Quản trị viên" : "Sinh viên";
+                        String reason = "Tài khoản thuộc vai trò " + tenRoleTk + ", không thể đăng nhập bằng tab " + tenTab + ".";
+
+                        Toast.makeText(DangNhapActivity.this, reason, Toast.LENGTH_LONG).show();
+                        onhapemail.setError("Vai trò tài khoản (" + tenRoleTk + ") không khớp với tab đang chọn (" + tenTab + ")");
+                        onhapemail.requestFocus();
+                        return;
+                    }
                 } else {
                     SharedPreferences oldPrefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
                     hoTen = oldPrefs.getString("HO_TEN", "");
@@ -128,6 +151,9 @@ public class DangNhapActivity extends Activity {
 
     private void capnhattab(boolean chonSinhVien) {
         vaitro = chonSinhVien ? "SINH_VIEN" : "QUAN_TRI";
+        if (onhapemail != null) onhapemail.setError(null);
+        if (onhapmatkhau != null) onhapmatkhau.setError(null);
+
         TextView selected = chonSinhVien ? tabsinhvien : tabquantri;
         TextView unselected = chonSinhVien ? tabquantri : tabsinhvien;
 

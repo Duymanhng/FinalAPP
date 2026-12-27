@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduTier — Motion Preview (20s) | Nhóm 3</title>
+<style>
+  :root {
+    --primary: #1565D8;
+    --indigo: #3742D6;
+    --emerald: #10B981;
+    --amber: #D97706;
+    --teal: #0F766E;
+    --bg-ui: #0b0f19;
+    --panel: #131a2b;
+    --border: rgba(255,255,255,0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #152242 0%, #070a12 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 16px 32px;
+    gap: 16px;
+  }
+  header {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #10b981);
+    box-shadow: 0 0 12px rgba(59,130,246,0.8);
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .ratio-switch {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .ratio-btn {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .ratio-btn.active {
+    background: var(--primary); color: #fff;
+    box-shadow: 0 2px 10px rgba(21,101,216,0.45);
+  }
+  .stage-wrap {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 460px;
+  }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.05);
+    background: #060911;
+    transition: width 0.35s ease, height 0.35s ease;
+  }
+  .stage.landscape {
+    width: min(100%, 960px);
+    aspect-ratio: 16 / 9;
+  }
+  .stage.portrait {
+    height: min(72vh, 660px);
+    aspect-ratio: 9 / 16;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .controls {
+    width: 100%;
+    max-width: 960px;
+    background: rgba(19,26,43,0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.13); }
+  .btn.primary {
+    background: var(--primary); border-color: transparent;
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .timeline {
+    flex: 1; min-width: 180px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+  }
+  .time-label {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px; color: var(--muted); min-width: 82px; text-align: right;
+  }
+  .scene-pills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+    color: var(--muted); cursor: pointer; transition: 0.15s;
+  }
+  .pill.active {
+    background: rgba(59,130,246,0.22); border-color: rgba(59,130,246,0.6); color: #dbeafe;
+  }
+  .custom-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;
+    padding-top: 8px; border-top: 1px solid var(--border);
+  }
+  .field label {
+    display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px;
+  }
+  .field input[type="text"] {
+    width: 100%; background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+    color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px;
+  }
+  .field input[type="color"] {
+    width: 100%; height: 31px; border: 1px solid var(--border); border-radius: 8px;
+    background: transparent; cursor: pointer;
+  }
+  .hint {
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>EduTier Motion Preview — 20 giây</h1>
+        <span>Xem trước chuyển động HTML5 • Chỉnh nội dung & màu sắc trực tiếp</span>
+      </div>
+    </div>
+    <div class="ratio-switch">
+      <button class="ratio-btn active" id="btn16x9">16:9 Ngang (1280×720)</button>
+      <button class="ratio-btn" id="btn9x16">9:16 Dọc (720×1280)</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="stage landscape" id="stage">
+      <canvas id="cv" width="1280" height="720"></canvas>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <button class="btn primary" id="btnPlay">⏸ Tạm dừng</button>
+      <button class="btn" id="btnReplay">↺ Xem lại</button>
+      <select class="btn" id="speedSel" title="Tốc độ">
+        <option value="0.5">0.5× Chậm</option>
+        <option value="1" selected>1× Chuẩn</option>
+        <option value="1.5">1.5× Nhanh</option>
+      </select>
+      <input type="range" class="timeline" id="scrubber" min="0" max="20" step="0.02" value="0" />
+      <span class="time-label" id="timeLabel">0.0s / 20.0s</span>
+    </div>
+    <div class="scene-pills" id="scenePills">
+      <span class="pill active" data-t="0">01 • Intro</span>
+      <span class="pill" data-t="2.5">02 • Lộ trình 4 tầng</span>
+      <span class="pill" data-t="6.2">03 • Tiến độ & Pomodoro</span>
+      <span class="pill" data-t="9.8">04 • Gemini AI & TTS</span>
+      <span class="pill" data-t="13.4">05 • QR × Firebase</span>
+      <span class="pill" data-t="16.8">06 • Outro Nhóm 3</span>
+    </div>
+    <div class="custom-grid">
+      <div class="field">
+        <label>Tên ứng dụng</label>
+        <input type="text" id="cfgApp" value="EduTier" />
+      </div>
+      <div class="field">
+        <label>Tên nhóm</label>
+        <input type="text" id="cfgTeam" value="Nhóm 3" />
+      </div>
+      <div class="field">
+        <label>Slogan</label>
+        <input type="text" id="cfgSlogan" value="Học liệu vì tương lai" />
+      </div>
+      <div class="field">
+        <label>Màu nhấn chính</label>
+        <input type="color" id="cfgAccent" value="#1565D8" />
+      </div>
+    </div>
+  </div>
+  <p class="hint">Mẹo: Chuyển đổi 16:9 / 9:16 ở góc phải trên để xem bố cục cả hai khung hình. Hai file MP4 đã được xuất sẵn trong cùng thư mục <b>promo_video/</b>.</p>
+
+<script>
+const DURATION = 20.0;
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('stage');
+
+const state = {
+  ratio: '16:9',
+  t: 0,
+  playing: true,
+  speed: 1,
+  lastTs: null,
+  cfg: {
+    app: 'EduTier',
+    team: 'Nhóm 3',
+    slogan: 'Học liệu vì tương lai',
+    accent: '#1565D8'
+  }
+};
+
+// Load EduTier assets from ./assets/
+const assets = {};
+function loadImg(key, src) {
+  const img = new Image();
+  img.src = src;
+  img.onload = () => { assets[key] = img; };
+}
+loadImg('logoLight', 'assets/logo1.webp');
+loadImg('logoDark', 'assets/logo_edutier_white_clean.png');
+loadImg('cntt', 'assets/computer.png');
+loadImg('math', 'assets/math.png');
+loadImg('lang', 'assets/language.png');
+loadImg('econ', 'assets/money.png');
+
+// Easing helpers
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOutCubic = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeOutBack = x => {
+  x = clamp(x);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+const easeInOut = x => {
+  x = clamp(x);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawGrid(W, H, color, step = 48) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRadialGlow(cx, cy, r, color) {
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawPill(x, y, text, bg, fg, border, fontSize = 16) {
+  ctx.save();
+  ctx.font = `700 ${fontSize}px "Segoe UI", sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const padX = fontSize * 1.1;
+  const h = fontSize * 2.1;
+  const w = tw + padX * 2;
+  roundRect(x, y, w, h, h / 2);
+  ctx.fillStyle = bg; ctx.fill();
+  if (border) { ctx.strokeStyle = border; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+  return w;
+}
+
+function drawScene1(t, W, H, P) {
+  const lt = t;
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#040914'); bg.addColorStop(1, '#0d1b3b');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  drawRadialGlow(W * 0.5, H * 0.48, Math.max(W, H) * 0.52, 'rgba(21,101,216,0.42)');
+  drawGrid(W, H, 'rgba(255,255,255,0.035)', P ? 44 : 56);
+
+  // subtle floating particles
+  for (let i = 0; i < 18; i++) {
+    const px = ((i * 193 + lt * (16 + (i % 4) * 5)) % (W + 40)) - 20;
+    const py = ((i * 127 + Math.sin(lt * 1.5 + i) * 28) % H);
+    const pr = 2 + (i % 3) * 1.6;
+    ctx.fillStyle = i % 2 ? 'rgba(96,165,250,0.45)' : 'rgba(16,185,129,0.35)';
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const pop = easeOutBack(prog(lt, 0.15, 0.9));
+  const cx = W / 2, cy = H / 2 - (P ? 20 : 12);
+
+  // Glowing logo badge
+  const bs = P ? 132 : 118;
+  ctx.save();
+  ctx.translate(cx, cy - (P ? 115 : 85));
+  ctx.scale(pop, pop);
+  ctx.shadowColor = 'rgba(59,130,246,0.75)';
+  ctx.shadowBlur = 40;
+  roundRect(-bs / 2, -bs / 2, bs, bs, 30);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.shadowBlur = 0;
+  if (assets.logoLight) {
+    ctx.drawImage(assets.logoLight, -bs * 0.42, -bs * 0.44, bs * 0.84, bs * 0.84);
+  }
+  ctx.restore();
+
+  // Title reveal
+  const tp = easeOutCubic(prog(lt, 0.45, 1.15));
+  ctx.save();
+  ctx.globalAlpha = tp;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 ${P ? 88 : 96}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(state.cfg.app, cx, cy + (P ? 18 : 28) + (1 - tp) * 28);
+
+  // Glowing underline
+  const lw = (P ? 160 : 210) * easeOutCubic(prog(lt, 0.8, 1.4));
+  const ug = ctx.createLinearGradient(cx - lw / 2, 0, cx + lw / 2, 0);
+  ug.addColorStop(0, '#38bdf8'); ug.addColorStop(1, '#3b82f6');
+  ctx.fillStyle = ug;
+  roundRect(cx - lw / 2, cy + (P ? 76 : 86), lw, 6, 3); ctx.fill();
+
+  const sp = easeOutCubic(prog(lt, 0.9, 1.6));
+  ctx.globalAlpha = sp;
+  ctx.font = `600 ${P ? 26 : 26}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#bfdbfe';
+  ctx.fillText(`${state.cfg.team.toUpperCase()}  •  GIỚI THIỆU SẢN PHẨM`, cx, cy + (P ? 126 : 132));
+  ctx.restore();
+}
+
+function drawScene2(t, W, H, P) {
+  const lt = t - 2.5;
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0a2159'); bg.addColorStop(0.55, state.cfg.accent); bg.addColorStop(1, '#0d3b9e');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  drawRadialGlow(W * 0.78, H * 0.35, Math.max(W, H) * 0.5, 'rgba(96,165,250,0.35)');
+  drawGrid(W, H, 'rgba(255,255,255,0.05)', 52);
+
+  const tx = P ? 56 : 86;
+  const ty = P ? 145 : 225;
+  const e1 = easeOutCubic(prog(lt, 0.1, 0.75));
+  ctx.save();
+  ctx.globalAlpha = e1;
+  ctx.translate(0, (1 - e1) * 30);
+  drawPill(tx, ty - 62, '01  •  LỘ TRÌNH 4 TẦNG', 'rgba(255,255,255,0.16)', '#fff', 'rgba(255,255,255,0.35)', P ? 17 : 15);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = `900 ${P ? 74 : 78}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#fff';
+  ctx.fillText('Kho Học Liệu', tx, ty);
+  ctx.fillStyle = '#93c5fd';
+  ctx.fillText('Thông Minh.', tx, ty + (P ? 84 : 88));
+  ctx.font = `500 ${P ? 24 : 22}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = 'rgba(239,246,255,0.9)';
+  ctx.fillText('Lĩnh vực  →  Mức độ  →  Danh sách  →  Chi tiết', tx, ty + (P ? 185 : 190));
+  ctx.restore();
+
+  // Right / bottom floating UI card
+  const ce = easeOutBack(prog(lt, 0.35, 1.1));
+  const cw = P ? W - 96 : 540;
+  const ch = P ? 470 : 390;
+  const cx = P ? 48 : W - cw - 82;
+  const cy = P ? 500 : (H - ch) / 2 + 10;
+
+  ctx.save();
+  ctx.translate(cx + cw / 2, cy + ch / 2);
+  ctx.scale(0.88 + 0.12 * ce, 0.88 + 0.12 * ce);
+  ctx.rotate((P ? -0.025 : -0.035) * (0.5 + 0.5 * ce));
+  ctx.globalAlpha = clamp(prog(lt, 0.25, 0.7));
+  ctx.shadowColor = 'rgba(0,0,0,0.38)';
+  ctx.shadowBlur = 42; ctx.shadowOffsetY = 20;
+  roundRect(-cw / 2, -ch / 2, cw, ch, 26);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  // card header
+  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = `800 ${P ? 24 : 22}px "Segoe UI", sans-serif`;
+  ctx.fillText('Lĩnh vực đào tạo', -cw / 2 + 30, -ch / 2 + 26);
+  ctx.font = `600 14px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('4 lĩnh vực  •  128 học liệu sẵn sàng', -cw / 2 + 30, -ch / 2 + 58);
+
+  const items = [
+    { name: 'CNTT', count: '48 học liệu', bg: '#eff6ff', fg: '#1d4ed8', img: assets.cntt },
+    { name: 'Toán', count: '32 học liệu', bg: '#ecfdf5', fg: '#047857', img: assets.math },
+    { name: 'Ngoại ngữ', count: '27 học liệu', bg: '#fffbeb', fg: '#b45309', img: assets.lang },
+    { name: 'Kinh tế', count: '21 học liệu', bg: '#fff1f2', fg: '#be123c', img: assets.econ },
+  ];
+  const gap = 16;
+  const tw = (cw - 60 - gap) / 2;
+  const th = (ch - 125 - gap) / 2;
+  items.forEach((it, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const ix = -cw / 2 + 30 + col * (tw + gap);
+    const iy = -ch / 2 + 95 + row * (th + gap);
+    const ie = easeOutBack(prog(lt, 0.55 + idx * 0.12, 1.15 + idx * 0.12));
+    ctx.save();
+    ctx.globalAlpha = clamp(ie);
+    ctx.translate(ix + tw / 2, iy + th / 2);
+    ctx.scale(0.85 + 0.15 * ie, 0.85 + 0.15 * ie);
+    roundRect(-tw / 2, -th / 2, tw, th, 18);
+    ctx.fillStyle = it.bg; ctx.fill();
+    if (it.img) {
+      ctx.drawImage(it.img, -tw / 2 + 16, -th / 2 + 16, 40, 40);
+    }
+    ctx.fillStyle = '#0f172a'; ctx.font = `800 20px "Segoe UI", sans-serif`;
+    ctx.fillText(it.name, -tw / 2 + 16, th / 2 - 54);
+    ctx.fillStyle = it.fg; ctx.font = `600 14px "Segoe UI", sans-serif`;
+    ctx.fillText(it.count, -tw / 2 + 16, th / 2 - 28);
+    ctx.restore();
+  });
+
+  // Floating stamp badge
+  const be = easeOutBack(prog(lt, 1.25, 1.8));
+  ctx.save();
+  ctx.translate(cw / 2 - 66, ch / 2 - 36);
+  ctx.scale(be, be);
+  ctx.rotate(-0.14);
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 13px "Segoe UI", sans-serif';
+  ctx.fillText('CHUẨN', 0, -10);
+  ctx.font = '900 16px "Segoe UI", sans-serif';
+  ctx.fillText('4 TẦNG', 0, 10);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawScene3(t, W, H, P) {
+  const lt = t - 6.2;
+  ctx.fillStyle = '#f4f7fc'; ctx.fillRect(0, 0, W, H);
+  drawRadialGlow(W * 0.72, H * 0.5, Math.max(W, H) * 0.45, 'rgba(16,185,129,0.16)');
+  drawGrid(W, H, 'rgba(15,23,42,0.045)', 48);
+
+  const tx = P ? 56 : 86;
+  const ty = P ? 140 : 210;
+  const e1 = easeOutCubic(prog(lt, 0.1, 0.7));
+  ctx.save();
+  ctx.globalAlpha = e1;
+  ctx.translate(0, (1 - e1) * 26);
+  drawPill(tx, ty - 62, '02  •  TIẾN ĐỘ & POMODORO', '#dcfce7', '#065f46', '#86efac', P ? 17 : 15);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = `900 ${P ? 72 : 76}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText('Theo Dõi', tx, ty);
+  ctx.fillStyle = '#059669';
+  ctx.fillText('Tập Trung.', tx, ty + (P ? 82 : 84));
+  ctx.font = `500 ${P ? 23 : 21}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#475569';
+  ctx.fillText('Đặt lịch ôn tập  •  Đồng hồ Pomodoro 25 phút', tx, ty + (P ? 182 : 185));
+
+  // KPI chip
+  roundRect(tx, ty + (P ? 232 : 238), 290, 68, 16);
+  ctx.fillStyle = '#0f172a'; ctx.fill();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px "Segoe UI", sans-serif';
+  ctx.fillText('PHIÊN TẬP TRUNG', tx + 20, ty + (P ? 246 : 252));
+  ctx.fillStyle = '#34d399'; ctx.font = '900 28px "Segoe UI", sans-serif';
+  const sec = Math.max(0, 25 * 60 - Math.floor(lt * 12));
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  ctx.fillText(`${mm}:${ss}`, tx + 20, ty + (P ? 264 : 270));
+  ctx.fillStyle = '#fff'; ctx.font = '700 14px "Segoe UI", sans-serif';
+  ctx.fillText('14 ngày streak', tx + 160, ty + (P ? 270 : 276));
+  ctx.restore();
+
+  // Animated bar chart area
+  const cw = P ? W - 96 : 540;
+  const ch = P ? 440 : 380;
+  const cx = P ? 48 : W - cw - 82;
+  const cy = P ? 540 : (H - ch) / 2 + 10;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.12)'; ctx.shadowBlur = 35; ctx.shadowOffsetY = 16;
+  roundRect(cx, cy, cw, ch, 26);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  ctx.fillStyle = '#0f172a'; ctx.font = '800 22px "Segoe UI", sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('Thống kê học tập tuần này', cx + 30, cy + 26);
+  ctx.fillStyle = '#059669'; ctx.font = '800 15px "Segoe UI", sans-serif';
+  ctx.fillText('+168% so với tuần trước', cx + 30, cy + 58);
+
+  const vals = [18, 32, 46, 62, 84];
+  const labels = ['T2', 'T3', 'T4', 'T5', 'T6'];
+  const bw = (cw - 120) / vals.length - 18;
+  const baseY = cy + ch - 52;
+  const maxH = ch - 165;
+  vals.forEach((v, i) => {
+    const bp = easeOutCubic(prog(lt, 0.35 + i * 0.14, 1.25 + i * 0.14));
+    const bh = (v / 100) * maxH * bp;
+    const bx = cx + 48 + i * (bw + 24);
+    const by = baseY - bh;
+    const bgBar = ctx.createLinearGradient(0, by, 0, baseY);
+    bgBar.addColorStop(0, i === 4 ? '#059669' : '#34d399');
+    bgBar.addColorStop(1, i === 4 ? '#10b981' : '#a7f3d0');
+    roundRect(bx, by, bw, Math.max(8, bh), 12);
+    ctx.fillStyle = bgBar; ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+    ctx.font = '800 16px "Segoe UI", sans-serif';
+    ctx.fillText(Math.round(v * bp) + 'p', bx + bw / 2, by - 22);
+    ctx.fillStyle = '#64748b'; ctx.font = '700 14px "Segoe UI", sans-serif';
+    ctx.fillText(labels[i], bx + bw / 2, baseY + 14);
+  });
+
+  // Animated upward arrow line
+  const ap = easeOutCubic(prog(lt, 0.85, 1.8));
+  if (ap > 0) {
+    ctx.strokeStyle = '#059669'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    const x1 = cx + 65, y1 = baseY - 60;
+    const x2 = x1 + (cw - 140) * ap, y2 = y1 - (maxH - 40) * ap;
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = '#059669';
+    ctx.beginPath(); ctx.arc(x2, y2, 7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawScene4(t, W, H, P) {
+  const lt = t - 9.8;
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0a0e18'); bg.addColorStop(1, '#1a130b');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  drawRadialGlow(W * 0.68, H * 0.45, Math.max(W, H) * 0.48, 'rgba(217,119,6,0.3)');
+  drawGrid(W, H, 'rgba(255,255,255,0.035)', 52);
+
+  const tx = P ? 56 : 86;
+  const ty = P ? 140 : 215;
+  const e1 = easeOutCubic(prog(lt, 0.1, 0.75));
+  ctx.save();
+  ctx.globalAlpha = e1;
+  ctx.translate(0, (1 - e1) * 28);
+  drawPill(tx, ty - 62, '03  •  TRỢ LÝ GEMINI AI', 'rgba(217,119,6,0.22)', '#fde68a', 'rgba(245,158,11,0.5)', P ? 17 : 15);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = `900 ${P ? 74 : 78}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#fff';
+  ctx.fillText('Gemini AI', tx, ty);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillText('& Đọc TTS.', tx, ty + (P ? 84 : 88));
+  ctx.font = `500 ${P ? 22 : 21}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText('• Tóm tắt tự động   • Tạo trắc nghiệm   • Đọc văn bản', tx, ty + (P ? 186 : 190));
+  ctx.restore();
+
+  // Dark glass card with donut chart + progress bars
+  const cw = P ? W - 96 : 560;
+  const ch = P ? 440 : 360;
+  const cx = P ? 48 : W - cw - 80;
+  const cy = P ? 530 : (H - ch) / 2 + 12;
+
+  ctx.save();
+  ctx.globalAlpha = clamp(prog(lt, 0.25, 0.75));
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 45;
+  roundRect(cx, cy, cw, ch, 26);
+  ctx.fillStyle = 'rgba(20,24,38,0.92)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(245,158,11,0.42)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#fff'; ctx.font = '800 22px "Segoe UI", sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('Phân tích học liệu tức thì', cx + 30, cy + 28);
+
+  // Donut
+  const dx = cx + 115, dy = cy + ch / 2 + 24, dr = P ? 68 : 72;
+  const dp = easeOutCubic(prog(lt, 0.45, 1.55));
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 16;
+  ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(dx, dy, dr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.94 * dp); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 32px "Segoe UI", sans-serif';
+  ctx.fillText(Math.round(94 * dp) + '%', dx, dy - 6);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px "Segoe UI", sans-serif';
+  ctx.fillText('ĐỘ SÚC TÍCH', dx, dy + 22);
+
+  // Bars
+  const metrics = [
+    { label: 'Tóm tắt AI', pct: 0.92, col: '#f59e0b' },
+    { label: 'Trắc nghiệm', pct: 0.85, col: '#fb923c' },
+    { label: 'Đọc TTS', pct: 0.96, col: '#38bdf8' },
+  ];
+  const bx = cx + 225, bw = cw - 260;
+  metrics.forEach((m, i) => {
+    const my = cy + 125 + i * 74;
+    const mp = easeOutCubic(prog(lt, 0.55 + i * 0.16, 1.45 + i * 0.16));
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 16px "Segoe UI", sans-serif';
+    ctx.fillText(m.label, bx, my);
+    ctx.textAlign = 'right'; ctx.fillStyle = m.col;
+    ctx.fillText(Math.round(m.pct * 100 * mp) + '%', bx + bw, my);
+    roundRect(bx, my + 28, bw, 12, 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fill();
+    roundRect(bx, my + 28, Math.max(12, bw * m.pct * mp), 12, 6);
+    ctx.fillStyle = m.col; ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawScene5(t, W, H, P) {
+  const lt = t - 13.4;
+  ctx.fillStyle = '#061419'; ctx.fillRect(0, 0, W, H);
+  drawRadialGlow(W * 0.3, H * 0.5, Math.max(W, H) * 0.45, 'rgba(15,118,110,0.38)');
+  drawRadialGlow(W * 0.78, H * 0.5, Math.max(W, H) * 0.42, 'rgba(37,99,235,0.32)');
+  drawGrid(W, H, 'rgba(45,212,191,0.06)', 46);
+
+  const e0 = easeOutCubic(prog(lt, 0.08, 0.6));
+  ctx.save();
+  ctx.globalAlpha = e0;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#5eead4'; ctx.font = '700 15px "Segoe UI", sans-serif';
+  ctx.fillText('HỆ SINH THÁI KẾT NỐI', W / 2, P ? 105 : 72);
+  ctx.font = `900 ${P ? 44 : 52}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#fff';
+  ctx.fillText('QUÉT QR  ×  FIREBASE SYNC', W / 2, P ? 136 : 102);
+  ctx.restore();
+
+  const cw = P ? W - 96 : 515;
+  const ch = P ? 390 : 385;
+  const gap = 36;
+  const x1 = P ? 48 : (W - (cw * 2 + gap)) / 2;
+  const y1 = P ? 245 : 210;
+  const x2 = P ? 48 : x1 + cw + gap;
+  const y2 = P ? y1 + ch + 30 : y1;
+
+  // Card 1: QR Code scanner
+  const p1 = easeOutBack(prog(lt, 0.25, 0.9));
+  ctx.save();
+  ctx.globalAlpha = clamp(p1);
+  roundRect(x1, y1, cw, ch, 24);
+  ctx.fillStyle = 'rgba(13,34,40,0.88)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(45,212,191,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#2dd4bf'; ctx.textAlign = 'left'; ctx.font = '800 14px "Segoe UI", sans-serif';
+  ctx.fillText('01  •  QUÉT MÃ QR HỌC LIỆU', x1 + 28, y1 + 28);
+  ctx.fillStyle = '#fff'; ctx.font = '800 24px "Segoe UI", sans-serif';
+  ctx.fillText('Mở tài liệu trong 1 chạm', x1 + 28, y1 + 56);
+
+  // Stylized QR box
+  const qSize = P ? 185 : 195;
+  const qx = x1 + cw / 2 - qSize / 2, qy = y1 + 112;
+  roundRect(qx - 14, qy - 14, qSize + 28, qSize + 28, 18);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  const cell = qSize / 7;
+  const pattern = [
+    '1110111','1010101','1110111','0001010','1110101','1010011','1110110'
+  ];
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      if (pattern[r][c] === '1') {
+        roundRect(qx + c * cell + 1.5, qy + r * cell + 1.5, cell - 3, cell - 3, 4);
+        ctx.fill();
+      }
+    }
+  }
+  // Laser scan line
+  const scanY = qy + ((Math.sin(lt * 3.8) + 1) / 2) * qSize;
+  ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 4;
+  ctx.shadowColor = '#2dd4bf'; ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.moveTo(qx - 16, scanY); ctx.lineTo(qx + qSize + 16, scanY); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#99f6e4'; ctx.textAlign = 'center'; ctx.font = '600 15px "Segoe UI", sans-serif';
+  ctx.fillText('Chia sẻ & tra cứu nhanh bằng camera', x1 + cw / 2, y1 + ch - 28);
+  ctx.restore();
+
+  // Card 2: Firebase Sync
+  const p2 = easeOutBack(prog(lt, 0.42, 1.05));
+  ctx.save();
+  ctx.globalAlpha = clamp(p2);
+  roundRect(x2, y2, cw, ch, 24);
+  ctx.fillStyle = 'rgba(13,26,48,0.88)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(96,165,250,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#60a5fa'; ctx.textAlign = 'left'; ctx.font = '800 14px "Segoe UI", sans-serif';
+  ctx.fillText('02  •  ĐỒNG BỘ ĐÁM MÂY', x2 + 28, y2 + 28);
+  ctx.fillStyle = '#fff'; ctx.font = '800 24px "Segoe UI", sans-serif';
+  ctx.fillText('SQLite Offline ↔ Firebase', x2 + 28, y2 + 56);
+
+  const ny = y2 + ch / 2 + 24;
+  const lx = x2 + 108, rx = x2 + cw - 108;
+  ctx.strokeStyle = 'rgba(96,165,250,0.45)'; ctx.lineWidth = 4;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.moveTo(lx + 42, ny); ctx.lineTo(rx - 42, ny); ctx.stroke();
+  ctx.setLineDash([]);
+  // moving pulse dot
+  const dotP = (lt * 0.9) % 1;
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.arc(lx + 42 + (rx - lx - 84) * dotP, ny, 8, 0, Math.PI * 2); ctx.fill();
+
+  // Left node: SQLite
+  roundRect(lx - 48, ny - 48, 96, 96, 22);
+  ctx.fillStyle = '#1e293b'; ctx.fill();
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 18px "Segoe UI", sans-serif'; ctx.fillText('SQLite', lx, ny - 6);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '600 12px "Segoe UI", sans-serif'; ctx.fillText('OFFLINE', lx, ny + 18);
+
+  // Right node: Firebase
+  roundRect(rx - 48, ny - 48, 96, 96, 22);
+  ctx.fillStyle = '#1e293b'; ctx.fill();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '800 16px "Segoe UI", sans-serif'; ctx.fillText('Firebase', rx, ny - 6);
+  ctx.fillStyle = '#fcd34d'; ctx.font = '600 12px "Segoe UI", sans-serif'; ctx.fillText('REALTIME', rx, ny + 18);
+
+  ctx.fillStyle = '#bfdbfe'; ctx.font = '600 15px "Segoe UI", sans-serif';
+  ctx.fillText('Đồng bộ tài khoản, tiến độ & lịch đọc', x2 + cw / 2, y2 + ch - 28);
+  ctx.restore();
+}
+
+function drawScene6(t, W, H, P) {
+  const lt = t - 16.8;
+  const cx = W / 2, cy = H / 2;
+  if (lt < 1.7) {
+    // Part A: Light clean brand reveal
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(cx, cy, Math.max(W, H) * 0.55, 'rgba(37,99,235,0.16)');
+    const pop = easeOutBack(prog(lt, 0.05, 0.7));
+    ctx.save();
+    ctx.translate(cx, cy - (P ? 88 : 56));
+    ctx.scale(pop, pop);
+    const lw = P ? 220 : 210;
+    if (assets.logoLight) {
+      ctx.drawImage(assets.logoLight, -lw / 2, -lw / 2, lw, lw);
+    }
+    ctx.restore();
+
+    const tp = easeOutCubic(prog(lt, 0.25, 0.85));
+    ctx.save();
+    ctx.globalAlpha = tp;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${P ? 46 : 52}px "Segoe UI", sans-serif`;
+    ctx.fillText(state.cfg.slogan, cx, cy + (P ? 86 : 82));
+    drawPill(cx - 145, cy + (P ? 132 : 128), `THỰC HIỆN BỞI ${state.cfg.team.toUpperCase()}`, state.cfg.accent, '#ffffff', null, 15);
+    ctx.restore();
+  } else {
+    // Part B: Dark sleek lockup
+    const pt = lt - 1.7;
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(cx, cy, Math.max(W, H) * 0.5, 'rgba(21,101,216,0.34)');
+    const pop = easeOutCubic(prog(pt, 0, 0.65));
+    ctx.save();
+    ctx.globalAlpha = pop;
+    ctx.translate(cx, cy - 18);
+    if (assets.logoDark) {
+      const sw = assets.logoDark.width;
+      const sh = assets.logoDark.height;
+      const dw = P ? W * 0.82 : 620;
+      const dh = dw * (sh / sw);
+      ctx.drawImage(assets.logoDark, 0, 0, sw, sh, -dw / 2, -dh / 2, dw, dh);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = clamp(prog(pt, 0.15, 0.8));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = `700 ${P ? 22 : 20}px "Segoe UI", sans-serif`;
+    ctx.fillText(`${state.cfg.slogan.toUpperCase()}   •   ${state.cfg.team.toUpperCase()}`, cx, cy + (P ? 150 : 165));
+    ctx.restore();
+  }
+}
+
+function render(t) {
+  const W = canvas.width, H = canvas.height;
+  const P = state.ratio === '9:16';
+  ctx.clearRect(0, 0, W, H);
+
+  if (t < 2.5) drawScene1(t, W, H, P);
+  else if (t < 6.2) drawScene2(t, W, H, P);
+  else if (t < 9.8) drawScene3(t, W, H, P);
+  else if (t < 13.4) drawScene4(t, W, H, P);
+  else if (t < 16.8) drawScene5(t, W, H, P);
+  else drawScene6(t, W, H, P);
+
+  // Subtle cross-fade flash at transitions
+  const cuts = [2.5, 6.2, 9.8, 13.4, 16.8];
+  for (const c of cuts) {
+    const d = Math.abs(t - c);
+    if (d < 0.16) {
+      ctx.fillStyle = `rgba(255,255,255,${(1 - d / 0.16) * 0.22})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // Bottom minimal progress bar
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(0, H - 5, W, 5);
+  ctx.fillStyle = state.cfg.accent;
+  ctx.fillRect(0, H - 5, (t / DURATION) * W, 5);
+}
+
+function updateUI() {
+  document.getElementById('scrubber').value = state.t.toFixed(2);
+  document.getElementById('timeLabel').textContent = `${state.t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+  const pills = [...document.querySelectorAll('.pill')];
+  let activeIdx = 0;
+  pills.forEach((p, i) => { if (state.t >= parseFloat(p.dataset.t)) activeIdx = i; });
+  pills.forEach((p, i) => p.classList.toggle('active', i === activeIdx));
+}
+
+function tick(ts) {
+  if (state.lastTs == null) state.lastTs = ts;
+  const dt = (ts - state.lastTs) / 1000;
+  state.lastTs = ts;
+  if (state.playing) {
+    state.t += dt * state.speed;
+    if (state.t >= DURATION) state.t = 0;
+  }
+  render(state.t);
+  updateUI();
+  requestAnimationFrame(tick);
+}
+
+// Controls
+document.getElementById('btn16x9').onclick = () => {
+  state.ratio = '16:9'; canvas.width = 1280; canvas.height = 720;
+  stage.className = 'stage landscape';
+  document.getElementById('btn16x9').classList.add('active');
+  document.getElementById('btn9x16').classList.remove('active');
+};
+document.getElementById('btn9x16').onclick = () => {
+  state.ratio = '9:16'; canvas.width = 720; canvas.height = 1280;
+  stage.className = 'stage portrait';
+  document.getElementById('btn9x16').classList.add('active');
+  document.getElementById('btn16x9').classList.remove('active');
+};
+document.getElementById('btnPlay').onclick = (e) => {
+  state.playing = !state.playing;
+  e.target.textContent = state.playing ? '⏸ Tạm dừng' : '▶ Phát tiếp';
+};
+document.getElementById('btnReplay').onclick = () => {
+  state.t = 0; state.playing = true;
+  document.getElementById('btnPlay').textContent = '⏸ Tạm dừng';
+};
+document.getElementById('speedSel').onchange = (e) => { state.speed = parseFloat(e.target.value); };
+document.getElementById('scrubber').oninput = (e) => { state.t = parseFloat(e.target.value); };
+document.querySelectorAll('.pill').forEach(p => {
+  p.onclick = () => { state.t = parseFloat(p.dataset.t); render(state.t); updateUI(); };
+});
+document.getElementById('cfgApp').oninput = e => state.cfg.app = e.target.value || 'EduTier';
+document.getElementById('cfgTeam').oninput = e => state.cfg.team = e.target.value || 'Nhóm 3';
+document.getElementById('cfgSlogan').oninput = e => state.cfg.slogan = e.target.value || 'Học liệu vì tương lai';
+document.getElementById('cfgAccent').oninput = e => state.cfg.accent = e.target.value;
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
