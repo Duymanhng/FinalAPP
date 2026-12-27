@@ -3,8 +3,8 @@
     <background android:drawable="@android:color/white" />
     <foreground>
         <inset
-            android:drawable="@drawable/logo1"
-            android:inset="16%" />
+            android:drawable="@drawable/avatar"
+            android:inset="15%" />
     </foreground>
     <monochrome android:drawable="@drawable/ic_stat_edutier" />
 </adaptive-icon>
