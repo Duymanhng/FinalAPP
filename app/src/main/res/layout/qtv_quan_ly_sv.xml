@@ -78,7 +78,7 @@
                 android:id="@+id/tvTongSinhVien"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="342"
+                android:text="0"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -105,7 +105,7 @@
                 android:id="@+id/tvSvHoatDong"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="318"
+                android:text="0"
                 android:textColor="@color/teal"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -132,7 +132,7 @@
                 android:id="@+id/tvSvDaKhoa"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="24"
+                android:text="0"
                 android:textColor="@color/rose"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -286,7 +286,7 @@
         android:layout_marginStart="20dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="20dp"
-        android:text="342 sinh viên · Chạm để xem chi tiết &amp; tiến độ"
+        android:text="0 sinh viên"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"

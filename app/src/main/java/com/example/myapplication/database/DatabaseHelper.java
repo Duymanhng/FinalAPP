@@ -426,6 +426,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return null;
     }
 
+    public List<TaiKhoan> layTatCaTaiKhoan() {
+        List<TaiKhoan> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT * FROM " + TABLE_TAI_KHOAN + " WHERE " + COL_DA_XOA + " = 0 ORDER BY " + COL_HO_TEN + " COLLATE NOCASE ASC",
+                null)) {
+            while (c.moveToNext()) list.add(cursorToTaiKhoan(c));
+        }
+        return list;
+    }
+
+    public List<TaiKhoan> layTatCaTaiKhoanSinhVien() {
+        List<TaiKhoan> result = new ArrayList<>();
+        for (TaiKhoan tk : layTatCaTaiKhoan()) {
+            if (DongBoFirebase.laTaiKhoanSinhVien(tk)) {
+                result.add(tk);
+            }
+        }
+        return result;
+    }
+
+    public int demSoSinhVien() {
+        return layTatCaTaiKhoanSinhVien().size();
+    }
+
+    public int xoaTaiKhoan(String id) {
+        if (id == null || id.trim().isEmpty()) return 0;
+        ContentValues v = new ContentValues();
+        v.put(COL_DA_XOA, 1);
+        v.put(COL_DA_DONG_BO, 0);
+        v.put(COL_CAP_NHAT_LUC, System.currentTimeMillis());
+        return getWritableDatabase().update(TABLE_TAI_KHOAN, v, COL_ID + " = ?", new String[]{id.trim()});
+    }
+
     public List<TaiKhoan> layTaiKhoanChuaDongBo() {
         List<TaiKhoan> list = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(
@@ -500,6 +533,53 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             while (c.moveToNext()) list.add(cursorToTienDo(c));
         }
         return list;
+    }
+
+    public int tinhTienDoTrungBinhTheoUser(String userId) {
+        List<TienDoCaNhan> ds = layTienDoTheoUser(userId);
+        if (ds.isEmpty()) return 0;
+        int tong = 0;
+        for (TienDoCaNhan td : ds) {
+            int p = td.getPhanTramDoc();
+            if (p < 0) p = 0;
+            if (p > 100) p = 100;
+            tong += p;
+        }
+        return Math.round((float) tong / ds.size());
+    }
+
+    public int demLuotDocTuan() {
+        long bayNgayTruoc = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000;
+        int luotTuan = 0;
+        int tongLuot = 0;
+
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT " + COL_CAP_NHAT_LUC + " FROM " + TABLE_TIEN_DO + " WHERE " + COL_DA_XOA + " = 0 AND " + COL_PHAN_TRAM_DOC + " > 0",
+                null)) {
+            while (c.moveToNext()) {
+                tongLuot++;
+                if (c.getLong(0) >= bayNgayTruoc) {
+                    luotTuan++;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT " + COL_CAP_NHAT_LUC + " FROM " + TABLE_LICH_DOC + " WHERE " + COL_DA_XOA + " = 0 AND " + COL_DA_HOAN_THANH + " = 1",
+                null)) {
+            while (c.moveToNext()) {
+                tongLuot++;
+                if (c.getLong(0) >= bayNgayTruoc) {
+                    luotTuan++;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return luotTuan > 0 ? luotTuan : tongLuot;
     }
 
     public List<TienDoCaNhan> layTienDoChuaDongBo() {

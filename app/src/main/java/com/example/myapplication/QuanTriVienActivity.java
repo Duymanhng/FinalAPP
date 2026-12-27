@@ -19,6 +19,8 @@ public class QuanTriVienActivity extends AppCompatActivity {
     private String hoTen = "";
     private DatabaseHelper db;
     private TextView tvSoHocLieu;
+    private TextView tvSoSinhVien;
+    private TextView tvSoLuotDoc;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +28,8 @@ public class QuanTriVienActivity extends AppCompatActivity {
         setContentView(R.layout.quan_tri_vien);
         db = DatabaseHelper.getInstance(this);
         tvSoHocLieu = findViewById(R.id.sohoclieu);
+        tvSoSinhVien = findViewById(R.id.sosinhvien);
+        tvSoLuotDoc = findViewById(R.id.soluotdoc);
 
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
@@ -122,22 +126,34 @@ public class QuanTriVienActivity extends AppCompatActivity {
         }
 
         capNhatSoLieu();
-        DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
-            if (!isFinishing() && !isDestroyed()) {
-                capNhatSoLieu();
-            }
-        }));
+        dongBoSoLieuTuFirebase();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         capNhatSoLieu();
+        dongBoSoLieuTuFirebase();
+    }
+
+    private void dongBoSoLieuTuFirebase() {
+        DongBoFirebase.dongBoDuLieuQuanTriVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                capNhatSoLieu();
+            }
+        }));
     }
 
     private void capNhatSoLieu() {
-        if (tvSoHocLieu != null && db != null) {
+        if (db == null) return;
+        if (tvSoHocLieu != null) {
             tvSoHocLieu.setText(String.valueOf(db.layTatCaHocLieu().size()));
+        }
+        if (tvSoSinhVien != null) {
+            tvSoSinhVien.setText(String.valueOf(db.demSoSinhVien()));
+        }
+        if (tvSoLuotDoc != null) {
+            tvSoLuotDoc.setText(String.valueOf(db.demLuotDocTuan()));
         }
     }
 
