@@ -3,6 +3,10 @@
 ## Tổng quan
 EduTier là ứng dụng Android hỗ trợ sinh viên tra cứu học liệu theo lộ trình 4 tầng (Lĩnh vực → Mức độ → Danh sách học liệu → Chi tiết học liệu), theo dõi tiến độ học tập, đặt lịch ôn tập, đồng hồ Pomodoro, đọc văn bản (TTS) và tạo tóm tắt / trắc nghiệm bằng Gemini AI.
 
+## Video demo
+- [Video demo ngang (16:9, có âm thanh)](promo_video/edutier_promo_16x9_audio.mp4)
+- [Video demo dọc (9:16, có âm thanh)](promo_video/edutier_promo_9x16_audio.mp4)
+
 ## Đóng góp theo nhánh người dùng
 
 ### 1. Nhánh `Duy-Mạnh` — Duy Mạnh (`Duymanhng`)
