@@ -2,7 +2,9 @@ package com.example.myapplication;
 
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -19,6 +22,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.HocLieu;
+import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.ThongBao;
 
 import java.text.SimpleDateFormat;
@@ -31,6 +36,8 @@ public class GuiThongBaoActivity extends AppCompatActivity {
 
     private DatabaseHelper db;
     private final List<ThongBao> danhSachDaGui = new ArrayList<>();
+    private final List<TaiKhoan> danhSachNguoiDung = new ArrayList<>();
+    private final List<String> danhSachEmailDaChon = new ArrayList<>();
     private ThongBaoAdapter adapter;
 
     private TextView tabSoan;
@@ -46,9 +53,14 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private TextView badgeLoaiXemTruoc;
     private TextView tvHocLieuDinhKem;
     private TextView tvDoiTuongChiTiet;
+    private View btnChonDoiTuongChiTiet;
+    private TextView tvUocTinhNguoiNhan;
+    private TextView chipTatCa;
+    private TextView chipSinhVien;
+    private TextView chipCaNhan;
 
     private String loaiDangChon = "Học liệu mới";
-    private String doiTuongDangChon = "Tất cả sinh viên";
+    private String doiTuongDangChon = "Tất cả người dùng";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,33 +83,45 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         badgeLoaiXemTruoc = findViewById(R.id.badgeLoaiXemTruoc);
         tvHocLieuDinhKem = findViewById(R.id.tvHocLieuDinhKem);
         tvDoiTuongChiTiet = findViewById(R.id.tvDoiTuongChiTiet);
+        btnChonDoiTuongChiTiet = findViewById(R.id.btnChonDoiTuongChiTiet);
+        tvUocTinhNguoiNhan = findViewById(R.id.tvUocTinhNguoiNhan);
+        chipTatCa = findViewById(R.id.chipTatCaSv);
+        chipSinhVien = findViewById(R.id.chipTheoNganh);
+        chipCaNhan = findViewById(R.id.chipCaNhan);
 
         db = DatabaseHelper.getInstance(this);
         taiThongBaoTuSql();
+        taiNguoiDungTuSql();
         adapter = new ThongBaoAdapter();
         rvDaGui.setAdapter(adapter);
+        capNhatUocTinhNguoiNhan();
+
         DongBoFirebase.dongBoThongBaoVeMay(this, () -> runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
                 taiThongBaoTuSql();
                 adapter.notifyDataSetChanged();
             }
         }));
+        DongBoFirebase.dongBoTatCaTaiKhoanVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                taiNguoiDungTuSql();
+                capNhatUocTinhNguoiNhan();
+            }
+        }));
 
         tabSoan.setOnClickListener(v -> chuyenTab(true));
         tabDaGui.setOnClickListener(v -> chuyenTab(false));
 
-        findViewById(R.id.chipTatCaSv).setOnClickListener(v -> {
-            doiTuongDangChon = "Tất cả sinh viên";
-            tvDoiTuongChiTiet.setText(doiTuongDangChon);
+        chipTatCa.setOnClickListener(v -> chonDoiTuong("Tất cả người dùng"));
+        chipSinhVien.setOnClickListener(v -> chonDoiTuong("Sinh viên"));
+        chipCaNhan.setOnClickListener(v -> {
+            chonDoiTuong("Người dùng cụ thể");
+            hienHopThoaiChonEmail();
         });
-        findViewById(R.id.chipTheoNganh).setOnClickListener(v -> {
-            doiTuongDangChon = "Theo ngành CNTT";
-            tvDoiTuongChiTiet.setText(doiTuongDangChon);
-        });
-        findViewById(R.id.chipCaNhan).setOnClickListener(v -> {
-            doiTuongDangChon = "Sinh viên cụ thể";
-            tvDoiTuongChiTiet.setText(doiTuongDangChon);
-        });
+
+        if (btnChonDoiTuongChiTiet != null) {
+            btnChonDoiTuongChiTiet.setOnClickListener(v -> hienHopThoaiChonEmail());
+        }
 
         findViewById(R.id.chipLoaiHocLieu).setOnClickListener(v -> capNhatLoai("Học liệu mới"));
         findViewById(R.id.chipLoaiNhacLich).setOnClickListener(v -> capNhatLoai("Nhắc lịch học"));
@@ -105,9 +129,11 @@ public class GuiThongBaoActivity extends AppCompatActivity {
 
         findViewById(R.id.btnChonHocLieuDinhKem).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
-            String[] options = {"Không đính kèm", "Lập trình hướng đối tượng với Java", "Giải tích 2 – Tích phân bội"};
-            for (String item : options) {
-                menu.getMenu().add(item);
+            menu.getMenu().add("Không đính kèm");
+            for (HocLieu hl : db.layTatCaHocLieu()) {
+                if (hl.getTieuDe() != null && !hl.getTieuDe().trim().isEmpty()) {
+                    menu.getMenu().add(hl.getTieuDe().trim());
+                }
             }
             menu.setOnMenuItemClickListener(item -> {
                 tvHocLieuDinhKem.setText(item.getTitle());
@@ -137,32 +163,148 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         findViewById(R.id.nutLamMoi).setOnClickListener(v -> {
             edtTieuDe.setText("");
             edtNoiDung.setText("");
+            danhSachEmailDaChon.clear();
+            chonDoiTuong("Tất cả người dùng");
             Toast.makeText(this, "Đã làm mới biểu mẫu", Toast.LENGTH_SHORT).show();
         });
 
-        findViewById(R.id.nutGuiThongBao).setOnClickListener(v -> {
-            String tieuDe = edtTieuDe.getText().toString().trim();
-            String noiDung = edtNoiDung.getText().toString().trim();
-            if (tieuDe.isEmpty()) {
-                edtTieuDe.setError("Vui lòng nhập tiêu đề");
-                edtTieuDe.requestFocus();
-                return;
+        findViewById(R.id.nutGuiThongBao).setOnClickListener(v -> xuLyGuiThongBao());
+    }
+
+    private void chonDoiTuong(String doiTuong) {
+        doiTuongDangChon = doiTuong;
+        datTrangThaiChip(chipTatCa, "Tất cả người dùng".equals(doiTuong));
+        datTrangThaiChip(chipSinhVien, "Sinh viên".equals(doiTuong));
+        datTrangThaiChip(chipCaNhan, "Người dùng cụ thể".equals(doiTuong));
+
+        boolean laCaNhan = "Người dùng cụ thể".equals(doiTuong);
+        if (btnChonDoiTuongChiTiet != null) {
+            btnChonDoiTuongChiTiet.setVisibility(laCaNhan ? View.VISIBLE : View.GONE);
+        }
+        if (tvDoiTuongChiTiet != null) {
+            if (laCaNhan) {
+                tvDoiTuongChiTiet.setText(danhSachEmailDaChon.isEmpty()
+                        ? "Chạm để chọn email người dùng từ Firebase"
+                        : TextUtils.join(", ", danhSachEmailDaChon));
+            } else {
+                tvDoiTuongChiTiet.setText(doiTuong);
             }
-            if (noiDung.isEmpty()) {
-                edtNoiDung.setError("Vui lòng nhập nội dung");
-                edtNoiDung.requestFocus();
-                return;
+        }
+        capNhatUocTinhNguoiNhan();
+    }
+
+    private void datTrangThaiChip(TextView chip, boolean active) {
+        if (chip == null) return;
+        chip.setBackgroundResource(active ? R.drawable.bg_segment_active : R.drawable.bg_segment_inactive);
+        chip.setTextColor(ContextCompat.getColor(this, active ? R.color.primary : R.color.text_body));
+    }
+
+    private void taiNguoiDungTuSql() {
+        danhSachNguoiDung.clear();
+        for (TaiKhoan tk : db.layTatCaTaiKhoan()) {
+            String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
+            if (!em.isEmpty() && Patterns.EMAIL_ADDRESS.matcher(em).matches()) {
+                danhSachNguoiDung.add(tk);
             }
-            String thoiGian = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
-            String nguoiGui = getSharedPreferences("USER_PREFS", MODE_PRIVATE).getString("HO_TEN", "Quản trị viên");
-            ThongBao tb = new ThongBao("TB" + System.currentTimeMillis(), tieuDe, noiDung, nguoiGui, thoiGian);
-            db.luuThongBao(tb);
-            DongBoFirebase.dayThongBaoLenMay(this, tb);
-            taiThongBaoTuSql();
-            adapter.notifyDataSetChanged();
-            Toast.makeText(this, "Đã gửi thông báo thành công", Toast.LENGTH_SHORT).show();
-            chuyenTab(false);
-        });
+        }
+    }
+
+    private List<String> layDanhSachEmailNguoiNhan() {
+        List<String> ketQua = new ArrayList<>();
+        if ("Người dùng cụ thể".equals(doiTuongDangChon)) {
+            ketQua.addAll(danhSachEmailDaChon);
+            return ketQua;
+        }
+        for (TaiKhoan tk : danhSachNguoiDung) {
+            String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
+            if (em.isEmpty()) continue;
+            if ("Sinh viên".equals(doiTuongDangChon)) {
+                boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
+                if (laAdmin) continue;
+            }
+            if (!ketQua.contains(em)) {
+                ketQua.add(em);
+            }
+        }
+        return ketQua;
+    }
+
+    private void capNhatUocTinhNguoiNhan() {
+        if (tvUocTinhNguoiNhan == null) return;
+        int soEmail = layDanhSachEmailNguoiNhan().size();
+        tvUocTinhNguoiNhan.setText("Người nhận dự kiến: " + doiTuongDangChon + " (" + soEmail + " email từ Firebase)");
+    }
+
+    private void hienHopThoaiChonEmail() {
+        if (danhSachNguoiDung.isEmpty()) {
+            Toast.makeText(this, "Chưa có tài khoản email nào trên Firebase", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] nhan = new String[danhSachNguoiDung.size()];
+        boolean[] daChon = new boolean[danhSachNguoiDung.size()];
+        for (int i = 0; i < danhSachNguoiDung.size(); i++) {
+            TaiKhoan tk = danhSachNguoiDung.get(i);
+            String ten = tk.getHoTen() != null && !tk.getHoTen().trim().isEmpty() ? tk.getHoTen().trim() : "Người dùng";
+            String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
+            nhan[i] = ten + " (" + em + ")";
+            daChon[i] = danhSachEmailDaChon.contains(em);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Chọn email người dùng (Firebase)")
+                .setMultiChoiceItems(nhan, daChon, (dialog, which, isChecked) -> daChon[which] = isChecked)
+                .setPositiveButton("Xác nhận", (dialog, which) -> {
+                    danhSachEmailDaChon.clear();
+                    for (int i = 0; i < daChon.length; i++) {
+                        if (daChon[i]) {
+                            String em = danhSachNguoiDung.get(i).getEmail().trim();
+                            if (!danhSachEmailDaChon.contains(em)) {
+                                danhSachEmailDaChon.add(em);
+                            }
+                        }
+                    }
+                    chonDoiTuong("Người dùng cụ thể");
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void xuLyGuiThongBao() {
+        String tieuDe = edtTieuDe.getText().toString().trim();
+        String noiDung = edtNoiDung.getText().toString().trim();
+        if (tieuDe.isEmpty()) {
+            edtTieuDe.setError("Vui lòng nhập tiêu đề");
+            edtTieuDe.requestFocus();
+            return;
+        }
+        if (noiDung.isEmpty()) {
+            edtNoiDung.setError("Vui lòng nhập nội dung");
+            edtNoiDung.requestFocus();
+            return;
+        }
+        List<String> dsEmail = layDanhSachEmailNguoiNhan();
+        if ("Người dùng cụ thể".equals(doiTuongDangChon) && dsEmail.isEmpty()) {
+            Toast.makeText(this, "Vui lòng chọn ít nhất 1 email người dùng", Toast.LENGTH_SHORT).show();
+            hienHopThoaiChonEmail();
+            return;
+        }
+
+        String thoiGian = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
+        String nguoiGui = getSharedPreferences("USER_PREFS", MODE_PRIVATE).getString("HO_TEN", "Quản trị viên");
+        String dinhKem = tvHocLieuDinhKem != null ? tvHocLieuDinhKem.getText().toString().trim() : "";
+        String noiDungDayDu = (!dinhKem.isEmpty() && !"Không đính kèm".equalsIgnoreCase(dinhKem) && !"Chọn học liệu đính kèm".equalsIgnoreCase(dinhKem))
+                ? noiDung + "\n\nHọc liệu đính kèm: " + dinhKem
+                : noiDung;
+
+        ThongBao tb = new ThongBao("TB" + System.currentTimeMillis(), tieuDe, noiDungDayDu, nguoiGui, thoiGian);
+        tb.setDoiTuongNhan(doiTuongDangChon);
+        tb.setEmailNhan(TextUtils.join(", ", dsEmail));
+        db.luuThongBao(tb);
+        DongBoFirebase.dayThongBaoLenMay(this, tb);
+        taiThongBaoTuSql();
+        adapter.notifyDataSetChanged();
+        Toast.makeText(this, "Đã gửi thông báo thành công", Toast.LENGTH_SHORT).show();
+        chuyenTab(false);
     }
 
     private void capNhatLoai(String loai) {
@@ -185,6 +327,9 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private void taiThongBaoTuSql() {
         danhSachDaGui.clear();
         danhSachDaGui.addAll(db.layTatCaThongBao());
+        if (tabDaGui != null) {
+            tabDaGui.setText("Đã gửi (" + danhSachDaGui.size() + ")");
+        }
     }
 
     private class ThongBaoAdapter extends RecyclerView.Adapter<ThongBaoAdapter.ThongBaoViewHolder> {
@@ -196,6 +341,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             final TextView tvNoiDung;
             final TextView tvHocLieuKem;
             final TextView tvDoiTuongNhan;
+            final TextView tvDaXem;
 
             ThongBaoViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -205,6 +351,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
                 tvNoiDung = itemView.findViewById(R.id.tvNoiDungThongBao);
                 tvHocLieuKem = itemView.findViewById(R.id.tvHocLieuKemTheo);
                 tvDoiTuongNhan = itemView.findViewById(R.id.tvDoiTuongNhan);
+                tvDaXem = itemView.findViewById(R.id.tvDaXem);
             }
         }
 
@@ -224,7 +371,14 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             holder.tvTieuDe.setText(item.getTieuDe() != null ? item.getTieuDe() : "");
             holder.tvNoiDung.setText(item.getNoiDung() != null ? item.getNoiDung() : "");
             holder.tvHocLieuKem.setText("Người gửi: " + (item.getNguoiGui() != null ? item.getNguoiGui() : "Quản trị viên"));
-            holder.tvDoiTuongNhan.setText("Gửi đến: " + doiTuongDangChon);
+            String dich = item.getDoiTuongNhan() != null && !item.getDoiTuongNhan().trim().isEmpty()
+                    ? item.getDoiTuongNhan().trim()
+                    : doiTuongDangChon;
+            String emNhan = item.getEmailNhan() != null && !item.getEmailNhan().trim().isEmpty()
+                    ? " (" + item.getEmailNhan().trim() + ")"
+                    : "";
+            holder.tvDoiTuongNhan.setText("Gửi đến: " + dich + emNhan);
+            holder.tvDaXem.setText("Đã gửi");
         }
 
         @Override

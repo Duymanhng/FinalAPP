@@ -50,6 +50,10 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
     private TextView btnLoaiPdf;
     private TextView btnLoaiVideo;
     private TextView btnLoaiBaiGiang;
+    private TextView btnCongKhai;
+    private TextView btnRiengTu;
+    private TextView tvGhiChuQuyen;
+    private int congKhaiDangChon = 1;
     private EditText edtDuongDan;
     private EditText edtMoTa;
 
@@ -104,6 +108,9 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         btnLoaiPdf = findViewById(R.id.nutloaipdf);
         btnLoaiVideo = findViewById(R.id.nutloaivideo);
         btnLoaiBaiGiang = findViewById(R.id.nutloaibaigiang);
+        btnCongKhai = findViewById(R.id.nutcongkhai);
+        btnRiengTu = findViewById(R.id.nutriengtu);
+        tvGhiChuQuyen = findViewById(R.id.tvGhiChuQuyen);
         edtDuongDan = findViewById(R.id.onhapduongdan);
         edtMoTa = findViewById(R.id.onhapmota);
     }
@@ -151,6 +158,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         if (hocLieuHienTai == null) {
             tvTieuDeBieuMau.setText(R.string.add_material);
             capNhatTabTheLoai("PDF");
+            capNhatQuyenHienThi(1);
             return;
         }
 
@@ -158,6 +166,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         edtTenHocLieu.setText(hocLieuHienTai.getTieuDe());
         edtDuongDan.setText(hocLieuHienTai.getDuongDan());
         edtMoTa.setText(hocLieuHienTai.getMoTa());
+        capNhatQuyenHienThi(hocLieuHienTai.getCongKhai());
 
         chonGiaTriSpinner(spLinhVuc, DS_LINH_VUC, hocLieuHienTai.getLinhVuc());
         chonGiaTriSpinner(spMucDo, DS_MUC_DO, hocLieuHienTai.getMucDo());
@@ -188,6 +197,12 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         btnLoaiPdf.setOnClickListener(v -> capNhatTabTheLoai("PDF"));
         btnLoaiVideo.setOnClickListener(v -> capNhatTabTheLoai("Video"));
         btnLoaiBaiGiang.setOnClickListener(v -> capNhatTabTheLoai("Bài giảng"));
+        if (btnCongKhai != null) {
+            btnCongKhai.setOnClickListener(v -> capNhatQuyenHienThi(1));
+        }
+        if (btnRiengTu != null) {
+            btnRiengTu.setOnClickListener(v -> capNhatQuyenHienThi(0));
+        }
 
         MaterialButton btnChonFile = findViewById(R.id.nutchonfile);
         if (btnChonFile != null) {
@@ -217,6 +232,21 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
         ));
     }
 
+    private void capNhatQuyenHienThi(int congKhai) {
+        congKhaiDangChon = congKhai == 0 ? 0 : 1;
+        if (btnCongKhai != null) {
+            datTrangThaiTab(btnCongKhai, congKhaiDangChon == 1);
+        }
+        if (btnRiengTu != null) {
+            datTrangThaiTab(btnRiengTu, congKhaiDangChon == 0);
+        }
+        if (tvGhiChuQuyen != null) {
+            tvGhiChuQuyen.setText(congKhaiDangChon == 1
+                    ? "Mọi người dùng đều có thể xem và tìm kiếm học liệu này."
+                    : "Chỉ bạn và Quản trị viên mới nhìn thấy học liệu riêng tư này.");
+        }
+    }
+
     private void luuHocLieu() {
         String ten = edtTenHocLieu.getText().toString().trim();
         String duongDan = edtDuongDan.getText().toString().trim();
@@ -230,6 +260,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
             return;
         }
 
+        String userId = DongBoFirebase.layUserIdHienTai(this);
         String ngayHomNay = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
         HocLieu ketQua;
         if (hocLieuHienTai != null) {
@@ -239,6 +270,10 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
             hocLieuHienTai.setTheLoai(theLoaiDangChon);
             hocLieuHienTai.setDuongDan(duongDan);
             hocLieuHienTai.setMoTa(moTa);
+            hocLieuHienTai.setCongKhai(congKhaiDangChon);
+            if (hocLieuHienTai.getNguoiTaoId() == null || hocLieuHienTai.getNguoiTaoId().trim().isEmpty()) {
+                hocLieuHienTai.setNguoiTaoId(userId);
+            }
             ketQua = hocLieuHienTai;
             db.suaHocLieu(ketQua);
         } else {
@@ -256,6 +291,8 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
                     duongDan,
                     moTa
             );
+            ketQua.setCongKhai(congKhaiDangChon);
+            ketQua.setNguoiTaoId(userId);
             db.themHocLieu(ketQua);
             luuQuyenSoHuuHocLieu(idMoi);
         }
@@ -267,7 +304,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
 
         Toast.makeText(
                 this,
-                hocLieuHienTai != null ? "Đã cập nhật học liệu" : "Đã thêm học liệu mới",
+                hocLieuHienTai != null ? "Đã cập nhật học liệu" : "Đã thêm học liệu mới (" + (congKhaiDangChon == 1 ? "Công khai" : "Riêng tư") + ")",
                 Toast.LENGTH_SHORT
         ).show();
         finish();

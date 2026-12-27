@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -53,8 +54,11 @@ public class ThongBaoActivity extends AppCompatActivity {
     }
 
     private void taiDuLieu() {
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String email = prefs.getString("EMAIL", "");
+        String vaiTro = prefs.getString("VAI_TRO", "SINH_VIEN");
         danhSach.clear();
-        danhSach.addAll(db.layTatCaThongBao());
+        danhSach.addAll(db.layThongBaoChoNguoiDung(email, vaiTro));
         if (tvSoLuong != null) {
             tvSoLuong.setText(danhSach.size() + " thông báo");
         }

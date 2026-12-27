@@ -19,6 +19,8 @@ public class HocLieu implements Serializable {
     private long capNhatLuc;
     private int daDongBo;
     private int daXoa;
+    private int congKhai = 1;
+    private String nguoiTaoId = "";
 
     public HocLieu() {
     }
@@ -50,6 +52,8 @@ public class HocLieu implements Serializable {
         this.capNhatLuc = System.currentTimeMillis();
         this.daDongBo = 0;
         this.daXoa = 0;
+        this.congKhai = 1;
+        this.nguoiTaoId = "";
     }
 
     public String getId() {
@@ -174,5 +178,21 @@ public class HocLieu implements Serializable {
 
     public void setDaXoa(int daXoa) {
         this.daXoa = daXoa;
+    }
+
+    public int getCongKhai() {
+        return congKhai;
+    }
+
+    public void setCongKhai(int congKhai) {
+        this.congKhai = congKhai;
+    }
+
+    public String getNguoiTaoId() {
+        return nguoiTaoId;
+    }
+
+    public void setNguoiTaoId(String nguoiTaoId) {
+        this.nguoiTaoId = nguoiTaoId != null ? nguoiTaoId : "";
     }
 }

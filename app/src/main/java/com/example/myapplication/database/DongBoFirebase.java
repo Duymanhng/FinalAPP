@@ -150,6 +150,59 @@ public class DongBoFirebase {
                 .addOnFailureListener(e -> Log.e(TAG, "Loi day tai khoan: " + e.getMessage()));
     }
 
+    public static void xoaTaiKhoanTrenMay(Context context, String id) {
+        if (id == null || id.trim().isEmpty()) return;
+        String ma = id.trim();
+        layNode(NODE_TAI_KHOAN).child(ma).child("daXoa").setValue(1);
+        layNode(NODE_TAI_KHOAN).child(ma).child("capNhatLuc").setValue(System.currentTimeMillis())
+                .addOnSuccessListener(unused -> {
+                    if (context != null) {
+                        DatabaseHelper.getInstance(context).danhDauTaiKhoanDaDongBo(ma);
+                    }
+                });
+    }
+
+    public static void dongBoTatCaTaiKhoanVeMay(Context context, Runnable khiHoanTat) {
+        if (context == null) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        DatabaseHelper db = DatabaseHelper.getInstance(appContext);
+        layNode(NODE_TAI_KHOAN).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    int dem = 0;
+                    for (DataSnapshot child : snapshot.getChildren()) {
+                        try {
+                            TaiKhoan tk = child.getValue(TaiKhoan.class);
+                            if (tk != null) {
+                                if (tk.getId() == null || tk.getId().trim().isEmpty()) {
+                                    tk.setId(child.getKey());
+                                }
+                                if (tk.getId() != null && !tk.getId().trim().isEmpty()) {
+                                    db.luuTaiKhoanTuMayChu(tk);
+                                    dem++;
+                                }
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Bo qua tai khoan loi [" + child.getKey() + "]: " + e.getMessage());
+                        }
+                    }
+                    Log.d(TAG, "Da dong bo " + dem + " tai khoan tu Firebase ve SQLite");
+                }
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Loi dong bo tat ca tai khoan: " + error.getMessage());
+                if (khiHoanTat != null) khiHoanTat.run();
+            }
+        });
+    }
+
     public static void dayTienDoLenMay(Context context, TienDoCaNhan td) {
         if (td == null || td.getUserId() == null || td.getHocLieuId() == null) return;
         if (td.getCapNhatLuc() <= 0) td.setCapNhatLuc(System.currentTimeMillis());
@@ -267,7 +320,7 @@ public class DongBoFirebase {
         String userId = layUserIdHienTai(appContext);
 
         boolean coUser = !"khach".equals(userId);
-        AtomicInteger demConLai = new AtomicInteger(coUser ? 4 : 2);
+        AtomicInteger demConLai = new AtomicInteger(coUser ? 5 : 3);
         Runnable baoXongMotLuong = () -> {
             if (demConLai.decrementAndGet() == 0 && khiHoanTat != null) {
                 khiHoanTat.run();
@@ -314,6 +367,7 @@ public class DongBoFirebase {
         });
 
         dongBoThongBaoVeMay(appContext, baoXongMotLuong);
+        dongBoTatCaTaiKhoanVeMay(appContext, baoXongMotLuong);
         if (coUser) {
             dongBoTienDoVeMay(appContext, userId, baoXongMotLuong);
             dongBoLichDocVeMay(appContext, userId, baoXongMotLuong);

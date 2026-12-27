@@ -469,7 +469,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void capNhatBadgeThongBao() {
         if (tvBadgeThongBao == null || db == null) return;
-        int soThongBao = db.layTatCaThongBao().size();
+        int soThongBao = db.layThongBaoChoNguoiDung(email, vaiTro).size();
         if (soThongBao > 0) {
             tvBadgeThongBao.setText(soThongBao > 9 ? "9+" : String.valueOf(soThongBao));
             tvBadgeThongBao.setVisibility(View.VISIBLE);
