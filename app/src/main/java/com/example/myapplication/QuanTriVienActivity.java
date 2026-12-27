@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -29,6 +30,20 @@ public class QuanTriVienActivity extends AppCompatActivity {
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
             vaiTro = extraVaiTro.trim();
+        } else {
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            vaiTro = prefs.getString("VAI_TRO", "SINH_VIEN");
+        }
+
+        if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
+            Toast.makeText(this, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên.", Toast.LENGTH_LONG).show();
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            prefs.edit().clear().apply();
+            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
         }
         String extraEmail = getIntent().getStringExtra("EMAIL");
         if (extraEmail != null) {
