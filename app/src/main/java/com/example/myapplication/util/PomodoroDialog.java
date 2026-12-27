@@ -25,6 +25,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
+import com.example.myapplication.R;
+
 import java.util.Locale;
 import java.util.UUID;
 
@@ -717,7 +719,9 @@ public class PomodoroDialog {
         taoNotificationChannel(ctx);
         String safeTitle = (tieuDe == null || tieuDe.trim().isEmpty()) ? "Học liệu" : tieuDe.trim();
         NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_edutier)
+                .setColor(ContextCompat.getColor(ctx, R.color.primary))
+                .setLargeIcon(LichOnTapReceiver.taoLogoNho(ctx))
                 .setContentTitle("Hoàn thành Pomodoro · #" + hocLieuId)
                 .setContentText("Đã xong phiên học: " + safeTitle)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

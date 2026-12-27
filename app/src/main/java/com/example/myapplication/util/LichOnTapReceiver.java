@@ -6,9 +6,12 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.ChiTietHocLieuActivity;
 import com.example.myapplication.R;
@@ -107,8 +110,12 @@ public class LichOnTapReceiver extends BroadcastReceiver {
                 pendingFlags
         );
 
+        Bitmap logoBitmap = taoLogoNho(context);
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_edutier)
+                .setColor(ContextCompat.getColor(context, R.color.primary))
+                .setLargeIcon(logoBitmap)
                 .setContentTitle(tieuDeThongBao)
                 .setContentText(noiDungThongBao)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(noiDungThongBao))
@@ -117,6 +124,23 @@ public class LichOnTapReceiver extends BroadcastReceiver {
                 .setContentIntent(contentPendingIntent);
 
         notificationManager.notify(requestCodeThongBao, builder.build());
+    }
+
+    static Bitmap taoLogoNho(Context context) {
+        try {
+            Bitmap goc = BitmapFactory.decodeResource(context.getResources(), R.drawable.logo1);
+            if (goc == null) return null;
+            int kichThuoc = 128;
+            if (goc.getWidth() <= kichThuoc && goc.getHeight() <= kichThuoc) return goc;
+            float tyLe = Math.min((float) kichThuoc / goc.getWidth(), (float) kichThuoc / goc.getHeight());
+            int wMoi = Math.max(1, Math.round(goc.getWidth() * tyLe));
+            int hMoi = Math.max(1, Math.round(goc.getHeight() * tyLe));
+            Bitmap nho = Bitmap.createScaledBitmap(goc, wMoi, hMoi, true);
+            if (nho != goc) goc.recycle();
+            return nho;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private int taoRequestCodeThongBao(int maLich, String maHocLieu, long thoiGianOnTap) {
