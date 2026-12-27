@@ -29,6 +29,19 @@ public class GioiThieu2Activity extends Activity {
                 }
             });
         }
+
+        View rootLayout = findViewById(R.id.rootLayout);
+        if (rootLayout != null) {
+            rootLayout.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (!isNavigating) {
+                        isNavigating = true;
+                        navigateToNext();
+                    }
+                }
+            });
+        }
     }
 
     private void navigateToNext() {

@@ -7,6 +7,8 @@ val localProperties = Properties().apply {
     }
 }
 val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: ""
+val emailWebhookUrl = localProperties.getProperty("EMAIL_WEBHOOK_URL") ?: ""
+val emailWebhookToken = localProperties.getProperty("EMAIL_WEBHOOK_TOKEN") ?: ""
 
 plugins {
     alias(libs.plugins.android.application)
@@ -32,6 +34,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
+        buildConfigField("String", "EMAIL_WEBHOOK_URL", "\"$emailWebhookUrl\"")
+        buildConfigField("String", "EMAIL_WEBHOOK_TOKEN", "\"$emailWebhookToken\"")
     }
 
     buildTypes {
