@@ -3,6 +3,7 @@ package com.example.myapplication;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
@@ -34,6 +35,8 @@ public class QuenMatKhauActivity extends Activity {
     private long hanSuDungMs = 0L;
     private int soLanNhapSai = 0;
     private boolean daXacThucMa = false;
+    private CountDownTimer countDownTimer;
+    private boolean dangTrongCooldown = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,6 +85,11 @@ public class QuenMatKhauActivity extends Activity {
     }
 
     private void xuLyKiemTraVaGuiMa() {
+        if (dangTrongCooldown) {
+            Toast.makeText(this, "Vui lòng chờ giây lát trước khi gửi lại mã xác thực.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String email = onhapemail.getText().toString().trim();
 
         if (email.isEmpty()) {
@@ -120,11 +128,11 @@ public class QuenMatKhauActivity extends Activity {
 
             EmailOtpService.guiMaXacThuc(this, email, (thanhCong, laCheDoDemo, maDemo, thongBao) -> {
                 if (isFinishing() || isDestroyed()) return;
-                nutguima.setEnabled(true);
-                nutguima.setText("Gửi lại mã xác thực");
-                nutguilaima.setEnabled(true);
 
                 if (!thanhCong) {
+                    nutguima.setEnabled(true);
+                    nutguima.setText("Gửi lại mã xác thực");
+                    nutguilaima.setEnabled(true);
                     tvtrangthaiguima.setVisibility(View.VISIBLE);
                     tvtrangthaiguima.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.rose_soft));
                     tvtrangthaiguima.setTextColor(ContextCompat.getColor(this, R.color.rose));
@@ -133,23 +141,73 @@ public class QuenMatKhauActivity extends Activity {
                     return;
                 }
 
+                // Bắt đầu cooldown 30 giây chống spam gửi lại
+                batDauCooldown(30);
+
                 // Lưu mã vừa tạo từ EmailOtpService (nếu demo thì lấy trực tiếp maDemo; nếu webhook thì đọc từ prefs)
                 maOtpHienTai = maDemo != null ? maDemo : getSharedPreferences("EDUTIER_OTP_PREFS", MODE_PRIVATE).getString("OTP_CODE", null);
                 hanSuDungMs = System.currentTimeMillis() + EmailOtpService.OTP_TTL_MS;
 
+                // Chỉ hiển thị mã OTP test trên Toast/TextView khi BuildConfig.DEBUG hoặc khi laCheDoDemo (fallback demo)
+                String thongBaoHienThi = thongBao;
+                if (!BuildConfig.DEBUG && !laCheDoDemo) {
+                    thongBaoHienThi = "Đã gửi mã xác thực 4 chữ số tới email " + email + ". Vui lòng kiểm tra hộp thư.";
+                }
+
                 tvtrangthaiguima.setVisibility(View.VISIBLE);
                 tvtrangthaiguima.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.primary_soft));
                 tvtrangthaiguima.setTextColor(ContextCompat.getColor(this, R.color.text_body));
-                tvtrangthaiguima.setText(thongBao);
+                tvtrangthaiguima.setText(thongBaoHienThi);
 
                 khungnhapma.setVisibility(View.VISIBLE);
                 onhapmaxacthuc.setText("");
                 onhapmaxacthuc.setError(null);
                 onhapmaxacthuc.requestFocus();
 
-                Toast.makeText(this, "Đã gửi mã xác thực 4 chữ số", Toast.LENGTH_SHORT).show();
+                if (BuildConfig.DEBUG || laCheDoDemo) {
+                    Toast.makeText(this, thongBaoHienThi, Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(this, "Đã gửi mã xác thực tới email. Vui lòng kiểm tra hộp thư.", Toast.LENGTH_SHORT).show();
+                }
             });
         }));
+    }
+
+    private void batDauCooldown(int seconds) {
+        dangTrongCooldown = true;
+        nutguima.setEnabled(false);
+        nutguilaima.setEnabled(false);
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
+        countDownTimer = new CountDownTimer(seconds * 1000L, 1000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                if (isFinishing() || isDestroyed()) return;
+                long sec = millisUntilFinished / 1000;
+                String text = "Gửi lại mã (" + sec + "s)";
+                nutguima.setText(text);
+                nutguilaima.setText(text);
+            }
+
+            @Override
+            public void onFinish() {
+                if (isFinishing() || isDestroyed()) return;
+                dangTrongCooldown = false;
+                nutguima.setEnabled(true);
+                nutguima.setText("Gửi lại mã xác thực");
+                nutguilaima.setEnabled(true);
+                nutguilaima.setText("Gửi lại mã");
+            }
+        }.start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+        }
     }
 
     private void xuLyXacNhanMa() {
