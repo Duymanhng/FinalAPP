@@ -173,10 +173,10 @@ public class QuanTriVienActivity extends AppCompatActivity {
             tvSoHocLieu.setText(String.valueOf(tatCaHocLieu.size()));
         }
         if (tvSoNguoiDung != null) {
-            tvSoNguoiDung.setText(String.valueOf(db.layTatCaTaiKhoan().size()));
+            tvSoNguoiDung.setText(String.valueOf(db.demSoSinhVien()));
         }
         if (tvSoLuotTruyCap != null) {
-            tvSoLuotTruyCap.setText(String.valueOf(db.demTongLuotDoc()));
+            tvSoLuotTruyCap.setText(String.valueOf(db.demLuotDocTuan()));
         }
         dsGanDay.clear();
         int gioiHan = Math.min(5, tatCaHocLieu.size());
