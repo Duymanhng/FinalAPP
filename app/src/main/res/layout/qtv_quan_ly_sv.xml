@@ -113,7 +113,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Hoạt động"
+                android:text="Sinh viên"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -132,15 +132,15 @@
                 android:id="@+id/tvSvDaKhoa"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="24"
-                android:textColor="@color/rose"
+                android:text="0"
+                android:textColor="@color/primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đã khóa"
+                android:text="Quản trị"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>

@@ -1,11 +1,10 @@
 package com.example.myapplication;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -203,7 +202,8 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private void taiNguoiDungTuSql() {
         danhSachNguoiDung.clear();
         for (TaiKhoan tk : db.layTatCaTaiKhoan()) {
-            if (tk.getEmail() != null && !tk.getEmail().trim().isEmpty()) {
+            String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
+            if (!em.isEmpty() && Patterns.EMAIL_ADDRESS.matcher(em).matches()) {
                 danhSachNguoiDung.add(tk);
             }
         }
@@ -303,30 +303,8 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         DongBoFirebase.dayThongBaoLenMay(this, tb);
         taiThongBaoTuSql();
         adapter.notifyDataSetChanged();
-
-        if (!dsEmail.isEmpty()) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Đã gửi thông báo lên Firebase")
-                    .setMessage("Bạn có muốn mở ứng dụng Email để gửi đồng thời tới " + dsEmail.size() + " email người dùng không?")
-                    .setPositiveButton("Gửi Email", (d, w) -> {
-                        Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
-                        emailIntent.setData(Uri.parse("mailto:"));
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, dsEmail.toArray(new String[0]));
-                        emailIntent.putExtra(Intent.EXTRA_SUBJECT, "[EduTier] " + tieuDe);
-                        emailIntent.putExtra(Intent.EXTRA_TEXT, noiDungDayDu);
-                        try {
-                            startActivity(Intent.createChooser(emailIntent, "Gửi thông báo qua Email"));
-                        } catch (Exception e) {
-                            Toast.makeText(this, "Thiết bị chưa cài ứng dụng Email", Toast.LENGTH_SHORT).show();
-                        }
-                        chuyenTab(false);
-                    })
-                    .setNegativeButton("Để sau", (d, w) -> chuyenTab(false))
-                    .show();
-        } else {
-            Toast.makeText(this, "Đã gửi thông báo thành công", Toast.LENGTH_SHORT).show();
-            chuyenTab(false);
-        }
+        Toast.makeText(this, "Đã gửi thông báo thành công", Toast.LENGTH_SHORT).show();
+        chuyenTab(false);
     }
 
     private void capNhatLoai(String loai) {
@@ -349,6 +327,9 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private void taiThongBaoTuSql() {
         danhSachDaGui.clear();
         danhSachDaGui.addAll(db.layTatCaThongBao());
+        if (tabDaGui != null) {
+            tabDaGui.setText("Đã gửi (" + danhSachDaGui.size() + ")");
+        }
     }
 
     private class ThongBaoAdapter extends RecyclerView.Adapter<ThongBaoAdapter.ThongBaoViewHolder> {
