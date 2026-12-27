@@ -13,6 +13,8 @@ public class ThongBao implements Serializable {
     private long capNhatLuc;
     private int daDongBo;
     private int daXoa;
+    private String doiTuongNhan = "Tất cả người dùng";
+    private String emailNhan = "";
 
     public ThongBao() {
     }
@@ -90,5 +92,21 @@ public class ThongBao implements Serializable {
 
     public void setDaXoa(int daXoa) {
         this.daXoa = daXoa;
+    }
+
+    public String getDoiTuongNhan() {
+        return doiTuongNhan;
+    }
+
+    public void setDoiTuongNhan(String doiTuongNhan) {
+        this.doiTuongNhan = doiTuongNhan != null ? doiTuongNhan : "";
+    }
+
+    public String getEmailNhan() {
+        return emailNhan;
+    }
+
+    public void setEmailNhan(String emailNhan) {
+        this.emailNhan = emailNhan != null ? emailNhan : "";
     }
 }

@@ -459,10 +459,18 @@ public class DanhSachHocLieuActivity extends AppCompatActivity {
 
     private void taiDuLieuTuSql() {
         danhSachGoc.clear();
-        if (!linhVuc.isEmpty() || !mucDo.isEmpty()) {
-            danhSachGoc.addAll(db.layDanhSachTheoLinhVucVaMucDo(linhVuc, mucDo));
-        } else {
-            danhSachGoc.addAll(db.layTatCaHocLieu());
+        List<HocLieu> raw = (!linhVuc.isEmpty() || !mucDo.isEmpty())
+                ? db.layDanhSachTheoLinhVucVaMucDo(linhVuc, mucDo)
+                : db.layTatCaHocLieu();
+        boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(vaiTro != null ? vaiTro.trim() : "");
+        Set<String> ownedIds = ThemSuaHocLieuActivity.layDanhSachIdCuaToi(this, userId);
+        for (HocLieu hl : raw) {
+            if (hl.getCongKhai() == 0 && !laAdmin) {
+                boolean laCuaToi = (userId != null && !userId.isEmpty() && userId.equals(hl.getNguoiTaoId()))
+                        || ownedIds.contains(hl.getId());
+                if (!laCuaToi) continue;
+            }
+            danhSachGoc.add(hl);
         }
         Map<String, TienDoCaNhan> mapTienDo = new HashMap<>();
         for (TienDoCaNhan td : db.layTienDoTheoUser(userId)) {

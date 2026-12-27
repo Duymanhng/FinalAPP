@@ -131,7 +131,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_segment_active"
                     android:gravity="center"
-                    android:text="Tất cả SV"
+                    android:text="Tất cả"
                     android:textColor="@color/primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -144,7 +144,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_segment_inactive"
                     android:gravity="center"
-                    android:text="Theo ngành"
+                    android:text="Sinh viên"
                     android:textColor="@color/text_body"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -207,7 +207,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Người nhận dự kiến: Tất cả sinh viên (318 SV hoạt động)"
+                android:text="Người nhận dự kiến: Đang đồng bộ tài khoản Firebase..."
                 android:textColor="@color/teal"
                 android:textSize="12sp"
                 android:textStyle="bold" />

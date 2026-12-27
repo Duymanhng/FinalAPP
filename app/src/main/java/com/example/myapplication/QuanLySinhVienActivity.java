@@ -20,73 +20,61 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication.database.DatabaseHelper;
+import com.example.myapplication.database.DongBoFirebase;
+import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.model.TienDoCaNhan;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class QuanLySinhVienActivity extends AppCompatActivity {
 
-    private static class SinhVienItem {
-        final String hoTen;
-        final String mssv;
-        final String nganh;
-        final String email;
-        final String khoaHoc;
-        final String sdt;
-        final int tienDo;
-        final boolean hoatDong;
-
-        SinhVienItem(String hoTen, String mssv, String nganh, String email, String khoaHoc, String sdt, int tienDo, boolean hoatDong) {
-            this.hoTen = hoTen;
-            this.mssv = mssv;
-            this.nganh = nganh;
-            this.email = email;
-            this.khoaHoc = khoaHoc;
-            this.sdt = sdt;
-            this.tienDo = tienDo;
-            this.hoatDong = hoatDong;
-        }
-    }
-
-    private final List<SinhVienItem> danhSachGoc = new ArrayList<>();
-    private final List<SinhVienItem> danhSachHienThi = new ArrayList<>();
+    private DatabaseHelper db;
+    private final List<TaiKhoan> danhSachGoc = new ArrayList<>();
+    private final List<TaiKhoan> danhSachHienThi = new ArrayList<>();
 
     private EditText edtTimKiem;
-    private TextView tvTongSv;
-    private TextView tvSvHoatDong;
-    private TextView tvSvDaKhoa;
-    private TextView tvLocNganh;
+    private TextView tvTongNguoiDung;
+    private TextView tvSinhVienCount;
+    private TextView tvQuanTriCount;
+    private TextView tvLocVaiTro;
     private TextView tvLocTrangThai;
     private TextView tvChuThichSoLuong;
-    private SinhVienAdapter adapter;
+    private NguoiDungAdapter adapter;
 
-    private String nganhDangChon = "Tất cả";
-    private String trangThaiDangChon = "Tất cả";
+    private String vaiTroDangChon = "Tất cả";
+    private String truongDangChon = "Tất cả";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.qtv_quan_ly_sv);
 
+        db = DatabaseHelper.getInstance(this);
+
         findViewById(R.id.nutquaylai).setOnClickListener(v -> finish());
         findViewById(R.id.nutthemsinhvien).setOnClickListener(v ->
                 startActivity(new Intent(QuanLySinhVienActivity.this, ThemSuaSinhVienActivity.class))
         );
 
-        tvTongSv = findViewById(R.id.tvTongSinhVien);
-        tvSvHoatDong = findViewById(R.id.tvSvHoatDong);
-        tvSvDaKhoa = findViewById(R.id.tvSvDaKhoa);
+        tvTongNguoiDung = findViewById(R.id.tvTongSinhVien);
+        tvSinhVienCount = findViewById(R.id.tvSvHoatDong);
+        tvQuanTriCount = findViewById(R.id.tvSvDaKhoa);
         edtTimKiem = findViewById(R.id.onhaptimkiemsv);
-        tvLocNganh = findViewById(R.id.chulocnganh);
+        tvLocVaiTro = findViewById(R.id.chulocnganh);
         tvLocTrangThai = findViewById(R.id.chuloctrangthai);
         tvChuThichSoLuong = findViewById(R.id.chuthichsoluongsv);
 
-        khoiTaoDuLieuMau();
+        if (tvLocVaiTro != null) tvLocVaiTro.setText("Vai trò: Tất cả");
+        if (tvLocTrangThai != null) tvLocTrangThai.setText("Trường: Tất cả");
+        if (edtTimKiem != null) edtTimKiem.setHint("Tìm theo tên hoặc email người dùng...");
 
-        RecyclerView rvSinhVien = findViewById(R.id.danhsachsinhvien);
-        rvSinhVien.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new SinhVienAdapter();
-        rvSinhVien.setAdapter(adapter);
+        RecyclerView rvNguoiDung = findViewById(R.id.danhsachsinhvien);
+        rvNguoiDung.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new NguoiDungAdapter();
+        rvNguoiDung.setAdapter(adapter);
 
         edtTimKiem.addTextChangedListener(new TextWatcher() {
             @Override
@@ -103,13 +91,13 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
 
         findViewById(R.id.nutlocnganh).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
-            String[] options = {"Tất cả", "CNTT", "Toán ứng dụng", "Ngoại ngữ", "Kinh tế"};
+            String[] options = {"Tất cả", "Sinh viên", "Quản trị viên"};
             for (String item : options) {
                 menu.getMenu().add(item);
             }
             menu.setOnMenuItemClickListener(item -> {
-                nganhDangChon = item.getTitle().toString();
-                tvLocNganh.setText("Ngành: " + nganhDangChon);
+                vaiTroDangChon = item.getTitle().toString();
+                if (tvLocVaiTro != null) tvLocVaiTro.setText("Vai trò: " + vaiTroDangChon);
                 apDungBoLoc();
                 return true;
             });
@@ -118,66 +106,105 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
 
         findViewById(R.id.nutloctrangthai).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
-            String[] options = {"Tất cả", "Hoạt động", "Đã khóa"};
-            for (String item : options) {
+            List<String> dsTruong = new ArrayList<>();
+            dsTruong.add("Tất cả");
+            for (TaiKhoan tk : danhSachGoc) {
+                String truong = tk.getTruong() != null ? tk.getTruong().trim() : "";
+                if (!truong.isEmpty() && !dsTruong.contains(truong)) {
+                    dsTruong.add(truong);
+                }
+            }
+            for (String item : dsTruong) {
                 menu.getMenu().add(item);
             }
             menu.setOnMenuItemClickListener(item -> {
-                trangThaiDangChon = item.getTitle().toString();
-                tvLocTrangThai.setText("Trạng thái: " + trangThaiDangChon);
+                truongDangChon = item.getTitle().toString();
+                if (tvLocTrangThai != null) tvLocTrangThai.setText("Trường: " + truongDangChon);
                 apDungBoLoc();
                 return true;
             });
             menu.show();
         });
 
+        taiDuLieuVaDongBo();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        taiDuLieuTuSql();
         apDungBoLoc();
     }
 
-    private void khoiTaoDuLieuMau() {
+    private void taiDuLieuVaDongBo() {
+        taiDuLieuTuSql();
+        apDungBoLoc();
+        DongBoFirebase.dongBoTatCaTaiKhoanVeMay(this, () -> runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                taiDuLieuTuSql();
+                apDungBoLoc();
+            }
+        }));
+    }
+
+    private void taiDuLieuTuSql() {
         danhSachGoc.clear();
-        danhSachGoc.add(new SinhVienItem("Nguyễn Nhật Minh", "22110045", "CNTT", "minh.nn@edutier.edu.vn", "K2022", "0901234567", 78, true));
-        danhSachGoc.add(new SinhVienItem("Trần Thảo Vy", "22110112", "Kinh tế", "vy.tt@edutier.edu.vn", "K2022", "0902345678", 64, true));
-        danhSachGoc.add(new SinhVienItem("Lê Hoàng Nam", "21110308", "Toán ứng dụng", "nam.lh@edutier.edu.vn", "K2021", "0903456789", 45, false));
-        danhSachGoc.add(new SinhVienItem("Phạm Gia Hân", "23110089", "Ngoại ngữ", "han.pg@edutier.edu.vn", "K2023", "0904567890", 91, true));
+        danhSachGoc.addAll(db.layTatCaTaiKhoan());
+    }
+
+    private int tinhTienDoTrungBinh(String userId) {
+        if (userId == null || userId.trim().isEmpty()) return 0;
+        List<TienDoCaNhan> dsTd = db.layTienDoTheoUser(userId);
+        if (dsTd.isEmpty()) return 0;
+        int tong = 0;
+        for (TienDoCaNhan td : dsTd) {
+            tong += Math.max(0, Math.min(100, td.getPhanTramDoc()));
+        }
+        return Math.round((float) tong / dsTd.size());
     }
 
     private void apDungBoLoc() {
-        String tuKhoa = edtTimKiem.getText().toString().trim().toLowerCase(Locale.ROOT);
+        String tuKhoa = edtTimKiem != null ? edtTimKiem.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
         danhSachHienThi.clear();
 
-        int hoatDongCount = 0;
-        int daKhoaCount = 0;
-        for (SinhVienItem sv : danhSachGoc) {
-            if (sv.hoatDong) {
-                hoatDongCount++;
+        int soSv = 0;
+        int soQt = 0;
+        for (TaiKhoan tk : danhSachGoc) {
+            boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
+            if (laAdmin) {
+                soQt++;
             } else {
-                daKhoaCount++;
+                soSv++;
             }
 
-            boolean khopNganh = "Tất cả".equals(nganhDangChon) || sv.nganh.equalsIgnoreCase(nganhDangChon);
-            boolean khopTrangThai = "Tất cả".equals(trangThaiDangChon)
-                    || ("Hoạt động".equals(trangThaiDangChon) && sv.hoatDong)
-                    || ("Đã khóa".equals(trangThaiDangChon) && !sv.hoatDong);
-            boolean khopTuKhoa = tuKhoa.isEmpty()
-                    || sv.hoTen.toLowerCase(Locale.ROOT).contains(tuKhoa)
-                    || sv.mssv.toLowerCase(Locale.ROOT).contains(tuKhoa);
+            boolean khopVaiTro = "Tất cả".equals(vaiTroDangChon)
+                    || ("Quản trị viên".equals(vaiTroDangChon) && laAdmin)
+                    || ("Sinh viên".equals(vaiTroDangChon) && !laAdmin);
 
-            if (khopNganh && khopTrangThai && khopTuKhoa) {
-                danhSachHienThi.add(sv);
+            String truong = tk.getTruong() != null ? tk.getTruong().trim() : "";
+            boolean khopTruong = "Tất cả".equals(truongDangChon) || truong.equalsIgnoreCase(truongDangChon);
+
+            String ten = tk.getHoTen() != null ? tk.getHoTen().toLowerCase(Locale.ROOT) : "";
+            String em = tk.getEmail() != null ? tk.getEmail().toLowerCase(Locale.ROOT) : "";
+            boolean khopTuKhoa = tuKhoa.isEmpty() || ten.contains(tuKhoa) || em.contains(tuKhoa);
+
+            if (khopVaiTro && khopTruong && khopTuKhoa) {
+                danhSachHienThi.add(tk);
             }
         }
 
-        tvTongSv.setText(String.valueOf(danhSachGoc.size()));
-        tvSvHoatDong.setText(String.valueOf(hoatDongCount));
-        tvSvDaKhoa.setText(String.valueOf(daKhoaCount));
-        tvChuThichSoLuong.setText("Hiển thị " + danhSachHienThi.size() + " sinh viên");
-        adapter.notifyDataSetChanged();
+        if (tvTongNguoiDung != null) tvTongNguoiDung.setText(String.valueOf(danhSachGoc.size()));
+        if (tvSinhVienCount != null) tvSinhVienCount.setText(String.valueOf(soSv));
+        if (tvQuanTriCount != null) tvQuanTriCount.setText(String.valueOf(soQt));
+        if (tvChuThichSoLuong != null) {
+            tvChuThichSoLuong.setText("Hiển thị " + danhSachHienThi.size() + " người dùng (từ Firebase)");
+        }
+        if (adapter != null) adapter.notifyDataSetChanged();
     }
 
-    private class SinhVienAdapter extends RecyclerView.Adapter<SinhVienAdapter.SinhVienViewHolder> {
+    private class NguoiDungAdapter extends RecyclerView.Adapter<NguoiDungAdapter.ViewHolder> {
 
-        class SinhVienViewHolder extends RecyclerView.ViewHolder {
+        class ViewHolder extends RecyclerView.ViewHolder {
             final TextView tvChuCai;
             final TextView tvHoTen;
             final TextView tvTrangThai;
@@ -187,7 +214,7 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
             final View btnSua;
             final View btnXoa;
 
-            SinhVienViewHolder(@NonNull View itemView) {
+            ViewHolder(@NonNull View itemView) {
                 super(itemView);
                 tvChuCai = itemView.findViewById(R.id.tvChuCaiSv);
                 tvHoTen = itemView.findViewById(R.id.tvHoTenSv);
@@ -202,47 +229,70 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
 
         @NonNull
         @Override
-        public SinhVienViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View view = LayoutInflater.from(QuanLySinhVienActivity.this)
                     .inflate(R.layout.item_sinh_vien, parent, false);
-            return new SinhVienViewHolder(view);
+            return new ViewHolder(view);
         }
 
         @Override
-        public void onBindViewHolder(@NonNull SinhVienViewHolder holder, int position) {
-            SinhVienItem sv = danhSachHienThi.get(position);
-            holder.tvChuCai.setText(sv.hoTen.substring(0, 1).toUpperCase(Locale.ROOT));
-            holder.tvHoTen.setText(sv.hoTen);
-            holder.tvThongTin.setText("MSSV: " + sv.mssv + " · " + sv.nganh + " · " + sv.khoaHoc);
-            holder.progress.setProgress(sv.tienDo);
-            holder.tvPhanTram.setText(sv.tienDo + "%");
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            TaiKhoan tk = danhSachHienThi.get(position);
+            String ten = (tk.getHoTen() != null && !tk.getHoTen().trim().isEmpty())
+                    ? tk.getHoTen().trim()
+                    : (tk.getEmail() != null ? tk.getEmail().trim() : "Người dùng");
+            String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
+            String lop = tk.getLop() != null ? tk.getLop().trim() : "";
+            String truong = tk.getTruong() != null ? tk.getTruong().trim() : "";
+            boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
 
-            holder.tvTrangThai.setText(sv.hoatDong ? "Hoạt động" : "Đã khóa");
+            holder.tvChuCai.setText(ten.substring(0, 1).toUpperCase(Locale.ROOT));
+            holder.tvHoTen.setText(ten);
+
+            StringBuilder moTa = new StringBuilder();
+            if (!em.isEmpty()) moTa.append(em);
+            if (!lop.isEmpty()) {
+                if (moTa.length() > 0) moTa.append(" · ");
+                moTa.append(lop);
+            }
+            if (!truong.isEmpty()) {
+                if (moTa.length() > 0) moTa.append(" · ");
+                moTa.append(truong);
+            }
+            holder.tvThongTin.setText(moTa.length() > 0 ? moTa.toString() : "Chưa có thông tin bổ sung");
+
+            int tienDo = tinhTienDoTrungBinh(tk.getId());
+            holder.progress.setProgress(tienDo);
+            holder.tvPhanTram.setText(tienDo + "%");
+
+            holder.tvTrangThai.setText(laAdmin ? "Quản trị" : "Sinh viên");
             holder.tvTrangThai.setTextColor(ContextCompat.getColor(
                     QuanLySinhVienActivity.this,
-                    sv.hoatDong ? R.color.teal : R.color.rose
+                    laAdmin ? R.color.primary : R.color.teal
             ));
 
             holder.btnSua.setOnClickListener(v -> {
                 Intent intent = new Intent(QuanLySinhVienActivity.this, ThemSuaSinhVienActivity.class);
-                intent.putExtra("HO_TEN", sv.hoTen);
-                intent.putExtra("MSSV", sv.mssv);
-                intent.putExtra("NGANH", sv.nganh);
-                intent.putExtra("EMAIL", sv.email);
-                intent.putExtra("KHOA_HOC", sv.khoaHoc);
-                intent.putExtra("SDT", sv.sdt);
-                intent.putExtra("HOAT_DONG", sv.hoatDong);
+                intent.putExtra("USER_ID", tk.getId());
+                intent.putExtra("HO_TEN", ten);
+                intent.putExtra("EMAIL", em);
+                intent.putExtra("KHOA_HOC", lop);
+                intent.putExtra("NGANH", truong);
+                intent.putExtra("VAI_TRO", tk.getVaiTro());
+                intent.putExtra("HOAT_DONG", true);
                 startActivity(intent);
             });
 
             holder.btnXoa.setOnClickListener(v ->
                     new AlertDialog.Builder(QuanLySinhVienActivity.this)
-                            .setTitle("Xóa sinh viên")
-                            .setMessage("Bạn có chắc muốn xóa sinh viên \"" + sv.hoTen + "\"?")
+                            .setTitle("Xóa người dùng")
+                            .setMessage("Bạn có chắc muốn xóa tài khoản \"" + ten + "\" (" + em + ")?")
                             .setPositiveButton("Xóa", (d, w) -> {
-                                danhSachGoc.remove(sv);
+                                db.xoaTaiKhoan(tk.getId());
+                                DongBoFirebase.xoaTaiKhoanTrenMay(QuanLySinhVienActivity.this, tk.getId());
+                                danhSachGoc.remove(tk);
                                 apDungBoLoc();
-                                Toast.makeText(QuanLySinhVienActivity.this, "Đã xóa sinh viên", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(QuanLySinhVienActivity.this, "Đã xóa người dùng", Toast.LENGTH_SHORT).show();
                             })
                             .setNegativeButton("Hủy", null)
                             .show()
