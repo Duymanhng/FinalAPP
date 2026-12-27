@@ -341,6 +341,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             final TextView tvNoiDung;
             final TextView tvHocLieuKem;
             final TextView tvDoiTuongNhan;
+            final TextView tvDaXem;
 
             ThongBaoViewHolder(@NonNull View itemView) {
                 super(itemView);
@@ -350,6 +351,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
                 tvNoiDung = itemView.findViewById(R.id.tvNoiDungThongBao);
                 tvHocLieuKem = itemView.findViewById(R.id.tvHocLieuKemTheo);
                 tvDoiTuongNhan = itemView.findViewById(R.id.tvDoiTuongNhan);
+                tvDaXem = itemView.findViewById(R.id.tvDaXem);
             }
         }
 
@@ -376,6 +378,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
                     ? " (" + item.getEmailNhan().trim() + ")"
                     : "";
             holder.tvDoiTuongNhan.setText("Gửi đến: " + dich + emNhan);
+            holder.tvDaXem.setText("Đã gửi");
         }
 
         @Override

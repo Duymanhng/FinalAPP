@@ -102,7 +102,7 @@
         android:id="@+id/tvDaXem"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="84/120 đã xem"
+        android:text="Đã gửi"
         android:textColor="@color/teal"
         android:textSize="12sp"
         android:textStyle="bold"
