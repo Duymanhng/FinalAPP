@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 
 public class SloganActivity extends Activity {
 
@@ -58,15 +59,33 @@ public class SloganActivity extends Activity {
         navigateRunnable = new Runnable() {
             @Override
             public void run() {
-                if (!isNavigating) {
-                    isNavigating = true;
-                    Intent intent = new Intent(SloganActivity.this, GioiThieu2Activity.class);
-                    startActivity(intent);
-                }
+                navigateToNext();
             }
         };
 
+        View rootLayout = findViewById(R.id.rootLayout);
+        if (rootLayout != null) {
+            rootLayout.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    navigateToNext();
+                }
+            });
+        }
+
         handler.postDelayed(navigateRunnable, 2000);
+    }
+
+    private void navigateToNext() {
+        if (!isNavigating) {
+            isNavigating = true;
+            if (navigateRunnable != null) {
+                handler.removeCallbacks(navigateRunnable);
+            }
+            Intent intent = new Intent(SloganActivity.this, GioiThieu2Activity.class);
+            startActivity(intent);
+            finish();
+        }
     }
 
     @Override
