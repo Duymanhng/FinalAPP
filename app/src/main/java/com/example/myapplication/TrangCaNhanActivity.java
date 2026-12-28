@@ -24,6 +24,8 @@ import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.HocLieuGanNhatHelper;
 import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
+import com.facebook.login.LoginManager;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.HashMap;
 import java.util.List;
@@ -158,6 +160,8 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnDangXuat).setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit()
                     .remove("VAI_TRO")
@@ -168,7 +172,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
                     .remove("CHUYEN_NGANH")
                     .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                     .apply();
-            Intent intent = new Intent(TrangCaNhanActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(TrangCaNhanActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });

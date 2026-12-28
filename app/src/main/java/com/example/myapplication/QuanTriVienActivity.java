@@ -15,6 +15,8 @@ import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.util.XuLyAnhDaiDien;
+import com.facebook.login.LoginManager;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class QuanTriVienActivity extends AppCompatActivity {
 
@@ -51,9 +53,11 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
             Toast.makeText(this, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên.", Toast.LENGTH_LONG).show();
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit().clear().apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
@@ -88,6 +92,8 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
         btnDangXuat.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit()
                     .remove("VAI_TRO")
@@ -96,8 +102,9 @@ public class QuanTriVienActivity extends AppCompatActivity {
                     .remove("USER_ID")
                     .remove("KHOA_HOC")
                     .remove("CHUYEN_NGANH")
+                    .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                     .apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
