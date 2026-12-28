@@ -25,12 +25,9 @@ public class QuanTriVienActivity extends AppCompatActivity {
     private TextView tvSoHocLieu;
     private TextView tvSoSinhVien;
     private TextView tvSoLuotDoc;
-<<<<<<< HEAD
-=======
     private TextView tvTieuDeBangDieuKhien;
     private TextView tvAnhDaiDienQuanTri;
     private ImageView imgAnhDaiDienQuanTri;
->>>>>>> 2426f34 (Cập nhật bộ avatar + tinh chỉnh qtv)
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,12 +37,9 @@ public class QuanTriVienActivity extends AppCompatActivity {
         tvSoHocLieu = findViewById(R.id.sohoclieu);
         tvSoSinhVien = findViewById(R.id.sosinhvien);
         tvSoLuotDoc = findViewById(R.id.soluotdoc);
-<<<<<<< HEAD
-=======
         tvTieuDeBangDieuKhien = findViewById(R.id.tieudebangdieukhien);
         tvAnhDaiDienQuanTri = findViewById(R.id.anhdaidienquantri);
         imgAnhDaiDienQuanTri = findViewById(R.id.imgAnhDaiDienQuanTri);
->>>>>>> 2426f34 (Cập nhật bộ avatar + tinh chỉnh qtv)
 
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
@@ -53,20 +47,6 @@ public class QuanTriVienActivity extends AppCompatActivity {
         } else {
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             vaiTro = prefs.getString("VAI_TRO", "SINH_VIEN");
-<<<<<<< HEAD
-        }
-
-        if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
-            Toast.makeText(this, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên.", Toast.LENGTH_LONG).show();
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            prefs.edit().clear().apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-            return;
-=======
->>>>>>> 2426f34 (Cập nhật bộ avatar + tinh chỉnh qtv)
         }
 
         if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
@@ -176,11 +156,6 @@ public class QuanTriVienActivity extends AppCompatActivity {
     private void dongBoSoLieuTuFirebase() {
         DongBoFirebase.dongBoDuLieuQuanTriVeMay(this, () -> runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
-<<<<<<< HEAD
-                capNhatSoLieu();
-            }
-        }));
-=======
                 capNhatThongTinAdmin();
                 capNhatSoLieu();
             }
@@ -231,7 +206,6 @@ public class QuanTriVienActivity extends AppCompatActivity {
         intent.putExtra("HO_TEN", hoTen);
         intent.putExtra("SO_DIEN_THOAI", prefs.getString("SO_DIEN_THOAI", ""));
         startActivity(intent);
->>>>>>> 2426f34 (Cập nhật bộ avatar + tinh chỉnh qtv)
     }
 
     private void capNhatSoLieu() {

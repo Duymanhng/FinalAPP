@@ -166,10 +166,7 @@ public class TrangCaNhanActivity extends AppCompatActivity {
                     .remove("USER_ID")
                     .remove("KHOA_HOC")
                     .remove("CHUYEN_NGANH")
-<<<<<<< HEAD
-=======
                     .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
->>>>>>> 2426f34 (Cập nhật bộ avatar + tinh chỉnh qtv)
                     .apply();
             Intent intent = new Intent(TrangCaNhanActivity.this, DangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
