@@ -15,6 +15,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.database.DatabaseHelper;
@@ -41,6 +42,9 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
     private SeekBar seekBarGioNhac;
     private SwitchCompat swNhacHoc;
     private TextView[] chipGioNhacs;
+    private CardView[] cardAvatarMacDinhs;
+    private String[] keyAvatarMacDinhs;
+    private boolean isAdmin = false;
     private String anhDaiDienBase64 = "";
     private float mucTieuTuanGio = 7.0f;
     private int gioNhacHoc = 20;
@@ -53,6 +57,7 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                 if (!base64.isEmpty()) {
                     anhDaiDienBase64 = base64;
                     XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDienBase64);
+                    capNhatVienChonAvatar(anhDaiDienBase64);
                 } else {
                     Toast.makeText(this, "Không thể đọc ảnh đã chọn", Toast.LENGTH_SHORT).show();
                 }
@@ -92,6 +97,10 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         };
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        isAdmin = getIntent().getBooleanExtra("IS_ADMIN", false)
+                || "QUAN_TRI".equalsIgnoreCase(getIntent().getStringExtra("VAI_TRO"))
+                || "QUAN_TRI".equalsIgnoreCase(prefs.getString("VAI_TRO", ""));
+
         String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
         String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
         String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", ""));
@@ -106,13 +115,123 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         edtMaSinhVien.setText(maSinhVien);
         edtKhoaHoc.setText(khoaHoc);
         tvChuyenNganhChon.setText(chuyenNganh);
-        tvAvatarChuCai.setText(!hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : "M");
+        tvAvatarChuCai.setText(!hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : (isAdmin ? "QT" : "M"));
+
+        CardView cardDefault = findViewById(R.id.cardAvatarMacDinh);
+        CardView cardBear = findViewById(R.id.cardAvatarBear);
+        CardView cardCat = findViewById(R.id.cardAvatarCat);
+        CardView cardDog = findViewById(R.id.cardAvatarDog);
+        CardView cardFox = findViewById(R.id.cardAvatarFox);
+        CardView cardPo = findViewById(R.id.cardAvatarPo);
+        CardView cardRabbit = findViewById(R.id.cardAvatarRabbit);
+        CardView cardAdminNam = findViewById(R.id.cardAvatarAdminNam);
+        CardView cardAdminNu = findViewById(R.id.cardAvatarAdminNu);
+        CardView cardAdminDoctor = findViewById(R.id.cardAvatarAdminDoctor);
+        CardView cardAdminFarmer = findViewById(R.id.cardAvatarAdminFarmer);
+        CardView cardAdminFireman = findViewById(R.id.cardAvatarAdminFireman);
+        CardView cardAdminPolice = findViewById(R.id.cardAvatarAdminPolice);
+        CardView cardAdminTeacher = findViewById(R.id.cardAvatarAdminTeacher);
+        CardView cardAdminWorker = findViewById(R.id.cardAvatarAdminWorker);
+
+        if (isAdmin) {
+            TextView tvTieuDe = findViewById(R.id.tvTieuDeChinhSua);
+            if (tvTieuDe != null) tvTieuDe.setText("Chỉnh sửa hồ sơ QTV");
+
+            View tvTieuDeSv = findViewById(R.id.tvTieuDeThongTinHocVien);
+            View khungSv = findViewById(R.id.khungThongTinHocVien);
+            View tvMucTieu = findViewById(R.id.khungMucTieuHocTap);
+            View cardMucTieu = findViewById(R.id.cardMucTieuHocTap);
+            View khungBaoMatAdmin = findViewById(R.id.khungBaoMatAdmin);
+            View rowDoiMatKhauAdmin = findViewById(R.id.rowDoiMatKhauAdmin);
+
+            if (tvTieuDeSv != null) tvTieuDeSv.setVisibility(View.GONE);
+            if (khungSv != null) khungSv.setVisibility(View.GONE);
+            if (tvMucTieu != null) tvMucTieu.setVisibility(View.GONE);
+            if (cardMucTieu != null) cardMucTieu.setVisibility(View.GONE);
+            if (khungBaoMatAdmin != null) khungBaoMatAdmin.setVisibility(View.VISIBLE);
+            if (rowDoiMatKhauAdmin != null) {
+                rowDoiMatKhauAdmin.setOnClickListener(v -> {
+                    Intent intent = new Intent(ChinhSuaTrangCaNhanActivity.this, QuenMatKhauActivity.class);
+                    intent.putExtra("EMAIL", edtEmail.getText().toString().trim());
+                    intent.putExtra("CHE_DO_DOI_MAT_KHAU", true);
+                    startActivity(intent);
+                });
+            }
+
+            if (cardDefault != null) cardDefault.setVisibility(View.GONE);
+            if (cardBear != null) cardBear.setVisibility(View.GONE);
+            if (cardCat != null) cardCat.setVisibility(View.GONE);
+            if (cardDog != null) cardDog.setVisibility(View.GONE);
+            if (cardFox != null) cardFox.setVisibility(View.GONE);
+            if (cardPo != null) cardPo.setVisibility(View.GONE);
+            if (cardRabbit != null) cardRabbit.setVisibility(View.GONE);
+            CardView[] cardAdmins = new CardView[]{
+                    cardAdminNam, cardAdminNu, cardAdminDoctor, cardAdminFarmer,
+                    cardAdminFireman, cardAdminPolice, cardAdminTeacher, cardAdminWorker
+            };
+            ImageView[] imgAdmins = new ImageView[]{
+                    findViewById(R.id.imgAvatarAdminNam),
+                    findViewById(R.id.imgAvatarAdminNu),
+                    findViewById(R.id.imgAvatarAdminDoctor),
+                    findViewById(R.id.imgAvatarAdminFarmer),
+                    findViewById(R.id.imgAvatarAdminFireman),
+                    findViewById(R.id.imgAvatarAdminPolice),
+                    findViewById(R.id.imgAvatarAdminTeacher),
+                    findViewById(R.id.imgAvatarAdminWorker)
+            };
+            int[] resAdmins = new int[]{
+                    R.drawable.avatar_admin_nam,
+                    R.drawable.avatar_admin_nu,
+                    R.drawable.avatar_admin_doctor,
+                    R.drawable.avatar_admin_farmer,
+                    R.drawable.avatar_admin_fireman,
+                    R.drawable.avatar_admin_police,
+                    R.drawable.avatar_admin_teacher,
+                    R.drawable.avatar_admin_worker
+            };
+            for (CardView card : cardAdmins) {
+                if (card != null) card.setVisibility(View.VISIBLE);
+            }
+            napThumbnailAvatarAdmin(imgAdmins, resAdmins);
+
+            cardAvatarMacDinhs = cardAdmins;
+            keyAvatarMacDinhs = new String[]{
+                    XuLyAnhDaiDien.AVATAR_ADMIN_NAM,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_NU,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_DOCTOR,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_FARMER,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_FIREMAN,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_POLICE,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_TEACHER,
+                    XuLyAnhDaiDien.AVATAR_ADMIN_WORKER
+            };
+        } else {
+            cardAvatarMacDinhs = new CardView[]{
+                    cardDefault, cardBear, cardCat, cardDog, cardFox, cardPo, cardRabbit
+            };
+            keyAvatarMacDinhs = new String[]{
+                    XuLyAnhDaiDien.AVATAR_DEFAULT,
+                    XuLyAnhDaiDien.AVATAR_BEAR,
+                    XuLyAnhDaiDien.AVATAR_CAT,
+                    XuLyAnhDaiDien.AVATAR_DOG,
+                    XuLyAnhDaiDien.AVATAR_FOX,
+                    XuLyAnhDaiDien.AVATAR_PO,
+                    XuLyAnhDaiDien.AVATAR_RABBIT
+            };
+        }
 
         TaiKhoan tkHienTai = DatabaseHelper.getInstance(this).layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
         if (tkHienTai != null && tkHienTai.getAnhDaiDien() != null && !tkHienTai.getAnhDaiDien().isEmpty()) {
             anhDaiDienBase64 = tkHienTai.getAnhDaiDien();
+        } else {
+            anhDaiDienBase64 = prefs.getString(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, "");
+        }
+        if (isAdmin && (anhDaiDienBase64 == null || anhDaiDienBase64.trim().isEmpty())) {
+            anhDaiDienBase64 = XuLyAnhDaiDien.AVATAR_ADMIN_NAM;
         }
         XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDienBase64);
+        thietLapChonAvatarMacDinh();
+        capNhatVienChonAvatar(anhDaiDienBase64);
 
         findViewById(R.id.btnQuayLai).setOnClickListener(v -> finish());
         findViewById(R.id.btnHuy).setOnClickListener(v -> finish());
@@ -236,35 +355,45 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
 
             DatabaseHelper db = DatabaseHelper.getInstance(this);
             TaiKhoan tk = db.layTaiKhoanTheoId(userId);
+            String vaiTroLuu = isAdmin ? "QUAN_TRI" : prefs.getString("VAI_TRO", "SINH_VIEN");
             if (tk == null) {
-                tk = new TaiKhoan(userId, tenMoi, emailMoi, "", prefs.getString("VAI_TRO", "SINH_VIEN"), khoaHocMoi, chuyenNganhMoi);
+                tk = new TaiKhoan(userId, tenMoi, emailMoi, "", vaiTroLuu,
+                        isAdmin ? "" : khoaHocMoi, isAdmin ? "" : chuyenNganhMoi);
             } else {
                 tk.setHoTen(tenMoi);
                 tk.setEmail(emailMoi);
-                tk.setLop(khoaHocMoi);
-                tk.setTruong(chuyenNganhMoi);
+                if (!isAdmin) {
+                    tk.setLop(khoaHocMoi);
+                    tk.setTruong(chuyenNganhMoi);
+                }
             }
             if (!anhDaiDienBase64.isEmpty()) {
                 tk.setAnhDaiDien(anhDaiDienBase64);
             }
+            tk.setCapNhatLuc(System.currentTimeMillis());
             db.luuTaiKhoan(tk);
             DongBoFirebase.dayTaiKhoanLenMay(this, tk);
 
             nhacHocBatTat = swNhacHoc != null && swNhacHoc.isChecked();
 
-            prefs.edit()
+            SharedPreferences.Editor editor = prefs.edit()
                     .putString("USER_ID", userId)
                     .putString("HO_TEN", tenMoi)
                     .putString("EMAIL", emailMoi)
-                    .putString("MA_SINH_VIEN", msvMoi)
-                    .putString("SO_DIEN_THOAI", sdtMoi)
-                    .putString("KHOA_HOC", khoaHocMoi)
-                    .putString("CHUYEN_NGANH", chuyenNganhMoi)
-                    .putFloat("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
-                    .putInt("GIO_NHAC_HOC", gioNhacHoc)
-                    .putBoolean("NHAC_HOC_BAT_TAT", nhacHocBatTat)
-                    .putBoolean("DA_CHINH_MUC_TIEU_TUAN", true)
-                    .apply();
+                    .putString("SO_DIEN_THOAI", sdtMoi);
+            if (!isAdmin) {
+                editor.putString("MA_SINH_VIEN", msvMoi)
+                        .putString("KHOA_HOC", khoaHocMoi)
+                        .putString("CHUYEN_NGANH", chuyenNganhMoi)
+                        .putFloat("MUC_TIEU_TUAN_GIO", mucTieuTuanGio)
+                        .putInt("GIO_NHAC_HOC", gioNhacHoc)
+                        .putBoolean("NHAC_HOC_BAT_TAT", nhacHocBatTat)
+                        .putBoolean("DA_CHINH_MUC_TIEU_TUAN", true);
+            }
+            if (!anhDaiDienBase64.isEmpty()) {
+                editor.putString(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, anhDaiDienBase64);
+            }
+            editor.apply();
 
             Intent resultIntent = new Intent();
             resultIntent.putExtra("HO_TEN", tenMoi);
@@ -273,6 +402,9 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
             resultIntent.putExtra("SO_DIEN_THOAI", sdtMoi);
             resultIntent.putExtra("KHOA_HOC", khoaHocMoi);
             resultIntent.putExtra("CHUYEN_NGANH", chuyenNganhMoi);
+            if (!anhDaiDienBase64.isEmpty()) {
+                resultIntent.putExtra(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, anhDaiDienBase64);
+            }
             setResult(RESULT_OK, resultIntent);
 
             Toast.makeText(this, "Đã lưu thay đổi hồ sơ", Toast.LENGTH_SHORT).show();
@@ -335,6 +467,60 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
                         this,
                         dangChon ? R.color.primary : R.color.text_body
                 ));
+            }
+        }
+    }
+
+    private void napThumbnailAvatarAdmin(ImageView[] imgViews, int[] resIds) {
+        if (imgViews == null || resIds == null) return;
+        int thumbPx = Math.max(96, Math.round(54 * getResources().getDisplayMetrics().density));
+        android.content.res.Resources res = getResources();
+        new Thread(() -> {
+            for (int i = 0; i < imgViews.length && i < resIds.length; i++) {
+                ImageView iv = imgViews[i];
+                int resId = resIds[i];
+                if (iv == null || resId == 0) continue;
+                android.graphics.Bitmap bm = XuLyAnhDaiDien.giaiMaDrawableThuNho(res, resId, thumbPx);
+                if (bm == null) continue;
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        iv.setImageBitmap(bm);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void thietLapChonAvatarMacDinh() {
+        if (cardAvatarMacDinhs == null) return;
+        for (int i = 0; i < cardAvatarMacDinhs.length && i < keyAvatarMacDinhs.length; i++) {
+            CardView card = cardAvatarMacDinhs[i];
+            String key = keyAvatarMacDinhs[i];
+            if (card != null) {
+                card.setOnClickListener(v -> {
+                    anhDaiDienBase64 = key;
+                    XuLyAnhDaiDien.hienThiAvatar(imgAvatarCaNhan, tvAvatarChuCai, anhDaiDienBase64);
+                    capNhatVienChonAvatar(anhDaiDienBase64);
+                });
+            }
+        }
+    }
+
+    private void capNhatVienChonAvatar(String avatarHienTai) {
+        if (cardAvatarMacDinhs == null) return;
+        String keyDangChon = "";
+        if (avatarHienTai == null || avatarHienTai.trim().isEmpty()) {
+            keyDangChon = isAdmin ? XuLyAnhDaiDien.AVATAR_ADMIN_NAM : XuLyAnhDaiDien.AVATAR_DEFAULT;
+        } else {
+            keyDangChon = XuLyAnhDaiDien.chuanHoaKeyAvatarMacDinh(avatarHienTai);
+        }
+        int mauVienChon = ContextCompat.getColor(this, R.color.primary);
+        int mauVienMacDinh = ContextCompat.getColor(this, R.color.border_subtle);
+        for (int i = 0; i < cardAvatarMacDinhs.length && i < keyAvatarMacDinhs.length; i++) {
+            CardView card = cardAvatarMacDinhs[i];
+            if (card != null) {
+                boolean dangChon = keyAvatarMacDinhs[i].equals(keyDangChon);
+                card.setCardBackgroundColor(dangChon ? mauVienChon : mauVienMacDinh);
             }
         }
     }

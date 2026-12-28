@@ -24,6 +24,8 @@ import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.HocLieuGanNhatHelper;
 import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
+import com.facebook.login.LoginManager;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.HashMap;
 import java.util.List;
@@ -158,6 +160,8 @@ public class TrangCaNhanActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnDangXuat).setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit()
                     .remove("VAI_TRO")
@@ -166,8 +170,9 @@ public class TrangCaNhanActivity extends AppCompatActivity {
                     .remove("USER_ID")
                     .remove("KHOA_HOC")
                     .remove("CHUYEN_NGANH")
+                    .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                     .apply();
-            Intent intent = new Intent(TrangCaNhanActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(TrangCaNhanActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
@@ -232,7 +237,12 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             if (tk.getEmail() != null && !tk.getEmail().isEmpty()) email = tk.getEmail();
             if (khoaHoc.isEmpty() && tk.getLop() != null && !tk.getLop().isEmpty()) khoaHoc = tk.getLop();
             if (chuyenNganh.isEmpty() && tk.getTruong() != null && !tk.getTruong().isEmpty()) chuyenNganh = tk.getTruong();
-            if (tk.getAnhDaiDien() != null) anhDaiDien = tk.getAnhDaiDien();
+            if (tk.getAnhDaiDien() != null && !tk.getAnhDaiDien().isEmpty()) {
+                anhDaiDien = tk.getAnhDaiDien();
+            }
+        }
+        if (anhDaiDien.isEmpty()) {
+            anhDaiDien = prefs.getString(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, "");
         }
 
         String avatarChar = !hoTen.isEmpty() ? hoTen.substring(0, 1).toUpperCase(Locale.ROOT) : "M";
