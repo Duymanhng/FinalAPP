@@ -492,9 +492,13 @@ public class MainActivity extends AppCompatActivity {
         String anhDaiDien = "";
         if (db != null) {
             TaiKhoan tk = db.layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
-            if (tk != null && tk.getAnhDaiDien() != null) {
+            if (tk != null && tk.getAnhDaiDien() != null && !tk.getAnhDaiDien().isEmpty()) {
                 anhDaiDien = tk.getAnhDaiDien();
             }
+        }
+        if (anhDaiDien.isEmpty()) {
+            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+            anhDaiDien = prefs.getString(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, "");
         }
         XuLyAnhDaiDien.hienThiAvatar(imgAvatar, tvAvatarChuCai, anhDaiDien);
     }

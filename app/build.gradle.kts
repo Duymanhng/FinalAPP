@@ -66,7 +66,10 @@ dependencies {
     // Gọi Gemini API qua HTTP
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    // Firebase Realtime Database
+    // Firebase Realtime Database & Auth
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-database")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
+    implementation("com.facebook.android:facebook-login:17.0.0")
 }

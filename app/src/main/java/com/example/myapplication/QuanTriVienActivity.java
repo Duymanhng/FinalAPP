@@ -3,26 +3,20 @@ package com.example.myapplication;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
-import com.example.myapplication.model.HocLieu;
-import com.example.myapplication.util.DieuHuongManHinh;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.util.XuLyAnhDaiDien;
+import com.facebook.login.LoginManager;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class QuanTriVienActivity extends AppCompatActivity {
 
@@ -33,9 +27,9 @@ public class QuanTriVienActivity extends AppCompatActivity {
     private TextView tvSoHocLieu;
     private TextView tvSoNguoiDung;
     private TextView tvSoLuotTruyCap;
-    private RecyclerView rvGanDay;
-    private final List<HocLieu> dsGanDay = new ArrayList<>();
-    private HocLieuGanDayAdapter ganDayAdapter;
+    private TextView tvTieuDeBangDieuKhien;
+    private TextView tvAnhDaiDienQuanTri;
+    private ImageView imgAnhDaiDienQuanTri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,13 +39,9 @@ public class QuanTriVienActivity extends AppCompatActivity {
         tvSoHocLieu = findViewById(R.id.sohoclieu);
         tvSoNguoiDung = findViewById(R.id.sosinhvien);
         tvSoLuotTruyCap = findViewById(R.id.soluotdoc);
-        rvGanDay = findViewById(R.id.danhsachhoclieuganday);
-
-        if (rvGanDay != null) {
-            rvGanDay.setLayoutManager(new LinearLayoutManager(this));
-            ganDayAdapter = new HocLieuGanDayAdapter();
-            rvGanDay.setAdapter(ganDayAdapter);
-        }
+        tvTieuDeBangDieuKhien = findViewById(R.id.tieudebangdieukhien);
+        tvAnhDaiDienQuanTri = findViewById(R.id.anhdaidienquantri);
+        imgAnhDaiDienQuanTri = findViewById(R.id.imgAnhDaiDienQuanTri);
 
         String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
         if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
@@ -63,25 +53,47 @@ public class QuanTriVienActivity extends AppCompatActivity {
 
         if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
             Toast.makeText(this, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên.", Toast.LENGTH_LONG).show();
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit().clear().apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
             return;
         }
+        SharedPreferences prefsSession = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
         String extraEmail = getIntent().getStringExtra("EMAIL");
-        if (extraEmail != null) {
+        if (extraEmail != null && !extraEmail.trim().isEmpty()) {
             email = extraEmail.trim();
+        } else {
+            email = prefsSession.getString("EMAIL", "").trim();
         }
         String extraHoTen = getIntent().getStringExtra("HO_TEN");
-        if (extraHoTen != null) {
+        if (extraHoTen != null && !extraHoTen.trim().isEmpty()) {
             hoTen = extraHoTen.trim();
+        } else {
+            hoTen = prefsSession.getString("HO_TEN", "").trim();
+        }
+
+        View.OnClickListener moChinhSuaHoSoAdmin = v -> moChinhSuaHoSoAdmin();
+        View khungAvatar = findViewById(R.id.khungAnhDaiDienQuanTri);
+        if (khungAvatar != null) {
+            khungAvatar.setOnClickListener(moChinhSuaHoSoAdmin);
+        }
+        View tvVaiTro = findViewById(R.id.vaitroquantri);
+        if (tvVaiTro != null) {
+            tvVaiTro.setOnClickListener(moChinhSuaHoSoAdmin);
+        }
+        if (tvTieuDeBangDieuKhien != null) {
+            tvTieuDeBangDieuKhien.setOnClickListener(moChinhSuaHoSoAdmin);
         }
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
         btnDangXuat.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            LoginManager.getInstance().logOut();
             SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
             prefs.edit()
                     .remove("VAI_TRO")
@@ -90,26 +102,14 @@ public class QuanTriVienActivity extends AppCompatActivity {
                     .remove("USER_ID")
                     .remove("KHOA_HOC")
                     .remove("CHUYEN_NGANH")
+                    .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                     .apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, DangNhapActivity.class);
+            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
         });
 
-        ImageButton btnMoHocVien = findViewById(R.id.nutmohocvien);
-        if (btnMoHocVien != null) {
-            btnMoHocVien.setOnClickListener(v -> {
-                Intent intent = new Intent(QuanTriVienActivity.this, MainActivity.class);
-                intent.putExtra("VAI_TRO", vaiTro);
-                intent.putExtra("EMAIL", email);
-                intent.putExtra("HO_TEN", hoTen);
-                intent.putExtra("MO_TU_ADMIN", true);
-                startActivity(intent);
-            });
-        }
-
         findViewById(R.id.nutquanlyhoclieu).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
-        findViewById(R.id.nutxemtatca).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
 
         findViewById(R.id.nutthemhoclieu).setOnClickListener(v -> {
             Intent intent = new Intent(QuanTriVienActivity.this, ThemSuaHocLieuActivity.class);
@@ -147,6 +147,7 @@ public class QuanTriVienActivity extends AppCompatActivity {
             });
         }
 
+        capNhatThongTinAdmin();
         capNhatSoLieu();
         dongBoSoLieuTuFirebase();
     }
@@ -154,6 +155,7 @@ public class QuanTriVienActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        capNhatThongTinAdmin();
         capNhatSoLieu();
         dongBoSoLieuTuFirebase();
     }
@@ -161,30 +163,68 @@ public class QuanTriVienActivity extends AppCompatActivity {
     private void dongBoSoLieuTuFirebase() {
         DongBoFirebase.dongBoDuLieuQuanTriVeMay(this, () -> runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
+                capNhatThongTinAdmin();
                 capNhatSoLieu();
             }
         }));
     }
 
+    private void capNhatThongTinAdmin() {
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        String emailPref = prefs.getString("EMAIL", "").trim();
+        String hoTenPref = prefs.getString("HO_TEN", "").trim();
+        if (!emailPref.isEmpty()) {
+            email = emailPref;
+        }
+        if (!hoTenPref.isEmpty()) {
+            hoTen = hoTenPref;
+        }
+
+        String anhDaiDien = prefs.getString(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN, "");
+        if (db != null && !email.isEmpty()) {
+            TaiKhoan tk = db.layTaiKhoanTheoId(DongBoFirebase.chuanHoaUserId(email));
+            if (tk != null) {
+                if (tk.getHoTen() != null && !tk.getHoTen().trim().isEmpty()) {
+                    hoTen = tk.getHoTen().trim();
+                }
+                if (tk.getAnhDaiDien() != null && !tk.getAnhDaiDien().trim().isEmpty()) {
+                    anhDaiDien = tk.getAnhDaiDien().trim();
+                }
+            }
+        }
+
+        if (tvTieuDeBangDieuKhien != null) {
+            String tenHienThi = !hoTen.isEmpty() ? hoTen : (!email.isEmpty() ? email : getString(R.string.admin_role));
+            tvTieuDeBangDieuKhien.setText(tenHienThi);
+        }
+
+        String avatarHienThi = (anhDaiDien != null && !anhDaiDien.trim().isEmpty())
+                ? anhDaiDien.trim()
+                : XuLyAnhDaiDien.AVATAR_ADMIN_NAM;
+        XuLyAnhDaiDien.hienThiAvatar(imgAnhDaiDienQuanTri, tvAnhDaiDienQuanTri, avatarHienThi);
+    }
+
+    private void moChinhSuaHoSoAdmin() {
+        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+        Intent intent = new Intent(QuanTriVienActivity.this, ChinhSuaTrangCaNhanActivity.class);
+        intent.putExtra("IS_ADMIN", true);
+        intent.putExtra("VAI_TRO", vaiTro);
+        intent.putExtra("EMAIL", email);
+        intent.putExtra("HO_TEN", hoTen);
+        intent.putExtra("SO_DIEN_THOAI", prefs.getString("SO_DIEN_THOAI", ""));
+        startActivity(intent);
+    }
+
     private void capNhatSoLieu() {
         if (db == null) return;
-        List<HocLieu> tatCaHocLieu = db.layTatCaHocLieu();
         if (tvSoHocLieu != null) {
-            tvSoHocLieu.setText(String.valueOf(tatCaHocLieu.size()));
+            tvSoHocLieu.setText(String.valueOf(db.layTatCaHocLieu().size()));
         }
         if (tvSoNguoiDung != null) {
             tvSoNguoiDung.setText(String.valueOf(db.demSoSinhVien()));
         }
         if (tvSoLuotTruyCap != null) {
             tvSoLuotTruyCap.setText(String.valueOf(db.demLuotDocTuan()));
-        }
-        dsGanDay.clear();
-        int gioiHan = Math.min(5, tatCaHocLieu.size());
-        for (int i = 0; i < gioiHan; i++) {
-            dsGanDay.add(tatCaHocLieu.get(i));
-        }
-        if (ganDayAdapter != null) {
-            ganDayAdapter.notifyDataSetChanged();
         }
     }
 
@@ -194,75 +234,5 @@ public class QuanTriVienActivity extends AppCompatActivity {
         intent.putExtra("EMAIL", email);
         intent.putExtra("HO_TEN", hoTen);
         startActivity(intent);
-    }
-
-    private class HocLieuGanDayAdapter extends RecyclerView.Adapter<HocLieuGanDayAdapter.ViewHolder> {
-
-        class ViewHolder extends RecyclerView.ViewHolder {
-            final TextView tvTieuDe;
-            final TextView tvThongTin;
-            final ImageButton btnSua;
-            final ImageButton btnXoa;
-
-            ViewHolder(@NonNull View itemView) {
-                super(itemView);
-                tvTieuDe = itemView.findViewById(R.id.tieudehoclieu);
-                tvThongTin = itemView.findViewById(R.id.thongtinhoclieu);
-                btnSua = itemView.findViewById(R.id.nutsuahoclieu);
-                btnXoa = itemView.findViewById(R.id.nutxoahoclieu);
-            }
-        }
-
-        @NonNull
-        @Override
-        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View view = LayoutInflater.from(QuanTriVienActivity.this)
-                    .inflate(R.layout.item_hoc_lieu_admin, parent, false);
-            return new ViewHolder(view);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            HocLieu hl = dsGanDay.get(position);
-            holder.tvTieuDe.setText(hl.getTieuDe() != null ? hl.getTieuDe() : "");
-            String quyen = hl.getCongKhai() == 0 ? "Riêng tư" : "Công khai";
-            holder.tvThongTin.setText(
-                    (hl.getLinhVuc() != null ? hl.getLinhVuc() : "") + " · "
-                            + (hl.getMucDo() != null ? hl.getMucDo() : "") + " · "
-                            + (hl.getTheLoai() != null ? hl.getTheLoai() : "") + " · " + quyen
-            );
-
-            holder.itemView.setOnClickListener(v -> {
-                Intent intent = new Intent(QuanTriVienActivity.this, ChiTietHocLieuActivity.class);
-                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
-                intent.putExtra(DieuHuongManHinh.EXTRA_EMAIL, email);
-                intent.putExtra(DieuHuongManHinh.EXTRA_HO_TEN, hoTen);
-                intent.putExtra(DieuHuongManHinh.EXTRA_HOC_LIEU, hl);
-                startActivity(intent);
-            });
-
-            holder.btnSua.setOnClickListener(v ->
-                    DieuHuongManHinh.moThemSuaHocLieu(QuanTriVienActivity.this, hl)
-            );
-
-            holder.btnXoa.setOnClickListener(v ->
-                    new AlertDialog.Builder(QuanTriVienActivity.this)
-                            .setTitle("Xóa học liệu")
-                            .setMessage("Bạn có chắc muốn xóa \"" + hl.getTieuDe() + "\"?")
-                            .setPositiveButton("Xóa", (d, w) -> {
-                                db.xoaHocLieu(hl.getId());
-                                DongBoFirebase.xoaHocLieuTrenMay(QuanTriVienActivity.this, hl.getId());
-                                capNhatSoLieu();
-                                Toast.makeText(QuanTriVienActivity.this, "Đã xóa học liệu", Toast.LENGTH_SHORT).show();
-                            })
-                            .setNegativeButton("Hủy", null)
-                            .show()
-            );
-        }
-
-        @Override
-        public int getItemCount() {
-            return dsGanDay.size();
-        }
     }
 }

@@ -8,7 +8,7 @@ import android.view.MenuItem;
 
 import com.example.myapplication.ChiTietHocLieuActivity;
 import com.example.myapplication.ChinhSuaTrangCaNhanActivity;
-import com.example.myapplication.DangNhapActivity;
+import com.example.myapplication.ChonDangNhapActivity;
 import com.example.myapplication.DanhSachHocLieuActivity;
 import com.example.myapplication.LichDocActivity;
 import com.example.myapplication.MainActivity;
@@ -18,8 +18,10 @@ import com.example.myapplication.R;
 import com.example.myapplication.ThemSuaHocLieuActivity;
 import com.example.myapplication.TrangCaNhanActivity;
 import com.example.myapplication.model.HocLieu;
+import com.facebook.login.LoginManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
+import com.google.firebase.auth.FirebaseAuth;
 
 public final class DieuHuongManHinh {
 
@@ -295,6 +297,8 @@ public final class DieuHuongManHinh {
 
     public static void dangXuat(Context context) {
         if (context == null) return;
+        FirebaseAuth.getInstance().signOut();
+        LoginManager.getInstance().logOut();
         SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
         prefs.edit()
                 .remove("VAI_TRO")
@@ -303,8 +307,9 @@ public final class DieuHuongManHinh {
                 .remove("USER_ID")
                 .remove("KHOA_HOC")
                 .remove("CHUYEN_NGANH")
+                .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                 .apply();
-        Intent intent = new Intent(context, DangNhapActivity.class);
+        Intent intent = new Intent(context, ChonDangNhapActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }
