@@ -159,23 +159,9 @@ public class TrangCaNhanActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        findViewById(R.id.btnDangXuat).setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut();
-            LoginManager.getInstance().logOut();
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            prefs.edit()
-                    .remove("VAI_TRO")
-                    .remove("EMAIL")
-                    .remove("HO_TEN")
-                    .remove("USER_ID")
-                    .remove("KHOA_HOC")
-                    .remove("CHUYEN_NGANH")
-                    .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
-                    .apply();
-            Intent intent = new Intent(TrangCaNhanActivity.this, ChonDangNhapActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
+        findViewById(R.id.btnDangXuat).setOnClickListener(v ->
+                DieuHuongManHinh.dangXuat(TrangCaNhanActivity.this)
+        );
     }
 
     @Override

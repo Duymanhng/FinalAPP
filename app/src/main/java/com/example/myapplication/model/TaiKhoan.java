@@ -1,5 +1,7 @@
 package com.example.myapplication.model;
 
+import com.google.firebase.database.Exclude;
+
 import java.io.Serializable;
 
 public class TaiKhoan implements Serializable {
@@ -58,10 +60,12 @@ public class TaiKhoan implements Serializable {
         this.email = email;
     }
 
+    @Exclude
     public String getMatKhau() {
         return matKhau;
     }
 
+    @Exclude
     public void setMatKhau(String matKhau) {
         this.matKhau = matKhau;
     }

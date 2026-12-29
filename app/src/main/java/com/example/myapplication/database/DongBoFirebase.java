@@ -15,6 +15,7 @@ import com.example.myapplication.model.LichDoc;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.ThongBao;
 import com.example.myapplication.model.TienDoCaNhan;
+import com.example.myapplication.util.DieuHuongManHinh;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -152,6 +153,7 @@ public class DongBoFirebase {
 
     public static void xoaTaiKhoanTrenMay(Context context, String id) {
         if (id == null || id.trim().isEmpty()) return;
+        if (context != null && !DieuHuongManHinh.laQuanTriVienHopLe(context)) return;
         String ma = id.trim();
         layNode(NODE_TAI_KHOAN).child(ma).child("daXoa").setValue(1);
         layNode(NODE_TAI_KHOAN).child(ma).child("capNhatLuc").setValue(System.currentTimeMillis())
@@ -168,6 +170,10 @@ public class DongBoFirebase {
             return;
         }
         Context appContext = context.getApplicationContext();
+        if (!DieuHuongManHinh.laQuanTriVienHopLe(appContext)) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
         DatabaseHelper db = DatabaseHelper.getInstance(appContext);
         layNode(NODE_TAI_KHOAN).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
@@ -320,7 +326,7 @@ public class DongBoFirebase {
         String userId = layUserIdHienTai(appContext);
 
         boolean coUser = !"khach".equals(userId);
-        AtomicInteger demConLai = new AtomicInteger(coUser ? 5 : 3);
+        AtomicInteger demConLai = new AtomicInteger(coUser ? 4 : 2);
         Runnable baoXongMotLuong = () -> {
             if (demConLai.decrementAndGet() == 0 && khiHoanTat != null) {
                 khiHoanTat.run();
@@ -367,7 +373,6 @@ public class DongBoFirebase {
         });
 
         dongBoThongBaoVeMay(appContext, baoXongMotLuong);
-        dongBoTatCaTaiKhoanVeMay(appContext, baoXongMotLuong);
         if (coUser) {
             dongBoTienDoVeMay(appContext, userId, baoXongMotLuong);
             dongBoLichDocVeMay(appContext, userId, baoXongMotLuong);
@@ -383,6 +388,10 @@ public class DongBoFirebase {
     public static void dongBoDuLieuQuanTriVeMay(Context context, Runnable khiHoanTat) {
         if (context == null) return;
         Context appContext = context.getApplicationContext();
+        if (!DieuHuongManHinh.laQuanTriVienHopLe(appContext)) {
+            if (khiHoanTat != null) khiHoanTat.run();
+            return;
+        }
         dangKyTheoDoiMang(appContext);
 
         AtomicInteger demConLai = new AtomicInteger(4);

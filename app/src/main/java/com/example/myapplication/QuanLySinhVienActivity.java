@@ -24,6 +24,7 @@ import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.TienDoCaNhan;
+import com.example.myapplication.util.DieuHuongManHinh;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,10 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!DieuHuongManHinh.laQuanTriVienHopLe(this)) {
+            DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
+            return;
+        }
         setContentView(R.layout.qtv_quan_ly_sv);
 
         db = DatabaseHelper.getInstance(this);

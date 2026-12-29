@@ -96,18 +96,18 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
-        if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
-            vaiTro = extraVaiTro.trim();
-        } else {
-            vaiTro = nonNull(prefs.getString("VAI_TRO", "SINH_VIEN"), "SINH_VIEN");
-        }
-        email = nonNull(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
-        hoTen = nonNull(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
+        vaiTro = nonNull(prefs.getString("VAI_TRO", "SINH_VIEN"), "SINH_VIEN");
+        email = nonNull(prefs.getString("EMAIL", ""), getIntent().getStringExtra("EMAIL"));
+        hoTen = nonNull(prefs.getString("HO_TEN", ""), getIntent().getStringExtra("HO_TEN"));
 
-        boolean xemNhuHocVien = getIntent().getBooleanExtra("CHE_DO_XEM_USER", false)
+        boolean laAdminHopLe = com.example.myapplication.util.DieuHuongManHinh.laQuanTriVienHopLe(this);
+        boolean xemNhuHocVien = laAdminHopLe && (getIntent().getBooleanExtra("CHE_DO_XEM_USER", false)
                 || getIntent().getBooleanExtra("MO_TU_ADMIN", false)
-                || getIntent().getBooleanExtra("XEM_NHU_SINH_VIEN", false);
+                || getIntent().getBooleanExtra("XEM_NHU_SINH_VIEN", false));
+        if ("QUAN_TRI".equalsIgnoreCase(vaiTro) && !laAdminHopLe) {
+            com.example.myapplication.util.DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
+            return;
+        }
         if ("QUAN_TRI".equalsIgnoreCase(vaiTro) && !xemNhuHocVien) {
             Intent adminIntent = new Intent(MainActivity.this, QuanTriVienActivity.class);
             adminIntent.putExtra("VAI_TRO", vaiTro);

@@ -117,19 +117,7 @@ public class ThemSuaHocLieuActivity extends AppCompatActivity {
 
     private void capNhatNhanVaiTro() {
         if (tvTieuDePhuVaiTro == null) return;
-        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        String vaiTro = getIntent().getStringExtra("VAI_TRO");
-        if (vaiTro == null || vaiTro.trim().isEmpty()) {
-            vaiTro = prefs.getString("VAI_TRO", "");
-        }
-        if (vaiTro == null || vaiTro.trim().isEmpty()) {
-            String userId = DongBoFirebase.layUserIdHienTai(this);
-            TaiKhoan tk = db.layTaiKhoanTheoId(userId);
-            if (tk != null && tk.getVaiTro() != null) {
-                vaiTro = tk.getVaiTro();
-            }
-        }
-        if (vaiTro != null && "QUAN_TRI".equalsIgnoreCase(vaiTro.trim())) {
+        if (com.example.myapplication.util.DieuHuongManHinh.laQuanTriVienHopLe(this)) {
             tvTieuDePhuVaiTro.setText(R.string.admin_role);
         } else {
             tvTieuDePhuVaiTro.setText(R.string.role_student);

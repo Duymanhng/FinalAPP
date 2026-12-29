@@ -317,11 +317,12 @@ public class GeminiHelper {
         }
 
         final String model = FALLBACK_MODELS[index];
-        String url = BASE_URL + model + ":generateContent?key=" + API_KEY;
+        String url = BASE_URL + model + ":generateContent";
 
         RequestBody body = RequestBody.create(jsonPayload, JSON);
         Request request = new Request.Builder()
                 .url(url)
+                .addHeader("x-goog-api-key", API_KEY)
                 .post(body)
                 .build();
 

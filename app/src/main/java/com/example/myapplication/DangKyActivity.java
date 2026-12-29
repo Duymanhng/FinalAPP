@@ -8,6 +8,8 @@ import android.content.SharedPreferences;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Patterns;
+import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -17,16 +19,18 @@ import android.widget.Toast;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.util.ChuoiHocHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 public class DangKyActivity extends Activity {
     String vaitro = "SINH_VIEN";
@@ -56,11 +60,14 @@ public class DangKyActivity extends Activity {
         nutxemdieukhoan.setPaintFlags(nutxemdieukhoan.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         nutxemdieukhoan.setOnClickListener(v -> moPdfDieuKhoan());
 
-        String vaitrochuyensang = getIntent().getStringExtra("VAI_TRO");
-        capnhattab(!"QUAN_TRI".equals(vaitrochuyensang));
+        // Chặn leo thang quyền: tự đăng ký luôn là Sinh viên
+        if (tabquantri != null) {
+            tabquantri.setEnabled(false);
+            tabquantri.setVisibility(View.GONE);
+        }
+        capnhattab(true);
 
         tabsinhvien.setOnClickListener(v -> capnhattab(true));
-        tabquantri.setOnClickListener(v -> capnhattab(false));
         nutquaylai.setOnClickListener(v -> finish());
 
         nutdangnhap.setOnClickListener(v -> {
@@ -70,76 +77,105 @@ public class DangKyActivity extends Activity {
             finish();
         });
 
-        nutdangky.setOnClickListener(v -> {
-            String hoTen = onhaphovaten.getText().toString().trim();
-            String email = onhapemail.getText().toString().trim();
-            String matKhau = onhapmatkhau.getText().toString();
-            String xacNhan = onhapxacnhanmatkhau.getText().toString();
+        nutdangky.setOnClickListener(v -> xuLyDangKy());
+    }
 
-            if (hoTen.isEmpty()) {
-                onhaphovaten.setError("Vui lòng nhập họ và tên");
-                onhaphovaten.requestFocus();
-                return;
-            }
-            if (email.isEmpty()) {
-                onhapemail.setError("Vui lòng nhập email");
+    private void xuLyDangKy() {
+        String hoTen = onhaphovaten.getText().toString().trim();
+        String email = onhapemail.getText().toString().trim();
+        String matKhau = onhapmatkhau.getText().toString();
+        String xacNhan = onhapxacnhanmatkhau.getText().toString();
+
+        if (hoTen.isEmpty()) {
+            onhaphovaten.setError("Vui lòng nhập họ và tên");
+            onhaphovaten.requestFocus();
+            return;
+        }
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            onhapemail.setError("Vui lòng nhập email hợp lệ");
+            onhapemail.requestFocus();
+            return;
+        }
+        if (matKhau.length() < 6) {
+            onhapmatkhau.setError("Mật khẩu tối thiểu 6 ký tự");
+            onhapmatkhau.requestFocus();
+            return;
+        }
+        if (!xacNhan.equals(matKhau)) {
+            onhapxacnhanmatkhau.setError("Mật khẩu xác nhận không khớp");
+            onhapxacnhanmatkhau.requestFocus();
+            return;
+        }
+        if (!hopdongydieukhoan.isChecked()) {
+            hopdongydieukhoan.requestFocus();
+            Toast.makeText(this, "Vui lòng tích chọn đồng ý với Điều khoản sử dụng trước khi tạo tài khoản", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        nutdangky.setEnabled(false);
+        nutdangky.setText("Đang kiểm tra tài khoản...");
+
+        DongBoFirebase.taiTaiKhoanTuMayChu(this, email, existing -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (existing != null && existing.getDaXoa() == 0) {
+                nutdangky.setEnabled(true);
+                nutdangky.setText(R.string.register_button);
+                onhapemail.setError("Email này đã được đăng ký");
                 onhapemail.requestFocus();
                 return;
             }
-            if (matKhau.length() < 6) {
-                onhapmatkhau.setError("Mật khẩu tối thiểu 6 ký tự");
-                onhapmatkhau.requestFocus();
-                return;
-            }
-            if (!xacNhan.equals(matKhau)) {
-                onhapxacnhanmatkhau.setError("Mật khẩu xác nhận không khớp");
-                onhapxacnhanmatkhau.requestFocus();
-                return;
-            }
-            if (!hopdongydieukhoan.isChecked()) {
-                hopdongydieukhoan.requestFocus();
-                Toast.makeText(this, "Vui lòng tích chọn đồng ý với Điều khoản sử dụng trước khi tạo tài khoản", Toast.LENGTH_LONG).show();
-                return;
-            }
 
-            String userId = DongBoFirebase.chuanHoaUserId(email);
-            TaiKhoan tk = new TaiKhoan(userId, hoTen, email, matKhau, vaitro, "", "");
-            DatabaseHelper.getInstance(this).luuTaiKhoan(tk);
-            DongBoFirebase.dayTaiKhoanLenMay(this, tk);
+            nutdangky.setText("Đang tạo tài khoản...");
+            FirebaseAuth.getInstance()
+                    .createUserWithEmailAndPassword(email, matKhau)
+                    .addOnCompleteListener(this, task -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (!task.isSuccessful()) {
+                            nutdangky.setEnabled(true);
+                            nutdangky.setText(R.string.register_button);
+                            Exception ex = task.getException();
+                            if (ex instanceof FirebaseAuthUserCollisionException) {
+                                onhapemail.setError("Email này đã tồn tại trên hệ thống");
+                                onhapemail.requestFocus();
+                            } else {
+                                Toast.makeText(
+                                        this,
+                                        "Đăng ký thất bại: " + (ex != null ? ex.getMessage() : "Lỗi không xác định"),
+                                        Toast.LENGTH_LONG
+                                ).show();
+                            }
+                            return;
+                        }
 
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            prefs.edit()
-                    .putString("USER_ID", userId)
-                    .putString("VAI_TRO", vaitro)
-                    .putString("HO_TEN", hoTen)
-                    .putString("EMAIL", email)
-                    .putString("KHOA_HOC", tk.getLop())
-                    .putString("CHUYEN_NGANH", tk.getTruong())
-                    .apply();
+                        String userId = DongBoFirebase.chuanHoaUserId(email);
+                        TaiKhoan tk = new TaiKhoan(userId, hoTen, email, "", "SINH_VIEN", "", "");
+                        DatabaseHelper.getInstance(this).luuTaiKhoan(tk);
+                        DongBoFirebase.dayTaiKhoanLenMay(this, tk);
 
-            ChuoiHocHelper.ghiNhanDangNhap(this);
+                        SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
+                        prefs.edit()
+                                .putString("USER_ID", userId)
+                                .putString("VAI_TRO", "SINH_VIEN")
+                                .putString("HO_TEN", hoTen)
+                                .putString("EMAIL", email)
+                                .putString("KHOA_HOC", "")
+                                .putString("CHUYEN_NGANH", "")
+                                .apply();
 
-            Intent intent = new Intent(DangKyActivity.this, MainActivity.class);
-            intent.putExtra("VAI_TRO", vaitro);
-            intent.putExtra("HO_TEN", hoTen);
-            intent.putExtra("EMAIL", email);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
+                        ChuoiHocHelper.ghiNhanDangNhap(this);
+
+                        Intent intent = new Intent(DangKyActivity.this, MainActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                    });
+        }));
     }
 
     private void capnhattab(boolean chonSinhVien) {
-        vaitro = chonSinhVien ? "SINH_VIEN" : "QUAN_TRI";
-        TextView selected = chonSinhVien ? tabsinhvien : tabquantri;
-        TextView unselected = chonSinhVien ? tabquantri : tabsinhvien;
-
-        selected.setBackgroundResource(R.drawable.bg_rounded_12);
-        selected.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.bg_card));
-        selected.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-
-        unselected.setBackground(null);
-        unselected.setBackgroundTintList(null);
-        unselected.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        vaitro = "SINH_VIEN";
+        tabsinhvien.setBackgroundResource(R.drawable.bg_rounded_12);
+        tabsinhvien.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.bg_card));
+        tabsinhvien.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
     }
 
     private void moPdfDieuKhoan() {

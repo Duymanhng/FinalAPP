@@ -25,6 +25,7 @@ import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.HocLieu;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.model.ThongBao;
+import com.example.myapplication.util.DieuHuongManHinh;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -65,6 +66,10 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!DieuHuongManHinh.laQuanTriVienHopLe(this)) {
+            DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
+            return;
+        }
         setContentView(R.layout.qtv_gui_thong_bao);
 
         findViewById(R.id.nutquaylai).setOnClickListener(v -> finish());

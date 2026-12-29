@@ -401,7 +401,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.put(COL_ID, tk.getId());
         v.put(COL_HO_TEN, tk.getHoTen());
         v.put(COL_EMAIL, tk.getEmail());
-        v.put(COL_MAT_KHAU, tk.getMatKhau());
+        v.put(COL_MAT_KHAU, "");
         v.put(COL_VAI_TRO, tk.getVaiTro());
         v.put(COL_LOP, tk.getLop());
         v.put(COL_TRUONG, tk.getTruong());
@@ -417,7 +417,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         tk.setId(c.getString(c.getColumnIndexOrThrow(COL_ID)));
         tk.setHoTen(c.getString(c.getColumnIndexOrThrow(COL_HO_TEN)));
         tk.setEmail(c.getString(c.getColumnIndexOrThrow(COL_EMAIL)));
-        tk.setMatKhau(c.getString(c.getColumnIndexOrThrow(COL_MAT_KHAU)));
+        tk.setMatKhau("");
         tk.setVaiTro(c.getString(c.getColumnIndexOrThrow(COL_VAI_TRO)));
         tk.setLop(c.getString(c.getColumnIndexOrThrow(COL_LOP)));
         tk.setTruong(c.getString(c.getColumnIndexOrThrow(COL_TRUONG)));

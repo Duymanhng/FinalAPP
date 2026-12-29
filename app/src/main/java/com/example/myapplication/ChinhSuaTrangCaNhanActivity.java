@@ -97,12 +97,10 @@ public class ChinhSuaTrangCaNhanActivity extends AppCompatActivity {
         };
 
         SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        isAdmin = getIntent().getBooleanExtra("IS_ADMIN", false)
-                || "QUAN_TRI".equalsIgnoreCase(getIntent().getStringExtra("VAI_TRO"))
-                || "QUAN_TRI".equalsIgnoreCase(prefs.getString("VAI_TRO", ""));
+        isAdmin = com.example.myapplication.util.DieuHuongManHinh.laQuanTriVienHopLe(this);
 
-        String hoTen = nonEmpty(getIntent().getStringExtra("HO_TEN"), prefs.getString("HO_TEN", ""));
-        String email = nonEmpty(getIntent().getStringExtra("EMAIL"), prefs.getString("EMAIL", ""));
+        String hoTen = nonEmpty(prefs.getString("HO_TEN", ""), getIntent().getStringExtra("HO_TEN"));
+        String email = nonEmpty(prefs.getString("EMAIL", ""), getIntent().getStringExtra("EMAIL"));
         String soDienThoai = nonEmpty(getIntent().getStringExtra("SO_DIEN_THOAI"), prefs.getString("SO_DIEN_THOAI", ""));
         String maSinhVien = nonEmpty(getIntent().getStringExtra("MA_SINH_VIEN"), prefs.getString("MA_SINH_VIEN", ""));
         String khoaHoc = nonEmpty(getIntent().getStringExtra("KHOA_HOC"), prefs.getString("KHOA_HOC", ""));
