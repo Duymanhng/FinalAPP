@@ -175,7 +175,7 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
         int soSv = 0;
         int soQt = 0;
         for (TaiKhoan tk : danhSachGoc) {
-            boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
+            boolean laAdmin = DieuHuongManHinh.laVaiTroQuanTri(tk.getVaiTro());
             if (laAdmin) {
                 soQt++;
             } else {
@@ -249,7 +249,7 @@ public class QuanLySinhVienActivity extends AppCompatActivity {
             String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
             String lop = tk.getLop() != null ? tk.getLop().trim() : "";
             String truong = tk.getTruong() != null ? tk.getTruong().trim() : "";
-            boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
+            boolean laAdmin = DieuHuongManHinh.laVaiTroQuanTri(tk.getVaiTro());
 
             holder.tvChuCai.setText(ten.substring(0, 1).toUpperCase(Locale.ROOT));
             holder.tvHoTen.setText(ten);

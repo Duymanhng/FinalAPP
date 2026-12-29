@@ -296,13 +296,19 @@ public final class DieuHuongManHinh {
         context.startActivity(intent);
     }
 
+    public static boolean laVaiTroQuanTri(String vaiTro) {
+        if (vaiTro == null) return false;
+        String role = vaiTro.trim();
+        return "QUAN_TRI".equalsIgnoreCase(role) || "admin".equalsIgnoreCase(role);
+    }
+
     public static boolean laQuanTriVienHopLe(Context context) {
         if (context == null) return false;
         if (FirebaseAuth.getInstance().getCurrentUser() == null) return false;
         SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
         String vaiTro = prefs.getString("VAI_TRO", "");
         String email = prefs.getString("EMAIL", "");
-        return "QUAN_TRI".equalsIgnoreCase(vaiTro.trim()) && !email.trim().isEmpty();
+        return laVaiTroQuanTri(vaiTro) && !email.trim().isEmpty();
     }
 
     public static void tuChoiTruyCapQuanTri(Activity activity) {

@@ -224,7 +224,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             String em = tk.getEmail() != null ? tk.getEmail().trim() : "";
             if (em.isEmpty()) continue;
             if ("Sinh viên".equals(doiTuongDangChon)) {
-                boolean laAdmin = "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro() != null ? tk.getVaiTro().trim() : "");
+                boolean laAdmin = DieuHuongManHinh.laVaiTroQuanTri(tk.getVaiTro());
                 if (laAdmin) continue;
             }
             if (!ketQua.contains(em)) {

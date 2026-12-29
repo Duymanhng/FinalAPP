@@ -103,9 +103,10 @@ public class DangNhapActivity extends Activity {
                             return;
                         }
 
-                        String vaiTroKetQua = tk.getVaiTro() != null && !tk.getVaiTro().trim().isEmpty()
-                                ? tk.getVaiTro().trim()
-                                : "SINH_VIEN";
+                        String vaiTroGoc = tk.getVaiTro() != null ? tk.getVaiTro().trim() : "";
+                        String vaiTroKetQua = com.example.myapplication.util.DieuHuongManHinh.laVaiTroQuanTri(vaiTroGoc)
+                                ? "QUAN_TRI"
+                                : (vaiTroGoc.isEmpty() ? "SINH_VIEN" : vaiTroGoc);
 
                         if (!vaiTroKetQua.equalsIgnoreCase(vaitro)) {
                             FirebaseAuth.getInstance().signOut();

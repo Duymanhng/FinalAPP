@@ -106,7 +106,7 @@ public class ChonDangNhapActivity extends AppCompatActivity {
                 String userId = DongBoFirebase.chuanHoaUserId(email);
                 DongBoFirebase.taiTaiKhoanTuMayChu(this, email, tk -> runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    if (tk != null && "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro())) {
+                    if (tk != null && com.example.myapplication.util.DieuHuongManHinh.laVaiTroQuanTri(tk.getVaiTro())) {
                         FirebaseAuth.getInstance().signOut();
                         if (gClient != null) gClient.signOut();
                         Toast.makeText(this, "Tài khoản quản trị không thể đăng nhập qua luồng sinh viên.", Toast.LENGTH_LONG).show();
@@ -144,7 +144,7 @@ public class ChonDangNhapActivity extends AppCompatActivity {
 
                 DongBoFirebase.taiTaiKhoanTuMayChu(this, email, tk -> runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    if (tk != null && "QUAN_TRI".equalsIgnoreCase(tk.getVaiTro())) {
+                    if (tk != null && com.example.myapplication.util.DieuHuongManHinh.laVaiTroQuanTri(tk.getVaiTro())) {
                         FirebaseAuth.getInstance().signOut();
                         LoginManager.getInstance().logOut();
                         Toast.makeText(this, "Tài khoản quản trị không thể đăng nhập qua luồng sinh viên.", Toast.LENGTH_LONG).show();

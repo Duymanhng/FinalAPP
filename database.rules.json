@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tai_khoan": {
+      ".read": "auth != null && auth.token.email != null && (root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+      "$uid": {
+        ".read": "auth != null && auth.token.email != null && ($uid == auth.token.email.toLowerCase().replace('.', '_') || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+        ".write": "auth != null && auth.token.email != null && ((root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI') || ($uid == auth.token.email.toLowerCase().replace('.', '_') && (!data.exists() ? (!newData.hasChild('vaiTro') || newData.child('vaiTro').val() == 'SINH_VIEN') : (newData.child('vaiTro').val() == data.child('vaiTro').val()))))"
+      }
+    },
+    "hoc_lieu": {
+      ".read": "auth != null",
+      "$hocLieuId": {
+        ".write": "auth != null && auth.token.email != null && ((root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI') || (!data.exists() && newData.child('nguoiTaoId').val() == auth.token.email.toLowerCase().replace('.', '_')) || (data.exists() && data.child('nguoiTaoId').val() == auth.token.email.toLowerCase().replace('.', '_')))"
+      }
+    },
+    "tien_do_nguoi_dung": {
+      ".read": "auth != null && auth.token.email != null && (root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+      "$uid": {
+        ".read": "auth != null && auth.token.email != null && ($uid == auth.token.email.toLowerCase().replace('.', '_') || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+        ".write": "auth != null && auth.token.email != null && ($uid == auth.token.email.toLowerCase().replace('.', '_') || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')"
+      }
+    },
+    "lich_doc": {
+      ".read": "auth != null && auth.token.email != null && (root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+      "$uid": {
+        ".read": "auth != null && auth.token.email != null && ($uid == auth.token.email.toLowerCase().replace('.', '_') || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')",
+        ".write": "auth != null && auth.token.email != null && ($uid == auth.token.email.toLowerCase().replace('.', '_') || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')"
+      }
+    },
+    "thong_bao": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email != null && (root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'admin' || root.child('tai_khoan').child(auth.token.email.toLowerCase().replace('.', '_')).child('vaiTro').val() == 'QUAN_TRI')"
+    }
+  }
+}
