@@ -942,22 +942,12 @@ public class ChiTietHocLieuActivity extends AppCompatActivity {
     }
 
     private String layNoiDungGuiAi() {
-        String moTa = hocLieu != null && hocLieu.getMoTa() != null ? hocLieu.getMoTa().trim() : "";
-        String ghiChu = (edtGhiChu != null && edtGhiChu.getText() != null)
-                ? edtGhiChu.getText().toString().trim()
+        String moTa = hocLieu != null && hocLieu.getMoTa() != null
+                ? hocLieu.getMoTa().trim()
                 : "";
 
-        boolean moTaHopLe = !moTa.isEmpty() && !laChiCoDuongDanKhongCoNoiDung(moTa);
-        boolean ghiChuHopLe = !ghiChu.isEmpty() && !laChiCoDuongDanKhongCoNoiDung(ghiChu);
-
-        if (moTaHopLe && ghiChuHopLe) {
-            return moTa + "\nGhi chú thêm: " + ghiChu;
-        }
-        if (moTaHopLe) {
+        if (!moTa.isEmpty() && !laChiCoDuongDanKhongCoNoiDung(moTa)) {
             return moTa;
-        }
-        if (ghiChuHopLe) {
-            return ghiChu;
         }
         return "";
     }

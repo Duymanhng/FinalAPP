@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
     private String hoTen = "";
     private ScrollView scrollHome;
     private EditText edtTimKiem;
-    private Spinner spnDinhDang;
+
     private CardView pillTongQuan, pillHocLieu, pillLichDoc, pillDaLuu;
     private ImageView iconTongQuan, iconHocLieu, iconLichDoc, iconDaLuu;
     private TextView chuTongQuan, chuHocLieu, chuLichDoc, chuDaLuu;
@@ -134,7 +134,6 @@ public class MainActivity extends AppCompatActivity {
         thietLapSuKienTrangChu();
         thietLapThanhDieuHuongDuoi();
         capNhatTrangThaiTab(0);
-        thietLapSpinnerDinhDang();
         capNhatDuLieuTrangChu();
         DongBoFirebase.dongBoDuLieuVeMay(this, () -> runOnUiThread(() -> {
             if (!isFinishing() && !isDestroyed()) {
@@ -176,9 +175,6 @@ public class MainActivity extends AppCompatActivity {
         capNhatThongKeTuan();
         handlerThongKe.removeCallbacks(runnableCapNhatThongKe);
         handlerThongKe.postDelayed(runnableCapNhatThongKe, 5000L);
-        if (spnDinhDang != null && spnDinhDang.getSelectedItemPosition() != 0) {
-            spnDinhDang.setSelection(0, false);
-        }
     }
 
     @Override
@@ -678,42 +674,7 @@ public class MainActivity extends AppCompatActivity {
         return adapter;
     }
 
-    private void thietLapSpinnerDinhDang() {
-        spnDinhDang = findViewById(R.id.spnDinhDang);
-        if (spnDinhDang == null) return;
 
-        String[] dsDinhDang = new String[]{
-                "Tất cả định dạng",
-                "Giáo trình PDF",
-                "Slide bài giảng",
-                "Đề thi mẫu",
-                "Video",
-                "Source code"
-        };
-
-        spnDinhDang.setAdapter(taoSpinnerAdapter(dsDinhDang));
-
-        spnDinhDang.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) return;
-
-                String dinhDangChon = dsDinhDang[position];
-                String keyDinhDang = mapKeyDinhDang(dinhDangChon);
-                spnDinhDang.setSelection(0, false);
-
-                Intent intent = new Intent(MainActivity.this, DanhSachHocLieuActivity.class);
-                intent.putExtra("DINH_DANG_KEY", keyDinhDang);
-                intent.putExtra("DINH_DANG_TEN", dinhDangChon);
-                intent.putExtra(DieuHuongManHinh.EXTRA_VAI_TRO, vaiTro);
-                startActivity(intent);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
-        });
-    }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
