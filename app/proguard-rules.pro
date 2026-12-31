@@ -16,7 +16,6 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 -dontwarn com.google.firebase.**
--dontwarn com.facebook.**
 -dontwarn okhttp3.**
 -dontwarn okio.**
 

@@ -313,26 +313,40 @@ public class DongBoFirebase {
         layNode(NODE_TAI_KHOAN).child(uid).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Log.d(TAG, "taiTaiKhoanTuMayChu RTDB: queryUid=" + uid + ", email=" + email + ", exists=" + snapshot.exists());
                 if (snapshot.exists()) {
                     try {
                         TaiKhoan tk = snapshot.getValue(TaiKhoan.class);
                         if (tk != null && tk.getDaXoa() == 0) {
                             if (tk.getId() == null || tk.getId().isEmpty()) tk.setId(uid);
+                            Log.d(TAG, "taiTaiKhoanTuMayChu RTDB hit: id=" + tk.getId() + ", email=" + tk.getEmail() + ", vaiTro=" + tk.getVaiTro());
                             db.luuTaiKhoanTuMayChu(tk);
                             callback.onKetQua(tk);
                             return;
+                        } else {
+                            Log.d(TAG, "taiTaiKhoanTuMayChu RTDB bo qua (null hoac daXoa=" + (tk != null ? tk.getDaXoa() : -1) + ") cho uid=" + uid);
                         }
                     } catch (Exception e) {
                         Log.e(TAG, "Loi parse tai khoan key=" + snapshot.getKey() + ": " + e.getMessage());
                     }
                 }
-                callback.onKetQua(db.layTaiKhoanTheoEmail(email));
+                TaiKhoan localTk = db.layTaiKhoanTheoEmail(email);
+                if (localTk != null) {
+                    Log.d(TAG, "taiTaiKhoanTuMayChu SQLite fallback hit: id=" + localTk.getId() + ", email=" + localTk.getEmail() + ", vaiTro=" + localTk.getVaiTro());
+                } else {
+                    Log.d(TAG, "taiTaiKhoanTuMayChu khong tim thay tren ca RTDB lan SQLite cho email=" + email);
+                }
+                callback.onKetQua(localTk);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.e(TAG, "Loi tai tai khoan: " + error.getMessage());
-                callback.onKetQua(db.layTaiKhoanTheoEmail(email));
+                Log.e(TAG, "Loi tai tai khoan RTDB (uid=" + uid + ", email=" + email + "): " + error.getMessage());
+                TaiKhoan localTk = db.layTaiKhoanTheoEmail(email);
+                if (localTk != null) {
+                    Log.d(TAG, "taiTaiKhoanTuMayChu SQLite fallback (onCancelled): id=" + localTk.getId() + ", email=" + localTk.getEmail() + ", vaiTro=" + localTk.getVaiTro());
+                }
+                callback.onKetQua(localTk);
             }
         });
     }

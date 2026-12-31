@@ -46,12 +46,12 @@
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toBottomOf="@id/tieudelogin" />
 <com.google.android.material.button.MaterialButton
-    android:id="@+id/nutfacebook"
+    android:id="@+id/nutgithub"
     android:layout_width="0dp"
     android:layout_height="52dp"
     android:layout_marginTop="32dp"
     android:elevation="0dp"
-    android:text="Tiếp tục với Facebook"
+    android:text="Tiếp tục với GitHub"
     android:textAllCaps="false"
     android:textColor="#0F172A"
     android:textSize="15sp"
@@ -59,7 +59,7 @@
     app:backgroundTint="#FFFFFF"
     app:cornerRadius="26dp"
     app:elevation="0dp"
-    app:icon="@drawable/facebook_icon_svg"
+    app:icon="@drawable/ic_github"
     app:iconGravity="textStart"
     app:iconPadding="12dp"
     app:iconSize="22dp"
@@ -90,7 +90,7 @@
     app:iconTint="@null"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@id/nutfacebook"
+    app:layout_constraintTop_toBottomOf="@id/nutgithub"
     app:strokeColor="#E2E8F0"
     app:strokeWidth="1dp" />
 <com.google.android.material.button.MaterialButton

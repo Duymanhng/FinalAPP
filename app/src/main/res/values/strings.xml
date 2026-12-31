@@ -27,9 +27,6 @@
     <string name="book_reading_schedule">Hẹn lịch đọc</string>
 
     <string name="login_tagline">Tra cứu và ôn tập học liệu thông minh</string>
-    <string name="facebook_app_id">2244298606441273</string>
-    <string name="fb_login_protocol_scheme">fb2244298606441273</string>
-    <string name="facebook_client_token">842be62f4d53ebb56d9b32463189a555</string>
     <string name="role_student">Sinh viên</string>
     <string name="role_admin">Quản trị viên</string>
     <string name="login_button">Đăng nhập</string>
