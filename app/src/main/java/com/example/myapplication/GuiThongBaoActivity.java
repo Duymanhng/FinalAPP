@@ -59,6 +59,9 @@ public class GuiThongBaoActivity extends AppCompatActivity {
     private TextView chipTatCa;
     private TextView chipSinhVien;
     private TextView chipCaNhan;
+    private TextView chipLoaiHocLieu;
+    private TextView chipLoaiNhacLich;
+    private TextView chipLoaiHeThong;
 
     private String loaiDangChon = "Học liệu mới";
     private String doiTuongDangChon = "Tất cả người dùng";
@@ -93,6 +96,9 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         chipTatCa = findViewById(R.id.chipTatCaSv);
         chipSinhVien = findViewById(R.id.chipTheoNganh);
         chipCaNhan = findViewById(R.id.chipCaNhan);
+        chipLoaiHocLieu = findViewById(R.id.chipLoaiHocLieu);
+        chipLoaiNhacLich = findViewById(R.id.chipLoaiNhacLich);
+        chipLoaiHeThong = findViewById(R.id.chipLoaiHeThong);
 
         db = DatabaseHelper.getInstance(this);
         taiThongBaoTuSql();
@@ -128,9 +134,10 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             btnChonDoiTuongChiTiet.setOnClickListener(v -> hienHopThoaiChonEmail());
         }
 
-        findViewById(R.id.chipLoaiHocLieu).setOnClickListener(v -> capNhatLoai("Học liệu mới"));
-        findViewById(R.id.chipLoaiNhacLich).setOnClickListener(v -> capNhatLoai("Nhắc lịch học"));
-        findViewById(R.id.chipLoaiHeThong).setOnClickListener(v -> capNhatLoai("Hệ thống"));
+        chipLoaiHocLieu.setOnClickListener(v -> capNhatLoai("Học liệu mới"));
+        chipLoaiNhacLich.setOnClickListener(v -> capNhatLoai("Nhắc lịch học"));
+        chipLoaiHeThong.setOnClickListener(v -> capNhatLoai("Hệ thống"));
+        capNhatLoai("Học liệu mới");
 
         findViewById(R.id.btnChonHocLieuDinhKem).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
@@ -170,6 +177,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
             edtNoiDung.setText("");
             danhSachEmailDaChon.clear();
             chonDoiTuong("Tất cả người dùng");
+            capNhatLoai("Học liệu mới");
             Toast.makeText(this, "Đã làm mới biểu mẫu", Toast.LENGTH_SHORT).show();
         });
 
@@ -304,6 +312,7 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         ThongBao tb = new ThongBao("TB" + System.currentTimeMillis(), tieuDe, noiDungDayDu, nguoiGui, thoiGian);
         tb.setDoiTuongNhan(doiTuongDangChon);
         tb.setEmailNhan(TextUtils.join(", ", dsEmail));
+        tb.setLoaiThongBao(loaiDangChon);
         db.luuThongBao(tb);
         DongBoFirebase.dayThongBaoLenMay(this, tb);
         taiThongBaoTuSql();
@@ -314,7 +323,12 @@ public class GuiThongBaoActivity extends AppCompatActivity {
 
     private void capNhatLoai(String loai) {
         loaiDangChon = loai;
-        badgeLoaiXemTruoc.setText(loai);
+        if (badgeLoaiXemTruoc != null) {
+            badgeLoaiXemTruoc.setText(loai);
+        }
+        datTrangThaiChip(chipLoaiHocLieu, "Học liệu mới".equals(loai));
+        datTrangThaiChip(chipLoaiNhacLich, "Nhắc lịch học".equals(loai));
+        datTrangThaiChip(chipLoaiHeThong, "Hệ thống".equals(loai));
     }
 
     private void chuyenTab(boolean soanThongBao) {
@@ -371,7 +385,10 @@ public class GuiThongBaoActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull ThongBaoViewHolder holder, int position) {
             ThongBao item = danhSachDaGui.get(position);
-            holder.tvLoai.setText(loaiDangChon);
+            String loaiHienThi = item.getLoaiThongBao() != null && !item.getLoaiThongBao().trim().isEmpty()
+                    ? item.getLoaiThongBao().trim()
+                    : "Học liệu mới";
+            holder.tvLoai.setText(loaiHienThi);
             holder.tvThoiGian.setText(item.getThoiGian() != null ? item.getThoiGian() : "");
             holder.tvTieuDe.setText(item.getTieuDe() != null ? item.getTieuDe() : "");
             holder.tvNoiDung.setText(item.getNoiDung() != null ? item.getNoiDung() : "");

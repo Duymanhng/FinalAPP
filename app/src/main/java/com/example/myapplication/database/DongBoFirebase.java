@@ -155,13 +155,14 @@ public class DongBoFirebase {
         if (id == null || id.trim().isEmpty()) return;
         if (context != null && !DieuHuongManHinh.laQuanTriVienHopLe(context)) return;
         String ma = id.trim();
-        layNode(NODE_TAI_KHOAN).child(ma).child("daXoa").setValue(1);
-        layNode(NODE_TAI_KHOAN).child(ma).child("capNhatLuc").setValue(System.currentTimeMillis())
+        layNode(NODE_TAI_KHOAN).child(ma).removeValue()
                 .addOnSuccessListener(unused -> {
                     if (context != null) {
                         DatabaseHelper.getInstance(context).danhDauTaiKhoanDaDongBo(ma);
                     }
-                });
+                    Log.d(TAG, "Da xoa tai khoan tren Firebase: " + ma);
+                })
+                .addOnFailureListener(e -> Log.e(TAG, "Loi xoa tai khoan tren Firebase: " + e.getMessage()));
     }
 
     public static void dongBoTatCaTaiKhoanVeMay(Context context, Runnable khiHoanTat) {

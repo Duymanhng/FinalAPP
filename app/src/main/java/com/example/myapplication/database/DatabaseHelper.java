@@ -18,7 +18,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "HocLieuOffline.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 8;
 
     private static DatabaseHelper instance;
 
@@ -66,6 +66,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_THOI_GIAN = "thoiGian";
     public static final String COL_DOI_TUONG_NHAN = "doiTuongNhan";
     public static final String COL_EMAIL_NHAN = "emailNhan";
+    public static final String COL_LOAI_THONG_BAO = "loaiThongBao";
 
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
@@ -147,6 +148,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_THOI_GIAN + " TEXT, " +
                 COL_DOI_TUONG_NHAN + " TEXT, " +
                 COL_EMAIL_NHAN + " TEXT, " +
+                COL_LOAI_THONG_BAO + " TEXT, " +
                 COL_CAP_NHAT_LUC + " INTEGER DEFAULT 0, " +
                 COL_DA_DONG_BO + " INTEGER DEFAULT 0, " +
                 COL_DA_XOA + " INTEGER DEFAULT 0)");
@@ -185,8 +187,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 db.execSQL("DROP TABLE IF EXISTS " + TABLE_TAI_KHOAN);
                 db.execSQL("DROP TABLE IF EXISTS " + TABLE_HOC_LIEU);
                 onCreate(db);
+                return;
             }
-            return;
+        }
+        if (oldVersion < 8) {
+            try {
+                db.execSQL("ALTER TABLE " + TABLE_THONG_BAO + " ADD COLUMN " + COL_LOAI_THONG_BAO + " TEXT");
+            } catch (Exception ignored) {
+            }
         }
         onCreate(db);
     }
@@ -753,6 +761,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.put(COL_THOI_GIAN, tb.getThoiGian());
         v.put(COL_DOI_TUONG_NHAN, tb.getDoiTuongNhan() != null ? tb.getDoiTuongNhan() : "");
         v.put(COL_EMAIL_NHAN, tb.getEmailNhan() != null ? tb.getEmailNhan() : "");
+        v.put(COL_LOAI_THONG_BAO, tb.getLoaiThongBao() != null && !tb.getLoaiThongBao().trim().isEmpty()
+                ? tb.getLoaiThongBao().trim()
+                : "Học liệu mới");
         v.put(COL_CAP_NHAT_LUC, tb.getCapNhatLuc());
         v.put(COL_DA_DONG_BO, tb.getDaDongBo());
         v.put(COL_DA_XOA, tb.getDaXoa());
@@ -773,6 +784,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         tb.setDoiTuongNhan(idxDoiTuong >= 0 && !c.isNull(idxDoiTuong) ? c.getString(idxDoiTuong) : "Tất cả người dùng");
         int idxEmail = c.getColumnIndex(COL_EMAIL_NHAN);
         tb.setEmailNhan(idxEmail >= 0 && !c.isNull(idxEmail) ? c.getString(idxEmail) : "");
+        int idxLoai = c.getColumnIndex(COL_LOAI_THONG_BAO);
+        String loai = idxLoai >= 0 && !c.isNull(idxLoai) ? c.getString(idxLoai) : "";
+        tb.setLoaiThongBao(!loai.trim().isEmpty() ? loai.trim() : "Học liệu mới");
         return tb;
     }
 
@@ -812,7 +826,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public List<ThongBao> layThongBaoChoNguoiDung(String email, String vaiTro) {
         List<ThongBao> tatCa = layTatCaThongBao();
-        if (vaiTro != null && "QUAN_TRI".equalsIgnoreCase(vaiTro.trim())) {
+        if (com.example.myapplication.util.DieuHuongManHinh.laVaiTroQuanTri(vaiTro)) {
             return tatCa;
         }
         String emailChuan = email != null ? email.trim() : "";
