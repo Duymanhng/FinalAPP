@@ -155,14 +155,32 @@ public class DongBoFirebase {
         if (id == null || id.trim().isEmpty()) return;
         if (context != null && !DieuHuongManHinh.laQuanTriVienHopLe(context)) return;
         String ma = id.trim();
-        layNode(NODE_TAI_KHOAN).child(ma).removeValue()
+        java.util.Map<String, Object> updates = new java.util.HashMap<>();
+        updates.put(NODE_TAI_KHOAN + "/" + ma, null);
+        updates.put(NODE_TIEN_DO + "/" + ma, null);
+        updates.put(NODE_LICH_DOC + "/" + ma, null);
+        FirebaseDatabase.getInstance().getReference().updateChildren(updates)
                 .addOnSuccessListener(unused -> {
                     if (context != null) {
                         DatabaseHelper.getInstance(context).danhDauTaiKhoanDaDongBo(ma);
                     }
-                    Log.d(TAG, "Da xoa tai khoan tren Firebase: " + ma);
+                    Log.d(TAG, "Da xoa dong bo tai khoan va du lieu lien quan tren Firebase: " + ma);
                 })
-                .addOnFailureListener(e -> Log.e(TAG, "Loi xoa tai khoan tren Firebase: " + e.getMessage()));
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Loi xoa tai khoan tren Firebase: " + e.getMessage());
+                    if (context instanceof android.app.Activity) {
+                        android.app.Activity act = (android.app.Activity) context;
+                        act.runOnUiThread(() -> {
+                            if (!act.isFinishing() && !act.isDestroyed()) {
+                                android.widget.Toast.makeText(
+                                        act,
+                                        "Lỗi xóa dữ liệu trên Firebase: " + e.getMessage(),
+                                        android.widget.Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        });
+                    }
+                });
     }
 
     public static void dongBoTatCaTaiKhoanVeMay(Context context, Runnable khiHoanTat) {
