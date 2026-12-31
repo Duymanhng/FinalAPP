@@ -19,7 +19,6 @@ import com.example.myapplication.R;
 import com.example.myapplication.ThemSuaHocLieuActivity;
 import com.example.myapplication.TrangCaNhanActivity;
 import com.example.myapplication.model.HocLieu;
-import com.facebook.login.LoginManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -325,7 +324,6 @@ public final class DieuHuongManHinh {
     public static void dangXuat(Context context) {
         if (context == null) return;
         FirebaseAuth.getInstance().signOut();
-        LoginManager.getInstance().logOut();
         SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
         prefs.edit()
                 .remove("VAI_TRO")

@@ -24,7 +24,6 @@ import com.example.myapplication.util.DieuHuongManHinh;
 import com.example.myapplication.util.HocLieuGanNhatHelper;
 import com.example.myapplication.util.ThongKeThoiGianHelper;
 import com.example.myapplication.util.XuLyAnhDaiDien;
-import com.facebook.login.LoginManager;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.HashMap;

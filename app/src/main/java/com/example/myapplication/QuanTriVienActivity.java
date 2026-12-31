@@ -15,7 +15,6 @@ import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
 import com.example.myapplication.util.XuLyAnhDaiDien;
-import com.facebook.login.LoginManager;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class QuanTriVienActivity extends AppCompatActivity {

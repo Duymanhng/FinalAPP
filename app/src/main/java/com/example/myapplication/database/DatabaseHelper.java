@@ -87,7 +87,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE " + TABLE_HOC_LIEU + " (" +
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_HOC_LIEU + " (" +
                 COL_ID + " TEXT PRIMARY KEY, " +
                 COL_TIEU_DE + " TEXT NOT NULL, " +
                 COL_LINH_VUC + " TEXT, " +
@@ -105,7 +105,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_CONG_KHAI + " INTEGER DEFAULT 1, " +
                 COL_NGUOI_TAO_ID + " TEXT)");
 
-        db.execSQL("CREATE TABLE " + TABLE_TAI_KHOAN + " (" +
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TAI_KHOAN + " (" +
                 COL_ID + " TEXT PRIMARY KEY, " +
                 COL_HO_TEN + " TEXT, " +
                 COL_EMAIL + " TEXT, " +
@@ -118,7 +118,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DA_DONG_BO + " INTEGER DEFAULT 0, " +
                 COL_DA_XOA + " INTEGER DEFAULT 0)");
 
-        db.execSQL("CREATE TABLE " + TABLE_TIEN_DO + " (" +
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TIEN_DO + " (" +
                 COL_USER_ID + " TEXT NOT NULL, " +
                 COL_HOC_LIEU_ID + " TEXT NOT NULL, " +
                 COL_YEU_THICH + " INTEGER DEFAULT 0, " +
@@ -129,7 +129,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DA_XOA + " INTEGER DEFAULT 0, " +
                 "PRIMARY KEY (" + COL_USER_ID + ", " + COL_HOC_LIEU_ID + "))");
 
-        db.execSQL("CREATE TABLE " + TABLE_LICH_DOC + " (" +
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_LICH_DOC + " (" +
                 COL_ID + " TEXT PRIMARY KEY, " +
                 COL_USER_ID + " TEXT NOT NULL, " +
                 COL_HOC_LIEU_ID + " TEXT, " +
@@ -140,7 +140,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_DA_DONG_BO + " INTEGER DEFAULT 0, " +
                 COL_DA_XOA + " INTEGER DEFAULT 0)");
 
-        db.execSQL("CREATE TABLE " + TABLE_THONG_BAO + " (" +
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_THONG_BAO + " (" +
                 COL_ID + " TEXT PRIMARY KEY, " +
                 COL_TIEU_DE + " TEXT, " +
                 COL_NOI_DUNG + " TEXT, " +
@@ -196,7 +196,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             } catch (Exception ignored) {
             }
         }
-        onCreate(db);
     }
 
     public List<HocLieu> chenDuLieuMauNeuRong() {
