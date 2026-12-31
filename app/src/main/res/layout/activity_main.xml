@@ -266,7 +266,8 @@
                 android:paddingEnd="16dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/cardGreeting" />
+                app:layout_constraintTop_toBottomOf="@id/cardGreeting"
+                android:visibility="gone" />
 
             <!-- Hero Continue Learning card -->
             <androidx.constraintlayout.widget.ConstraintLayout
