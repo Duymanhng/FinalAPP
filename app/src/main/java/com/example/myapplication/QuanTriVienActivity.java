@@ -43,39 +43,14 @@ public class QuanTriVienActivity extends AppCompatActivity {
         tvAnhDaiDienQuanTri = findViewById(R.id.anhdaidienquantri);
         imgAnhDaiDienQuanTri = findViewById(R.id.imgAnhDaiDienQuanTri);
 
-        String extraVaiTro = getIntent().getStringExtra("VAI_TRO");
-        if (extraVaiTro != null && !extraVaiTro.trim().isEmpty()) {
-            vaiTro = extraVaiTro.trim();
-        } else {
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            vaiTro = prefs.getString("VAI_TRO", "SINH_VIEN");
-        }
-
-        if (!"QUAN_TRI".equalsIgnoreCase(vaiTro)) {
-            Toast.makeText(this, "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên.", Toast.LENGTH_LONG).show();
-            FirebaseAuth.getInstance().signOut();
-            LoginManager.getInstance().logOut();
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            prefs.edit().clear().apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
+        if (!com.example.myapplication.util.DieuHuongManHinh.laQuanTriVienHopLe(this)) {
+            com.example.myapplication.util.DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
             return;
         }
         SharedPreferences prefsSession = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-        String extraEmail = getIntent().getStringExtra("EMAIL");
-        if (extraEmail != null && !extraEmail.trim().isEmpty()) {
-            email = extraEmail.trim();
-        } else {
-            email = prefsSession.getString("EMAIL", "").trim();
-        }
-        String extraHoTen = getIntent().getStringExtra("HO_TEN");
-        if (extraHoTen != null && !extraHoTen.trim().isEmpty()) {
-            hoTen = extraHoTen.trim();
-        } else {
-            hoTen = prefsSession.getString("HO_TEN", "").trim();
-        }
+        vaiTro = prefsSession.getString("VAI_TRO", "QUAN_TRI");
+        email = prefsSession.getString("EMAIL", "").trim();
+        hoTen = prefsSession.getString("HO_TEN", "").trim();
 
         View.OnClickListener moChinhSuaHoSoAdmin = v -> moChinhSuaHoSoAdmin();
         View khungAvatar = findViewById(R.id.khungAnhDaiDienQuanTri);
@@ -91,23 +66,7 @@ public class QuanTriVienActivity extends AppCompatActivity {
         }
 
         ImageButton btnDangXuat = findViewById(R.id.nutdangxuat);
-        btnDangXuat.setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut();
-            LoginManager.getInstance().logOut();
-            SharedPreferences prefs = getSharedPreferences("USER_PREFS", MODE_PRIVATE);
-            prefs.edit()
-                    .remove("VAI_TRO")
-                    .remove("EMAIL")
-                    .remove("HO_TEN")
-                    .remove("USER_ID")
-                    .remove("KHOA_HOC")
-                    .remove("CHUYEN_NGANH")
-                    .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
-                    .apply();
-            Intent intent = new Intent(QuanTriVienActivity.this, ChonDangNhapActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
+        btnDangXuat.setOnClickListener(v -> com.example.myapplication.util.DieuHuongManHinh.dangXuat(QuanTriVienActivity.this));
 
         findViewById(R.id.nutquanlyhoclieu).setOnClickListener(v -> moDanhSachHocLieuQuanTri());
 
@@ -155,6 +114,10 @@ public class QuanTriVienActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!com.example.myapplication.util.DieuHuongManHinh.laQuanTriVienHopLe(this)) {
+            com.example.myapplication.util.DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
+            return;
+        }
         capNhatThongTinAdmin();
         capNhatSoLieu();
         dongBoSoLieuTuFirebase();

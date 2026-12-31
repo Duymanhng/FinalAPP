@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import com.example.myapplication.database.DatabaseHelper;
 import com.example.myapplication.database.DongBoFirebase;
 import com.example.myapplication.model.TaiKhoan;
+import com.example.myapplication.util.DieuHuongManHinh;
 
 public class ThemSuaSinhVienActivity extends AppCompatActivity {
 
@@ -32,6 +33,10 @@ public class ThemSuaSinhVienActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!DieuHuongManHinh.laQuanTriVienHopLe(this)) {
+            DieuHuongManHinh.tuChoiTruyCapQuanTri(this);
+            return;
+        }
         setContentView(R.layout.qtv_them_sua_sv);
 
         db = DatabaseHelper.getInstance(this);
@@ -129,7 +134,7 @@ public class ThemSuaSinhVienActivity extends AppCompatActivity {
                 tk.setVaiTro(vaiTroDangChon);
             }
         } else {
-            tk = new TaiKhoan(uid, ten, email, "123456", vaiTroDangChon, khoaHoc, truong);
+            tk = new TaiKhoan(uid, ten, email, "", vaiTroDangChon, khoaHoc, truong);
         }
         tk.setDaXoa(dangHoatDong ? 0 : 1);
         tk.setCapNhatLuc(System.currentTimeMillis());

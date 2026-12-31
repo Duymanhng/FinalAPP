@@ -15,6 +15,7 @@ public class ThongBao implements Serializable {
     private int daXoa;
     private String doiTuongNhan = "Tất cả người dùng";
     private String emailNhan = "";
+    private String loaiThongBao = "Học liệu mới";
 
     public ThongBao() {
     }
@@ -108,5 +109,13 @@ public class ThongBao implements Serializable {
 
     public void setEmailNhan(String emailNhan) {
         this.emailNhan = emailNhan != null ? emailNhan : "";
+    }
+
+    public String getLoaiThongBao() {
+        return loaiThongBao;
+    }
+
+    public void setLoaiThongBao(String loaiThongBao) {
+        this.loaiThongBao = loaiThongBao != null ? loaiThongBao : "Học liệu mới";
     }
 }

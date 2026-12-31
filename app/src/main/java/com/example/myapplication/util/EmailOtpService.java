@@ -2,6 +2,7 @@ package com.example.myapplication.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -13,6 +14,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -26,7 +28,6 @@ public class EmailOtpService {
     private static final String TAG = "EmailOtpService";
     private static final String PREF_NAME = "EDUTIER_OTP_PREFS";
     private static final String KEY_EMAIL = "OTP_EMAIL";
-    private static final String KEY_CODE = "OTP_CODE";
     private static final String KEY_EXPIRES_AT = "OTP_EXPIRES_AT";
 
     public static final long OTP_TTL_MS = 5 * 60 * 1000L;
@@ -37,28 +38,33 @@ public class EmailOtpService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final OkHttpClient HTTP_CLIENT = new OkHttpClient.Builder()
-            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .writeTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .followRedirects(true)
-            .followSslRedirects(true)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
             .addInterceptor(chain -> {
                 Request request = chain.request();
                 Response response = chain.proceed(request);
                 int code = response.code();
-                Log.i(TAG, "[EduTier OTP] HTTP Interceptor - URL: " + request.url() + " | Method: " + request.method() + " | HTTP Code: " + code);
 
-                if ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && "POST".equalsIgnoreCase(request.method())) {
+                if ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308)
+                        && "POST".equalsIgnoreCase(request.method())) {
                     String location = response.header("Location");
-                    if (location != null && !location.trim().isEmpty()) {
-                        Log.i(TAG, "[EduTier OTP] Handling redirect (" + code + ") for POST request to: " + location);
+                    if (laRedirectHopLe(location)) {
                         response.close();
+                        Uri targetUri = Uri.parse(location);
+                        String originalHost = request.url().host();
+                        boolean cungHost = originalHost.equalsIgnoreCase(targetUri.getHost());
+
                         Request.Builder redirectedBuilder = new Request.Builder()
                                 .url(location)
                                 .post(request.body());
-                        for (String name : request.headers().names()) {
-                            for (String value : request.headers().values(name)) {
-                                redirectedBuilder.addHeader(name, value);
+                        if (cungHost) {
+                            for (String name : request.headers().names()) {
+                                for (String value : request.headers().values(name)) {
+                                    redirectedBuilder.addHeader(name, value);
+                                }
                             }
                         }
                         return chain.proceed(redirectedBuilder.build());
@@ -71,6 +77,16 @@ public class EmailOtpService {
 
     public interface GuiMaCallback {
         void onHoanTat(boolean thanhCong, boolean laCheDoDemo, String maDemo, String thongBao);
+    }
+
+    private static boolean laRedirectHopLe(String location) {
+        if (location == null || location.trim().isEmpty()) return false;
+        Uri uri = Uri.parse(location.trim());
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(scheme) || host == null) return false;
+        String h = host.toLowerCase(Locale.ROOT);
+        return h.equals("script.google.com") || h.equals("script.googleusercontent.com");
     }
 
     public static String taoMa4ChuSo() {
@@ -86,25 +102,16 @@ public class EmailOtpService {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         prefs.edit()
                 .putString(KEY_EMAIL, emailChuan)
-                .putString(KEY_CODE, maOtp)
                 .putLong(KEY_EXPIRES_AT, hetHanLuc)
+                .remove("OTP_CODE")
                 .apply();
 
-        Log.i(TAG, "[EduTier OTP] Email=" + emailChuan + " | Ma4So=" + maOtp + " | HetHanSau=5phut");
-
         if (EMAIL_WEBHOOK_URL == null || EMAIL_WEBHOOK_URL.trim().isEmpty()) {
-            String errorMsg = "[EduTier OTP] Lỗi: EMAIL_WEBHOOK_URL đang bị trống (rỗng) trong local.properties / BuildConfig. Không thể gửi email OTP thật!";
-            Log.e(TAG, errorMsg);
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            new Handler(Looper.getMainLooper()).post(() -> {
                 if (callback != null) {
-                    callback.onHoanTat(
-                            false,
-                            false,
-                            null,
-                            "Lỗi cấu hình: EMAIL_WEBHOOK_URL chưa được thiết lập. Vui lòng cấu hình URL webhook trong local.properties để gửi OTP thật."
-                    );
+                    callback.onHoanTat(false, false, null, "Chức năng gửi email OTP chưa được cấu hình máy chủ.");
                 }
-            }, 350);
+            });
             return;
         }
 
@@ -112,36 +119,31 @@ public class EmailOtpService {
             JSONObject bodyJson = new JSONObject();
             bodyJson.put("email", emailChuan);
             bodyJson.put("otp", maOtp);
-            bodyJson.put("token", EMAIL_WEBHOOK_TOKEN != null ? EMAIL_WEBHOOK_TOKEN : "");
+            if (EMAIL_WEBHOOK_TOKEN != null && !EMAIL_WEBHOOK_TOKEN.trim().isEmpty()) {
+                bodyJson.put("token", EMAIL_WEBHOOK_TOKEN.trim());
+            }
             bodyJson.put("to", emailChuan);
-            bodyJson.put("code", maOtp);
             bodyJson.put("subject", "Mã xác thực đặt lại mật khẩu EduTier");
-
-            String jsonPayload = bodyJson.toString();
-            Log.i(TAG, "[EduTier OTP] Chuẩn bị gọi URL: " + EMAIL_WEBHOOK_URL + " | Request Method: POST");
-            Log.i(TAG, "[EduTier OTP] JSON Body (email, otp, token): " + jsonPayload);
+            bodyJson.put("code", maOtp);
 
             Request.Builder requestBuilder = new Request.Builder()
                     .url(EMAIL_WEBHOOK_URL)
-                    .post(RequestBody.create(jsonPayload, JSON_MEDIA_TYPE));
+                    .post(RequestBody.create(bodyJson.toString(), JSON_MEDIA_TYPE));
 
             if (EMAIL_WEBHOOK_TOKEN != null && !EMAIL_WEBHOOK_TOKEN.trim().isEmpty()) {
                 String token = EMAIL_WEBHOOK_TOKEN.trim();
                 String authHeader = token.toLowerCase(Locale.ROOT).startsWith("bearer ") ? token : "Bearer " + token;
                 requestBuilder.addHeader("Authorization", authHeader);
                 requestBuilder.addHeader("X-Webhook-Token", token);
-                Log.i(TAG, "[EduTier OTP] Đã đính kèm Authorization & X-Webhook-Token vào header.");
             }
 
-            Request request = requestBuilder.build();
-
-            HTTP_CLIENT.newCall(request).enqueue(new Callback() {
+            HTTP_CLIENT.newCall(requestBuilder.build()).enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "[EduTier OTP] Gửi email OTP thất bại qua webhook (Exception) - URL: " + call.request().url() + " | Method: " + call.request().method() + " | Exception: " + e.getMessage(), e);
+                    Log.e(TAG, "Gui email OTP that bai");
                     new Handler(Looper.getMainLooper()).post(() -> {
                         if (callback != null) {
-                            callback.onHoanTat(false, false, null, "Không thể kết nối dịch vụ gửi email: " + e.getMessage());
+                            callback.onHoanTat(false, false, null, "Không thể kết nối dịch vụ gửi email.");
                         }
                     });
                 }
@@ -149,42 +151,21 @@ public class EmailOtpService {
                 @Override
                 public void onResponse(Call call, Response response) {
                     int code = response.code();
-                    String responseBody = "";
-                    try {
-                        if (response.body() != null) {
-                            responseBody = response.body().string();
-                        }
-                    } catch (IOException e) {
-                        Log.e(TAG, "[EduTier OTP] Lỗi đọc response body: " + e.getMessage(), e);
-                    }
-                    response.close();
-
                     boolean successful = response.isSuccessful();
-                    if (successful) {
-                        Log.i(TAG, "[EduTier OTP] Gửi email OTP thành công qua webhook. URL: " + call.request().url() + " | Method: " + call.request().method() + " | Mã HTTP (Status code): " + code + " | Response: " + responseBody);
-                    } else {
-                        Log.e(TAG, "[EduTier OTP] Gửi email OTP thất bại qua webhook. URL: " + call.request().url() + " | Method: " + call.request().method() + " | Mã HTTP (Status code 302/401/403/405/...): " + code + " | Response/Error: " + responseBody);
-                    }
-
-                    String errorMsg = "Dịch vụ gửi email trả về lỗi (" + code + ")";
-                    if (!responseBody.isEmpty()) {
-                        errorMsg += ": " + responseBody;
-                    }
-                    final String finalErrorMsg = errorMsg;
-
+                    response.close();
                     new Handler(Looper.getMainLooper()).post(() -> {
                         if (callback != null) {
                             if (successful) {
-                                callback.onHoanTat(true, false, null, "Đã gửi mã xác thực 4 chữ số tới email " + emailChuan + ". Vui lòng kiểm tra hộp thư.");
+                                callback.onHoanTat(true, false, null, "Đã gửi yêu cầu xác thực tới " + emailChuan + ".");
                             } else {
-                                callback.onHoanTat(false, false, null, finalErrorMsg);
+                                callback.onHoanTat(false, false, null, "Dịch vụ gửi email trả về lỗi (" + code + ").");
                             }
                         }
                     });
                 }
             });
         } catch (Exception e) {
-            Log.e(TAG, "[EduTier OTP] Lỗi khởi tạo yêu cầu gửi mail (Exception): " + e.getMessage(), e);
+            Log.e(TAG, "Loi tao yeu cau gui mail");
             if (callback != null) {
                 callback.onHoanTat(false, false, null, "Lỗi khởi tạo yêu cầu gửi email.");
             }
@@ -192,6 +173,7 @@ public class EmailOtpService {
     }
 
     public static void xoaMa(Context context) {
+        if (context == null) return;
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit().clear().apply();
     }
 

@@ -1,5 +1,6 @@
 package com.example.myapplication.util;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -295,6 +296,32 @@ public final class DieuHuongManHinh {
         context.startActivity(intent);
     }
 
+    public static boolean laVaiTroQuanTri(String vaiTro) {
+        if (vaiTro == null) return false;
+        String role = vaiTro.trim();
+        return "QUAN_TRI".equalsIgnoreCase(role) || "admin".equalsIgnoreCase(role);
+    }
+
+    public static boolean laQuanTriVienHopLe(Context context) {
+        if (context == null) return false;
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) return false;
+        SharedPreferences prefs = context.getSharedPreferences("USER_PREFS", Context.MODE_PRIVATE);
+        String vaiTro = prefs.getString("VAI_TRO", "");
+        String email = prefs.getString("EMAIL", "");
+        return laVaiTroQuanTri(vaiTro) && !email.trim().isEmpty();
+    }
+
+    public static void tuChoiTruyCapQuanTri(Activity activity) {
+        if (activity == null) return;
+        android.widget.Toast.makeText(
+                activity,
+                "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên hợp lệ.",
+                android.widget.Toast.LENGTH_LONG
+        ).show();
+        dangXuat(activity);
+        activity.finish();
+    }
+
     public static void dangXuat(Context context) {
         if (context == null) return;
         FirebaseAuth.getInstance().signOut();
@@ -307,8 +334,16 @@ public final class DieuHuongManHinh {
                 .remove("USER_ID")
                 .remove("KHOA_HOC")
                 .remove("CHUYEN_NGANH")
+                .remove("SO_DIEN_THOAI")
+                .remove("MA_SINH_VIEN")
                 .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                 .apply();
+        EmailOtpService.xoaMa(context);
+        try {
+            com.example.myapplication.database.DatabaseHelper.getInstance(context.getApplicationContext())
+                    .xoaDuLieuNguoiDungKhiDangXuat();
+        } catch (Exception ignored) {
+        }
         Intent intent = new Intent(context, ChonDangNhapActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
