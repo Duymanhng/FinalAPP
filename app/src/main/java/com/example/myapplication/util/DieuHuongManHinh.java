@@ -339,6 +339,11 @@ public final class DieuHuongManHinh {
                 .remove(XuLyAnhDaiDien.KEY_PREF_ANH_DAI_DIEN)
                 .apply();
         EmailOtpService.xoaMa(context);
+        try {
+            com.example.myapplication.database.DatabaseHelper.getInstance(context.getApplicationContext())
+                    .xoaDuLieuNguoiDungKhiDangXuat();
+        } catch (Exception ignored) {
+        }
         Intent intent = new Intent(context, ChonDangNhapActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);

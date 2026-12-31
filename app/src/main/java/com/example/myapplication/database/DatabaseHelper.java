@@ -855,4 +855,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         v.put(COL_DA_DONG_BO, 1);
         getWritableDatabase().update(TABLE_THONG_BAO, v, COL_ID + " = ?", new String[]{id});
     }
+
+    public synchronized void xoaDuLieuNguoiDungKhiDangXuat() {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_TAI_KHOAN, null, null);
+            db.delete(TABLE_TIEN_DO, null, null);
+            db.delete(TABLE_LICH_DOC, null, null);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
 }
